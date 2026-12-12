@@ -15,6 +15,7 @@ sich eine Entscheidung, entsteht ein neuer ADR, und der alte wird auf
 | [0006](0006-bearbeiten-modus-speichern-abbrechen.md) | Gemeinsamer Bearbeiten-Modus mit Speichern/Abbrechen statt Autosave | akzeptiert |
 | [0007](0007-export-als-zip-mit-markdown.md) | Export als ZIP mit Notizen als Markdown-Dateien | akzeptiert |
 | [0008](0008-klick-auf-marker-waehlt-aus.md) | Klick auf einen Marker wählt aus, auch bei verlinkter Karte | akzeptiert |
+| [0009](0009-teststrategie.md) | Teststrategie: Vitest für Logik und Daten, Playwright für Abläufe | akzeptiert |
 
 ## Vorlage
 

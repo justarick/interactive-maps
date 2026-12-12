@@ -11,6 +11,7 @@ import { NewMapDialog } from "./NewMapDialog";
 import { SearchResults } from "./SearchResults";
 import { useSearchKeys } from "./useSearchKeys";
 import { useTransfer } from "./useTransfer";
+import { APP_VERSION } from "../version";
 
 export function OverviewPage() {
   const maps = useLiveQuery(() => db.maps.orderBy("updatedAt").reverse().toArray());
@@ -65,7 +66,7 @@ export function OverviewPage() {
     <div className="page">
       <header className="toolbar">
         <h1>Karten</h1>
-        <select value={world} onChange={(e) => setParam("welt", e.target.value)}>
+        <select value={world} onChange={(e) => setParam("welt", e.target.value)} aria-label="Welt-Filter">
           <option value="">Alle Welten</option>
           {worlds.map((w) => (
             <option key={w} value={w}>{w}</option>
@@ -74,6 +75,7 @@ export function OverviewPage() {
         <input
           type="search"
           className="search-input"
+          aria-label="Suche"
           placeholder={world ? `Suche in „${world}“ …` : "Suche in allen Karten …"}
           value={query}
           onChange={(e) => {
@@ -135,6 +137,8 @@ export function OverviewPage() {
           {visible.map((m) => <MapTile key={m.id} map={m} />)}
         </div>
       )}
+
+      <footer className="app-footer muted small">Interactive Maps {APP_VERSION}</footer>
 
       {creating && <NewMapDialog onClose={() => setCreating(false)} />}
       {transfer.pending && <ImportDialog pkg={transfer.pending} onClose={transfer.closeImport} />}

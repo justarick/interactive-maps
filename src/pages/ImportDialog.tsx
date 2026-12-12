@@ -45,7 +45,7 @@ export function ImportDialog({ pkg, onClose }: Props) {
     ].filter(Boolean);
     return (
       <div className="modal-backdrop">
-        <div className="modal">
+        <div className="modal" role="dialog" aria-label="Import abgeschlossen">
           <h2>Import abgeschlossen</h2>
           <p>Karten importiert: {parts.join(", ")}.</p>
           <div className="modal-actions">
@@ -58,10 +58,11 @@ export function ImportDialog({ pkg, onClose }: Props) {
 
   return (
     <div className="modal-backdrop" onKeyDown={(e) => e.key === "Escape" && !busy && onClose()}>
-      <div className="modal import-dialog">
+      <div className="modal import-dialog" role="dialog" aria-label="Importieren">
         <h2>Importieren</h2>
         <p className="muted">
-          Export vom {new Date(pkg.exportedAt).toLocaleString("de-DE")} ·{" "}
+          Export vom {new Date(pkg.exportedAt).toLocaleString("de-DE")}
+          {pkg.appVersion && <> (Version {pkg.appVersion})</>} ·{" "}
           {pkg.maps.length === 1 ? "1 Karte" : `${pkg.maps.length} Karten`}
         </p>
         {collisions > 0 && (

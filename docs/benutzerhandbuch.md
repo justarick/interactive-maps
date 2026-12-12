@@ -40,7 +40,7 @@ Die Startseite zeigt alle Karten als Kacheln mit Vorschaubild.
 - **Suchfeld:** durchsucht alle Karten, siehe [Suchen](#suchen).
 - **Neue Karte**, **Alles exportieren**, **Importieren**: siehe die folgenden Abschnitte.
 
-Ein Klick auf eine Kachel öffnet die Karte.
+Ein Klick auf eine Kachel öffnet die Karte. Unten rechts steht die Version der App.
 
 ## Eine Karte anlegen
 
@@ -269,7 +269,8 @@ Texteditor lesen kannst.
 ### Importieren
 
 1. In der Übersicht auf **Importieren** klicken und eine Export-ZIP wählen.
-2. Der Dialog zeigt die enthaltenen Karten mit Anzahl der Ebenen und Objekte.
+2. Der Dialog zeigt Datum und App-Version des Exports und die enthaltenen
+   Karten mit Anzahl der Ebenen und Objekte.
 3. Gibt es eine Karte bereits, wählst du pro Karte oder über **Für alle**:
    - **Überschreiben:** Die vorhandene Karte wird vollständig ersetzt.
      Änderungen, die du seit dem Export gemacht hast, gehen verloren.

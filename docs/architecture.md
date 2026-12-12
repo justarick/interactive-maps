@@ -30,6 +30,8 @@ Benutzeraktion ──► src/data/* (schreibt in IndexedDB)
 | `src/map/` | Alles mit Leaflet: Karte (`MapCanvas`), Objekte zeichnen und bearbeiten (`ObjectsOverlay`), Zeichenwerkzeuge (`DrawToolbar`), zu einem Objekt fliegen (`FocusController`), Koordinaten, Geometrie, Symbole | `data/`, `domain/` |
 | `src/notes/` | Markdown-Anzeige (`NoteView`), Editor (`NoteEditor`), remark-Plugin für Links, kartenübergreifender Objekt-Index (`objectIndex.ts`) | `data/`, `domain/` |
 | `src/pages/` | Seiten (`OverviewPage`, `MapPage`), Panels, Dialoge, Hooks für die Oberfläche | alles |
+| `src/test/` | Setup und Testdaten-Bausteine für Vitest | `data/` |
+| `e2e/` | Browser-Tests (Playwright), Hilfsfunktionen, Testbilder und Beispiel-Export | – |
 
 Neue Fachlogik gehört bevorzugt nach `domain/`, weil sie sich dort ohne Browser
 testen lässt.
@@ -157,6 +159,11 @@ Tastatursteuerung.
 
 ## Qualitätssicherung
 
-Es gibt derzeit **keine automatisierten Tests im Repository**. Geprüft wird
-mit `npm run build` (inklusive Typprüfung) und durch Durchspielen im Browser.
-Gute Kandidaten für Unit-Tests sind die reinen Funktionen in `src/domain/`.
+Unit-Tests für `domain/`, Integrationstests für `data/` (Vitest +
+fake-indexeddb) und Browser-Tests für die Abläufe (Playwright, `e2e/`).
+Befehle, Ablage und Regeln: [testing.md](testing.md); Begründung:
+[ADR 0009](adr/0009-teststrategie.md).
+
+Die App-Version kommt aus `package.json` und wird beim Build eingesetzt
+(`src/version.ts`); zum Umgang mit App-, Schema- und Formatversion siehe
+[releases.md](releases.md).

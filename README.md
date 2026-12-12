@@ -39,7 +39,11 @@ Weitere Befehle:
 | Befehl              | Zweck                                      |
 | ------------------- | ------------------------------------------ |
 | `npm run build`     | Typprüfung und Produktions-Build nach `dist/` |
-| `npm run typecheck` | Nur Typprüfung                             |
+| `npm run typecheck` | Nur Typprüfung (App und Browser-Tests)     |
+| `npm test`          | Unit- und Integrationstests (Watch-Modus)  |
+| `npm run test:e2e`  | Browser-Tests (einmalig vorher: `npx playwright install chromium`) |
+
+Details zu den Tests: [docs/testing.md](docs/testing.md).
 
 ## Wo liegen meine Daten?
 
@@ -62,7 +66,7 @@ Die App hat keinen Server. Alle Karten, Bilder und Notizen liegen in der
 ### Aufbau einer Export-Datei
 
 ```
-manifest.json                         Format, Version, Exportdatum, Karten
+manifest.json                         Format, App-Version, Exportdatum, Karten
 maps/<kartenname>-<id>/map.json       Karte, Ebenen, Objekte
 maps/<kartenname>-<id>/image.<ext>    Kartenbild im Original
 maps/<kartenname>-<id>/notes/*.md     eine Markdown-Datei pro Marker/Area
@@ -93,6 +97,7 @@ Alles Weitere steht im [Benutzerhandbuch](docs/benutzerhandbuch.md).
   [react-markdown](https://github.com/remarkjs/react-markdown) + remark-gfm zur
   Anzeige
 - [JSZip](https://stuk.github.io/jszip/) für Export/Import
+- [Vitest](https://vitest.dev/) und [Playwright](https://playwright.dev/) für Tests
 - Marker-Symbole: [Lucide](https://lucide.dev/) (ISC-Lizenz), offline mitgeliefert
 
 ## Dokumentation
@@ -103,5 +108,7 @@ Alles Weitere steht im [Benutzerhandbuch](docs/benutzerhandbuch.md).
 | [Spezifikation](docs/SPEC.md) | Entwickler | Fachliche Anforderungen: was die App können soll |
 | [Architektur](docs/architecture.md) | Entwickler | Aufbau, Datenmodell, Datenfluss, Fallstricke |
 | [Entscheidungen (ADRs)](docs/adr/README.md) | Entwickler | Warum etwas so gelöst ist |
+| [Tests](docs/testing.md) | Entwickler | Befehle, Ablage und Regeln für Tests |
+| [Versionen und Releases](docs/releases.md) | Entwickler | Versionsnummern und Release-Ablauf |
 | [Changelog](CHANGELOG.md) | alle | Änderungen pro Version |
 | [CLAUDE.md](CLAUDE.md) | KI-Assistenten | Konventionen und Fallstricke für die Arbeit am Code |

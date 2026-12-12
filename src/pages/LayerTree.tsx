@@ -84,7 +84,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
     <section className="layer-tree">
       <div className="section-title">
         <span>Ebenen</span>
-        <button onClick={addLayer} title="Ebene hinzufügen">＋</button>
+        <button onClick={addLayer} title="Ebene hinzufügen" aria-label="Ebene hinzufügen">＋</button>
       </div>
       <ul>
         {layers.map((layer) => {
@@ -112,6 +112,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                   className="drag-handle"
                   draggable={!isRenaming}
                   title="Ziehen, um die Reihenfolge zu ändern"
+                  aria-label={`Ebene „${layer.name}“ verschieben`}
                   onClick={(e) => e.stopPropagation()}
                   onDragStart={(e) => {
                     e.dataTransfer.effectAllowed = "move";
@@ -132,10 +133,12 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                     toggleCollapsed(layer.id);
                   }}
                   title={isCollapsed ? "Aufklappen" : "Zuklappen"}
+                  aria-label={`Ebene „${layer.name}“ ${isCollapsed ? "aufklappen" : "zuklappen"}`}
                 >
                   {children.length === 0 ? "" : isCollapsed ? "▸" : "▾"}
                 </button>
                 <EyeButton
+                  label={`Ebene „${layer.name}“`}
                   visible={layer.visible}
                   onToggle={() => db.layers.update(layer.id, { visible: !layer.visible })}
                 />
@@ -149,14 +152,15 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                     }}
                   >
                     <input
+                      aria-label="Name der Ebene"
                       value={renaming.name}
                       autoFocus
                       onFocus={(e) => e.target.select()}
                       onChange={(e) => setRenaming({ id: layer.id, name: e.target.value })}
                       onKeyDown={(e) => e.key === "Escape" && setRenaming(null)}
                     />
-                    <button type="submit" className="icon-button" title="Übernehmen" disabled={!renaming.name.trim()}>✓</button>
-                    <button type="button" className="icon-button" title="Abbrechen" onClick={() => setRenaming(null)}>✕</button>
+                    <button type="submit" className="icon-button" title="Übernehmen" aria-label="Umbenennen übernehmen" disabled={!renaming.name.trim()}>✓</button>
+                    <button type="button" className="icon-button" title="Abbrechen" aria-label="Umbenennen abbrechen" onClick={() => setRenaming(null)}>✕</button>
                   </form>
                 ) : (
                   <>
@@ -166,6 +170,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                       <button
                         className="icon-button"
                         title="Ebene umbenennen"
+                        aria-label={`Ebene „${layer.name}“ umbenennen`}
                         onClick={(e) => {
                           e.stopPropagation();
                           setRenaming({ id: layer.id, name: layer.name });
@@ -182,6 +187,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                               ? "Während ein Objekt bearbeitet wird, können keine Ebenen gelöscht werden."
                               : "Ebene löschen"
                         }
+                        aria-label={`Ebene „${layer.name}“ löschen`}
                         disabled={isLastLayer || selectionLocked}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -211,6 +217,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                         >
                           <span className="tree-toggle" />
                           <EyeButton
+                            label={`„${obj.name}“`}
                             visible={obj.visible}
                             onToggle={() => setObjectVisible(obj.id, !obj.visible)}
                           />
@@ -241,11 +248,13 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
   );
 }
 
-function EyeButton({ visible, onToggle }: { visible: boolean; onToggle: () => void }) {
+function EyeButton({ label, visible, onToggle }: { label: string; visible: boolean; onToggle: () => void }) {
   return (
     <button
       className={`eye${visible ? "" : " off"}`}
       title={visible ? "Ausblenden" : "Einblenden"}
+      aria-label={`${label} ${visible ? "ausblenden" : "einblenden"}`}
+      aria-pressed={visible}
       onClick={(e) => {
         e.stopPropagation();
         onToggle();

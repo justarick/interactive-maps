@@ -32,7 +32,7 @@ interface Props {
 
 export function ObjectPanel(props: Props) {
   return (
-    <aside className="object-panel">
+    <aside className="object-panel" aria-label="Objekt-Panel">
       {props.editing ? <EditView {...props} editing={props.editing} /> : <ReadView {...props} />}
     </aside>
   );
@@ -55,7 +55,7 @@ function ReadView({ object, layers, maps, index, onOpenObject, onStartEdit, onDe
           {object.kind === "marker" ? "●" : "▰"}
         </span>
         <h2>{object.name}</h2>
-        <button className="icon-button" onClick={onClose} title="Schließen">✕</button>
+        <button className="icon-button" onClick={onClose} title="Schließen" aria-label="Panel schließen">✕</button>
       </header>
 
       <div className="panel-meta">

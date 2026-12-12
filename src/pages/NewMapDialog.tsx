@@ -26,7 +26,7 @@ export function NewMapDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="modal-backdrop">
-      <form className="modal" onSubmit={submit}>
+      <form className="modal" onSubmit={submit} role="dialog" aria-label="Neue Karte">
         <h2>Neue Karte</h2>
         <label>
           Bild

@@ -9,6 +9,8 @@ Lokale Browser-App (kein Server) für Pen-&-Paper-Karten. Alle Daten liegen in I
 - `docs/adr/`: vor dem Umstoßen einer bestehenden Entscheidung lesen. Für neue Entscheidungen einen neuen ADR mit der nächsten Nummer anlegen und in `docs/adr/README.md` eintragen.
 - `docs/benutzerhandbuch.md`: bei jeder sichtbaren Änderung mitpflegen.
 - `CHANGELOG.md`: jede nennenswerte Änderung unter `[Unreleased]` eintragen.
+- `docs/testing.md`: vor dem Schreiben von Tests lesen.
+- `docs/releases.md`: vor einem Release oder einer Änderung an Schema- oder Formatversion lesen.
 
 ## Konventionen
 
@@ -27,4 +29,9 @@ Lokale Browser-App (kein Server) für Pen-&-Paper-Karten. Alle Daten liegen in I
 
 ## Prüfen
 
-Automatisierte Tests gibt es nicht. Nach jeder Änderung `npm run build` (inklusive Typprüfung) ausführen und das betroffene Verhalten im Browser unter `http://localhost:4711` durchspielen.
+Nach jeder Änderung `npm run typecheck`, `npm run test:run` und `npm run test:e2e` ausführen; alle müssen grün sein.
+
+- Fehler zuerst mit einem Test nachstellen, der rot wird, dann beheben.
+- Neue Logik in `src/domain/` bekommt Unit-Tests, neue Schreibfunktionen in `src/data/` Integrationstests, neue sichtbare Abläufe einen E2E-Test in `e2e/`.
+- Neue Symbol-Buttons und Dialoge bekommen ein `aria-label`: Die E2E-Tests finden Elemente über Rolle und Beschriftung.
+- `e2e/fixtures/export-v1.zip` nie ersetzen oder neu erzeugen: Er stellt sicher, dass alte Exporte importierbar bleiben.

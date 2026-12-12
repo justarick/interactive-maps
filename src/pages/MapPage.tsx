@@ -123,7 +123,7 @@ export function MapPage({ mapId }: { mapId: string }) {
 
   return (
     <div className="map-page">
-      <aside className="sidebar">
+      <aside className="sidebar" aria-label="Seitenleiste">
         <header className="sidebar-header">
           <Link to="/">← Übersicht</Link>
           <div className="map-title-row">
@@ -152,6 +152,7 @@ export function MapPage({ mapId }: { mapId: string }) {
           type="search"
           className="search-input"
           placeholder="Suche in dieser Karte …"
+          aria-label="Suche in dieser Karte"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);

@@ -8,11 +8,21 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ### Hinzugefügt
 
+- Die Übersicht zeigt die App-Version an.
+- Exporte enthalten die App-Version (`appVersion` im Manifest); der
+  Import-Dialog zeigt sie an. Das Export-Format bleibt Version 1, ältere
+  Exporte ohne diese Angabe lassen sich weiterhin importieren.
+- Automatisierte Tests: Unit- und Integrationstests mit Vitest
+  (`npm test`), Browser-Tests mit Playwright (`npm run test:e2e`) und ein
+  dauerhafter Beispiel-Export für die Import-Kompatibilität.
 - Dokumentation: Architektur-Übersicht, Architecture Decision Records,
-  Benutzerhandbuch und Hinweise für KI-Assistenten (`CLAUDE.md`).
+  Benutzerhandbuch, Test- und Release-Anleitung und Hinweise für
+  KI-Assistenten (`CLAUDE.md`).
 
 ### Geändert
 
+- Symbol-Buttons, Suchfelder und Dialoge haben Beschriftungen für
+  Screenreader (`aria-label`).
 - `SPEC.md` nach `docs/SPEC.md` verschoben.
 
 ## [0.1.0] – 2026-12-12

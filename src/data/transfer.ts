@@ -3,10 +3,11 @@ import { db, newId } from "./db";
 import { prepareImage } from "./maps";
 import type { Layer, MapObject, MapRecord } from "./types";
 import { LINK_PATTERN } from "../domain/links";
+import { APP_VERSION } from "../version";
 
 /**
  * Export/Import als ZIP:
- *   manifest.json                       Format, Version, Karten
+ *   manifest.json                       Format, Formatversion, App-Version, Karten
  *   maps/<slug>/map.json                Karte, Ebenen, Objekte (Notizen als Dateiverweis)
  *   maps/<slug>/image.<ext>             Kartenbild im Original
  *   maps/<slug>/notes/<slug>.md         eine Markdown-Datei pro Objekt
@@ -18,6 +19,8 @@ export const FORMAT_VERSION = 1;
 interface Manifest {
   format: typeof FORMAT;
   version: number;
+  /** Version der App, die den Export erzeugt hat (seit 0.2.0; ältere Exporte haben keine). */
+  appVersion?: string;
   exportedAt: string;
   maps: { id: string; name: string; folder: string }[];
 }
@@ -61,6 +64,7 @@ export async function exportMaps(mapIds: string[]): Promise<Blob> {
   const manifest: Manifest = {
     format: FORMAT,
     version: FORMAT_VERSION,
+    appVersion: APP_VERSION,
     exportedAt: new Date().toISOString(),
     maps: [],
   };
@@ -130,6 +134,7 @@ export interface ImportedMap {
 
 export interface ImportPackage {
   exportedAt: string;
+  appVersion?: string;
   maps: ImportedMap[];
 }
 
@@ -181,7 +186,7 @@ export async function readImport(file: Blob): Promise<ImportPackage> {
     const map: MapRecord = { ...mapData, imageId: "", thumbnailId: "" };
     maps.push({ map, image, layers: data.layers, objects, existing: await db.maps.get(map.id) });
   }
-  return { exportedAt: manifest.exportedAt, maps };
+  return { exportedAt: manifest.exportedAt, appVersion: manifest.appVersion, maps };
 }
 
 function parseJson<T>(text: string, name: string): T {

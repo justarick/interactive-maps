@@ -12,7 +12,7 @@ interface Props {
 export function ConfirmDialog({ title, children, confirmLabel, danger, onConfirm, onCancel }: Props) {
   return (
     <div className="modal-backdrop" onKeyDown={(e) => e.key === "Escape" && onCancel()}>
-      <div className="modal" role="alertdialog">
+      <div className="modal" role="alertdialog" aria-label={title}>
         <h2>{title}</h2>
         {children}
         <div className="modal-actions">

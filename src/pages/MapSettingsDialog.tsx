@@ -72,7 +72,7 @@ export function MapSettingsDialog({ map, index, onClose }: Props) {
   const ratioWarning = image && aspectRatioDiffers(map, image);
   return (
     <div className="modal-backdrop" onKeyDown={(e) => e.key === "Escape" && onClose()}>
-      <form className="modal" onSubmit={submit}>
+      <form className="modal" onSubmit={submit} role="dialog" aria-label="Karte bearbeiten">
         <h2>Karte bearbeiten</h2>
         <label>
           Name
@@ -149,7 +149,7 @@ function DeleteMapConfirm({
 
   return (
     <div className="modal-backdrop" onKeyDown={(e) => e.key === "Escape" && onCancel()}>
-      <div className="modal" role="alertdialog">
+      <div className="modal" role="alertdialog" aria-label="Karte löschen">
         <h2>Karte „{map.name}“ löschen?</h2>
         <p>
           Die Karte wird mit Bild, allen Ebenen und{" "}

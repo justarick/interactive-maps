@@ -52,7 +52,7 @@ export function DeleteLayerDialog({ layer, layers, objects, onClose }: Props) {
   const keep = affected.length - plan.deleted.length;
   return (
     <div className="modal-backdrop" onKeyDown={(e) => e.key === "Escape" && onClose()}>
-      <div className="modal" role="alertdialog">
+      <div className="modal" role="alertdialog" aria-label="Ebene löschen">
         <h2>Ebene „{layer.name}“ löschen?</h2>
         {affected.length === 0 ? (
           <p>Die Ebene ist leer.</p>

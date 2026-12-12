@@ -73,7 +73,7 @@ export function DrawToolbar({ map, width, height, disabled, onDrawn }: Props) {
   }, [map, mode, width, height, onDrawn]);
 
   return (
-    <div className="draw-toolbar">
+    <div className="draw-toolbar" role="toolbar" aria-label="Zeichenwerkzeuge">
       {TOOLS.map((t) => (
         <button
           key={t.mode}

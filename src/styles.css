@@ -27,6 +27,7 @@ button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .page { padding: 1rem 1.5rem; }
+.app-footer { margin-top: 2rem; text-align: right; }
 .toolbar { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 1.2rem; }
 .toolbar h1 { margin: 0 1rem 0 0; font-size: 1.4rem; }
 .spacer { flex: 1; }

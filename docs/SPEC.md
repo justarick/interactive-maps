@@ -71,8 +71,12 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 ## Export / Import
 
-- Export als **ZIP**: pro Karte oder „Alles“. Inhalt: Kartenbild(er), `map.json`, Notizen als `.md`-Dateien.
+- Export als **ZIP**: pro Karte oder „Alles“. Inhalt: Kartenbild(er), `map.json`, Notizen als `.md`-Dateien. Das Manifest nennt Formatversion und App-Version; der Import-Dialog zeigt die App-Version an.
 - Import liest eine solche ZIP ein. Bei ID-Kollision Nachfrage: „Überschreiben“ oder „Als Kopie anlegen“.
+
+## Version
+
+- Die Übersicht zeigt unten rechts die App-Version (aus `package.json`).
 
 ## Nicht in v1
 
