@@ -9,7 +9,8 @@
 Alles Wissen über die Welt liegt in Obsidian. Die App ist nur die
 Kartenschicht ([Vision](../vision.md)). Markdown-Notizen, `[[ID|Name]]`-Links,
 Rückverweise und Volltextsuche bauen Obsidian schlechter nach und kosten Code
-und Abhängigkeiten (CodeMirror, react-markdown, remark-gfm).
+und Abhängigkeiten (CodeMirror; react-markdown und remark-gfm bleiben für
+das Handbuch).
 
 ## Entscheidung
 

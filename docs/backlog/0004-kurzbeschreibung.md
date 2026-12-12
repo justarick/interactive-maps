@@ -22,25 +22,51 @@ Entscheidung: [ADR 0015](../adr/0015-kurzbeschreibung-statt-notizen.md).
 | `[[ID\|Name]]`-Links, Autovervollständigung, tote Links | entfallen |
 | „Erwähnt in“ (Rückverweise) | entfällt |
 | Lösch-Dialoge listen verlinkende Notizen bzw. eingehende Links | entfällt |
-| Globale Suche über Objektnamen und Notiztexte | nur noch **Suche nach Objektnamen** (global und in der Karte) |
+| Globale Suche über Karten (Name, Welt-Tag) sowie Objektnamen und Notiztexte, mit Textausschnitten | Karten wie bisher, Objekte **nur nach Namen**, keine Textausschnitte |
+| Suche in der Karte über Objektnamen und Notiztexte | **bleibt**, nur nach Objektnamen |
 | Marker → verlinkte Karte | **bleibt** |
 
-- Die Kurzbeschreibung sieht **nur der Spielleiter**, nie die Spieler-Ansicht.
-- Bearbeitet wird sie im gemeinsamen Bearbeiten-Modus des Objekts (ADR 0006).
-- Abhängigkeiten `@codemirror/*`, `@uiw/react-codemirror`, `react-markdown`
-  und `remark-gfm` fallen weg, sofern nichts anderes sie braucht.
-- Datenbank: `db.version(n)` mit Migration. Vorhandene Notizen werden zur
-  Kurzbeschreibung; `[[ID|Name]]` wird dabei zu `Name`.
+### Kurzbeschreibung
+
+- Sieht **nur der Spielleiter**, nie die Spieler-Ansicht.
+- Erscheint **nur im Objekt-Panel**, als Klartext mit Zeilenumbrüchen. Der
+  Hover auf der Karte zeigt weiterhin nur den Namen.
+- Bearbeitet wird sie im gemeinsamen Bearbeiten-Modus des Objekts (ADR 0006),
+  in einem mehrzeiligen Textfeld.
+- **Keine Längengrenze.** „Kurz“ ist eine Absicht, keine Regel; Längeres
+  gehört nach Obsidian.
+
+### Suche
+
+- Beide Suchen bleiben und nutzen weiter `search()` aus
+  `src/domain/search.ts`, aber nur noch über Namen.
+- Textausschnitte (`snippet`, `makeSnippet`) und `noteToPlainText` entfallen.
+  Bei Karten zeigt die Trefferliste weiter den Welt-Tag.
+
+### Daten und Code
+
+- Feldname im Code, in der Datenbank und im Export: **`description`** statt
+  `note`.
+- Datenbank: `db.version(n)` mit Migration. Aus `note` wird `description`,
+  dabei werden **nur** Links ersetzt (`[[ID|Name]]` → `Name`). Alles andere
+  bleibt wörtlich stehen, Markdown-Zeichen werden zu sichtbarem Text.
 - Export: neue `FORMAT_VERSION` 2. Die Kurzbeschreibung steht in `map.json`,
   die `.md`-Dateien entfallen. Exporte mit Format 1 werden mit klarer
   Fehlermeldung abgelehnt ([ADR 0012](../adr/0012-formatstabilitaet-ab-1-0.md)).
   `e2e/fixtures/export-v1.zip` und die zugehörigen Tests entfallen.
+- Abhängigkeiten: `@codemirror/*` und `@uiw/react-codemirror` fallen weg.
+  `react-markdown` und `remark-gfm` **bleiben**, weil das Handbuch
+  (`src/pages/HandbookPage.tsx`) sie zum Rendern braucht.
+- Wegfallender Code: unter anderem `src/notes/` (Editor, Ansicht,
+  Link-Plugin, Objektindex), `src/domain/links.ts` und die Linklisten in den
+  Lösch-Dialogen. Was davon noch anderswo genutzt wird, bei der Umsetzung
+  prüfen.
 
 ## Offene Fragen
 
-- Maximale Länge der Kurzbeschreibung?
-- Bleibt die Suche in der Karte als eigenes Feld, oder reicht die globale
-  Suche?
+Keine. Geklärt am 2026-12-12: keine Längengrenze, beide Suchen bleiben
+(nur Namen), Anzeige nur im Objekt-Panel, Migration ersetzt nur Links,
+Feldname `description`.
 
 ## Stand
 
