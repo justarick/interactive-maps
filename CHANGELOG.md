@@ -6,6 +6,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [0.2.1] – 2026-12-12
+
 ### Geändert
 
 - Die App-Version steht in einem Footer am unteren Rand der Übersicht statt
