@@ -25,6 +25,7 @@ sich eine Entscheidung, entsteht ein neuer ADR, und der alte wird auf
 | [0016](0016-feature-branches-mit-pr-pruefung.md) | Feature-Branches mit Pull-Request-Prüfung ab 1.0, kein `test`-Branch | akzeptiert, gilt seit 1.0.0; geändert durch 0017 |
 | [0017](0017-pull-requests-durch-claude.md) | Pull Requests öffnet und mergt Claude nach Freigabe | akzeptiert |
 | [0018](0018-backlog-als-github-issues.md) | Backlog als GitHub Issues, Branch erst zur Umsetzung | akzeptiert |
+| [0019](0019-gemeinsame-ecken-ueber-gleiche-koordinaten.md) | Gemeinsame Ecken über gleiche Koordinaten, Rechtecke werden Polygone | akzeptiert |
 
 ## Vorlage
 

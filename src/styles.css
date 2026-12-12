@@ -529,3 +529,6 @@ label.checkbox.player-visible { display: flex; align-items: center; gap: 0.5rem;
 }
 .player-page.idle, .player-page.idle .leaflet-container { cursor: none; }
 .player-page.idle .fullscreen-button { opacity: 0; pointer-events: none; }
+
+/* Gemeinsame Ecken beim Bearbeiten (Issue #12): gefüllt statt Ring. */
+.marker-icon.shared-vertex { background-color: var(--accent); border-color: #fff; }

@@ -1,9 +1,9 @@
 import L from "leaflet";
-import { ChevronUp, Circle, MapPin, Pentagon, Square } from "lucide-static";
-import { useEffect, useState } from "react";
+import { ChevronUp, Circle, Magnet, MapPin, Pentagon, Square } from "lucide-static";
+import { useEffect, useRef, useState } from "react";
 import type { Draft } from "../data/objects";
 import { fromLatLng } from "./coords";
-import { layerToShape } from "./geometry";
+import { layerToShape, SNAP_DISTANCE } from "./geometry";
 import { SvgIcon } from "./SvgIcon";
 
 export type DrawMode = "marker" | "polygon" | "rectangle" | "circle";
@@ -24,6 +24,9 @@ interface Props {
   /** Während ein Entwurf auf Bestätigung wartet, ist das Zeichnen gesperrt. */
   disabled: boolean;
   onDrawn: (draft: Draft) => void;
+  /** Einrasten an Ecken und Kanten (Issue #12); bleibt auch während einer Bearbeitung schaltbar. */
+  snapping: boolean;
+  onSnappingChange: (snapping: boolean) => void;
   /** Leiste aufgeklappt (im Browser gemerkt, Issue #11). */
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
@@ -33,8 +36,11 @@ interface Props {
  * Objektleiste oben in der Mitte zum Anlegen neuer Marker und Areas (nur Symbole). Esc bricht ab.
  * Eingeklappt bleibt ein einzelnes Symbol.
  */
-export function DrawToolbar({ map, width, height, disabled, onDrawn, expanded, onExpandedChange }: Props) {
+export function DrawToolbar(props: Props) {
+  const { map, width, height, disabled, onDrawn, snapping, onSnappingChange, expanded, onExpandedChange } = props;
   const [mode, setMode] = useState<DrawMode | null>(null);
+  const snappingRef = useRef(snapping);
+  snappingRef.current = snapping;
 
   useEffect(() => {
     if (!mode) return;
@@ -66,7 +72,9 @@ export function DrawToolbar({ map, width, height, disabled, onDrawn, expanded, o
     map.on("pm:create", onCreate);
     map.on("pm:drawend", finish);
     map.pm.enableDraw(GEOMAN_SHAPES[mode], {
-      snappable: false,
+      snappable: snappingRef.current,
+      snapDistance: SNAP_DISTANCE,
+      snapMiddle: false,
       continueDrawing: false,
       templineStyle: { color: "#c9a45c" },
       hintlineStyle: { color: "#c9a45c", dashArray: "5 5" },
@@ -79,6 +87,15 @@ export function DrawToolbar({ map, width, height, disabled, onDrawn, expanded, o
       window.removeEventListener("keydown", onKey);
     };
   }, [map, mode, width, height, onDrawn]);
+
+  // Umschalten mitten im Zeichnen: Geoman liest die Option bei jeder Mausbewegung neu.
+  useEffect(() => {
+    if (!mode || mode === "marker") return;
+    const draw = (map.pm.Draw as unknown as Record<string, { options: { snappable?: boolean } } | undefined>)[
+      GEOMAN_SHAPES[mode]
+    ];
+    if (draw) draw.options.snappable = snapping;
+  }, [map, mode, snapping]);
 
   if (!expanded) {
     return (
@@ -110,6 +127,15 @@ export function DrawToolbar({ map, width, height, disabled, onDrawn, expanded, o
             <SvgIcon svg={t.icon} />
           </button>
         ))}
+        <button
+          title={snapping ? "Einrasten an" : "Einrasten aus"}
+          aria-label="Einrasten"
+          aria-pressed={snapping}
+          className={snapping ? "active" : ""}
+          onClick={() => onSnappingChange(!snapping)}
+        >
+          <SvgIcon svg={Magnet} />
+        </button>
         <button
           className="collapse-toolbar"
           title="Objektleiste einklappen"

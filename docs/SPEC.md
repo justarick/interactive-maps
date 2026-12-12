@@ -46,12 +46,28 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 - Sichtbarkeit: sichtbar, wenn die Ebene sichtbar ist **und** das eigene Auge an ist (UND). Sichtbarkeitszustand wird gespeichert.
 - Standardfarbe grau, pro Objekt änderbar.
 - **Marker**: Icon aus mitgebündeltem Offline-Icon-Set (Icon-Picker), Name erscheint beim Hover. Optional „verlinkte Karte“ – Klick öffnet diese Karte.
-- **Areas**: Polygon; Rechteck und Kreis als Abkürzung. Füllfarbe, Deckkraft, optionales Namenslabel auf der Karte.
+- **Areas**: Polygon; Rechteck und Kreis als Abkürzung. Rechtecke werden als Polygon gespeichert (ADR 0019). Füllfarbe, Deckkraft, optionales Namenslabel auf der Karte.
 - **Anlegen**: Marker platzieren bzw. Polygon schließen → Dialog mit Pflicht-Name und Auswahlliste „Ebene“ (vorausgewählt: aktive Ebene). Namensvorschlag „Marker“ / „Area“, bei Vorhandensein „Marker 2“, „Marker 3“ … (nächste freie Zahl pro Karte). „Abbrechen“ verwirft das Objekt.
 - Namen dürfen doppelt vorkommen; bei Duplikat auf derselben Karte nur Hinweis.
 - Verschieben (Marker) und Eckpunkte bearbeiten (Areas) nur im expliziten Bearbeiten-Modus.
 - Löschen mit Bestätigung.
 - Kein Undo/Redo in v1.
+
+### Gemeinsame Grenzen
+
+([Issue #12](https://github.com/justarick/interactive-maps/issues/12), ADR 0019)
+
+- Ecken zweier Polygone **derselben Ebene** sind gemeinsam, wenn ihre Koordinaten gleich sind. Kreise und Marker teilen keine Ecken und sind keine Einrast-Ziele.
+- **Einrasten:** Beim Zeichnen und im Bearbeiten-Modus rastet ein Punkt im Abstand von 10 px (Bildschirm) an Ecken und Kanten **sichtbarer** Polygone derselben Ebene ein (beim Zeichnen: der aktiven Ebene). Rastet ein Punkt auf einer Kante ein, bekommt der Nachbar dort eine Ecke. Gilt beim Anlegen nur, wenn die gewählte Ebene die der Nachbarn ist.
+- **Bearbeiten** weiter über „Bearbeiten“ einer Area:
+  - Eine gezogene gemeinsame Ecke zieht die Nachbarn mit, auch ausgeblendete.
+  - Ein neuer Punkt auf einer gemeinsamen Kante (beide Enden gemeinsam und beim Nachbarn nebeneinander) entsteht auch beim Nachbarn.
+  - Eine gemeinsame Ecke löschen entfernt sie auch in allen Nachbarn, auch in ausgeblendeten. Ein Nachbar, der dabei unter drei Ecken fällt, verschwindet und wird beim Speichern gelöscht. Die bearbeitete Area selbst behält mindestens drei Ecken (löschen über „Löschen“).
+  - Gemeinsame Ecken erscheinen gefüllt, einzelne als Ring.
+  - Speichern speichert alle betroffenen Areas in einem Schritt, Abbrechen setzt alle zurück; die Warnung bei ungespeicherten Änderungen gilt für alle.
+- **Schalter „Einrasten“** in der Objektleiste (Magnet, Tooltip „Einrasten an“ / „Einrasten aus“, `aria-pressed`): anfangs an, vom Browser gemerkt (localStorage), für alle Karten gleich; kein Export, keine Änderung. Auch während einer Bearbeitung schaltbar. **Aus:** nichts rastet ein, eine gezogene gemeinsame Ecke löst sich und wandert allein, eine gelöschte verschwindet nur in der bearbeiteten Area.
+- Wechselt eine Area die Ebene, ist sie dort nicht mehr gekoppelt; die Koordinaten bleiben.
+- Vorhandene Lücken bleiben; nichts wird automatisch zusammengefügt. Die Spieleransicht ändert sich nicht.
 
 ## Aufbau der Kartenansicht
 
@@ -60,7 +76,7 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 - Die Karte füllt das Fenster. Seitenleiste (links), Objekt-Panel (rechts), Objektleiste (oben mittig) und Präsentationsleiste (unten mittig, Statuszeile darunter) liegen darüber. Keine Zoom-Buttons; Zoomen per Mausrad, Doppelklick, + / −.
 - **Seitenleiste und Objekt-Panel** lassen sich mit einem Doppelpfeil zu einem 32 px breiten Streifen einklappen. Hover klappt sie als Overlay auf (Verzögerung 150 ms beim Öffnen, 300 ms beim Schließen); Fokus darin oder ein laufendes Ziehen hält sie offen. Der Doppelpfeil im Streifen heftet sie wieder fest. Auch festgeheftet liegen sie über der Karte.
 - Das Objekt-Panel gibt es nur mit ausgewähltem Objekt; eingeklappt zeigt der Streifen dessen Farbpunkt. Beim Bearbeiten ist es offen und nicht einklappbar.
-- **Werkzeugleisten** stehen mittig im freien Bereich zwischen festgehefteten Leisten (Hover-Overlays verschieben nichts). Jede lässt sich auf ein Symbol einklappen (Objekte: Stecknadel, Präsentation: Monitor mit Statuspunkt hell / dunkel / keiner). Die Objektleiste zeigt nur Symbole, der Zeichenhinweis steht darunter.
+- **Werkzeugleisten** stehen mittig im freien Bereich zwischen festgehefteten Leisten (Hover-Overlays verschieben nichts). Jede lässt sich auf ein Symbol einklappen (Objekte: Stecknadel, Präsentation: Monitor mit Statuspunkt hell / dunkel / keiner). Die Objektleiste zeigt nur Symbole und den Schalter „Einrasten“, der Zeichenhinweis steht darunter.
 - Fokus auf ein Objekt und Einpassen des Bildes halten den Rand festgehefteter Leisten frei.
 - Der Browser merkt sich pro Leiste, ob sie eingeklappt ist (localStorage, für alle Karten). Das zählt nicht als Änderung und steht nicht im Export.
 

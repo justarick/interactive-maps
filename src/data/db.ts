@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
 import { topmostLayerId } from "../domain/layers";
 import { noteToDescription } from "../domain/legacyNotes";
+import { legacyShape } from "../domain/sharedBorders";
 import type { ImageRecord, Layer, MapObject, MapRecord, Setting } from "./types";
 
 export const db = new Dexie("interactive-maps") as Dexie & {
@@ -61,6 +62,18 @@ db.version(5)
     await tx.table("layers").toCollection().modify(hide);
     await tx.table("objects").toCollection().modify(hide);
   });
+
+// v6: Rechtecke werden Polygone, damit sie Ecken mit Nachbarn teilen können (Issue #12, ADR 0019).
+db.version(6)
+  .stores({})
+  .upgrade((tx) =>
+    tx
+      .table("objects")
+      .toCollection()
+      .modify((obj: Record<string, unknown>) => {
+        if (obj.kind === "area") obj.shape = legacyShape(obj.shape);
+      }),
+  );
 
 /** Name der einzigen Tabelle, die keine Inhalte enthält. */
 export const SETTINGS_TABLE = "settings";

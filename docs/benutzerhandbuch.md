@@ -145,14 +145,15 @@ Die **letzte Ebene** einer Karte kann nicht gelöscht werden.
 
 ## Marker und Areas anlegen
 
-Die Objektleiste oben in der Mitte der Karte hat vier Werkzeuge. Sie zeigt nur
-Symbole, der Name steht im Tooltip.
+Die Objektleiste oben in der Mitte der Karte hat vier Werkzeuge und den
+Schalter **Einrasten** (Magnet, siehe [Gemeinsame Grenzen](#gemeinsame-grenzen)).
+Sie zeigt nur Symbole, der Name steht im Tooltip.
 
 | Werkzeug | Bedienung |
 |---|---|
 | Stecknadel: **Marker** | Einmal auf die Karte klicken |
 | Fünfeck: **Polygon** | Punkt für Punkt klicken, zum Schließen den **ersten Punkt** erneut anklicken |
-| Quadrat: **Rechteck** | Erste Ecke klicken, dann die gegenüberliegende Ecke klicken |
+| Quadrat: **Rechteck** | Erste Ecke klicken, dann die gegenüberliegende Ecke klicken. Gespeichert wird ein Polygon mit vier Ecken. |
 | Kreis: **Kreis** | Mittelpunkt klicken, dann einen Punkt auf dem Rand klicken |
 
 **Esc** bricht das Zeichnen ab. Während du zeichnest, steht unter den Werkzeugen ein Hinweis.
@@ -196,7 +197,8 @@ Bearbeiten-Modus aktiv ist:
 - **Marker:** an eine neue Stelle ziehen.
 - **Areas:** die Eckpunkte ziehen. Bei Polygonen fügt das Ziehen eines
   Zwischenpunkts eine neue Ecke hinzu, ein Rechtsklick auf eine Ecke entfernt
-  sie. Rechtecke bleiben Rechtecke.
+  sie. Rechtecke sind Polygone: Jede Ecke wandert einzeln. Teilt die Area Ecken
+  mit Nachbarn, wandern diese mit (siehe [Gemeinsame Grenzen](#gemeinsame-grenzen)).
 
 **Speichern** übernimmt alle Änderungen, **Abbrechen** verwirft alle,
 einschließlich verschobener Positionen. Hast du etwas geändert, fragt die App
@@ -205,6 +207,34 @@ schließt.
 
 Während du ein Objekt bearbeitest, kannst du kein anderes Objekt auswählen,
 nichts Neues zeichnen und keine Ebenen löschen.
+
+### Gemeinsame Grenzen
+
+Benachbarte Areas derselben Ebene, etwa Reiche oder Bezirke, können sich Ecken
+und Kanten teilen. Eine gemeinsame Grenze bearbeitest du dann nur einmal, und
+die Areas schließen lückenlos aneinander an.
+
+- **Einrasten:** Beim Zeichnen und Bearbeiten rastet ein Punkt an Ecken und
+  Kanten sichtbarer Polygone derselben Ebene ein, sobald du ihm auf etwa 10 px
+  nahe kommst. Hineinzoomen macht das feiner. Beim Zeichnen gilt die aktive
+  Ebene. Rastet ein Punkt auf einer Kante ein, bekommt der Nachbar dort eine
+  Ecke (z. B. für T-förmige Grenzen).
+- **Gemeinsame Ecken** erscheinen im Bearbeiten-Modus gefüllt, einzelne als Ring.
+  Ziehst du eine gemeinsame Ecke, wandern die Nachbarn mit, auch ausgeblendete.
+  Ziehst du den Zwischenpunkt einer gemeinsamen Kante, entsteht die neue Ecke
+  auch beim Nachbarn. Löschst du eine gemeinsame Ecke (Rechtsklick), verschwindet
+  sie auch bei den Nachbarn. Bleiben einem Nachbarn dabei weniger als drei Ecken,
+  verschwindet er ganz und wird beim Speichern gelöscht; **Abbrechen** holt ihn
+  zurück.
+- **Speichern** speichert alle mitgezogenen Nachbarn mit, **Abbrechen** setzt
+  auch sie zurück.
+- Der Schalter **Einrasten** (Magnet) in der Objektleiste schaltet das ab, auch
+  mitten im Bearbeiten. Dann rastet nichts ein, und eine gezogene oder gelöschte
+  gemeinsame Ecke löst sich vom Nachbarn. Die Wahl merkt sich der Browser.
+- Kreise rasten nicht ein. Legst du eine Area auf eine andere Ebene, ist sie dort
+  nicht mehr mit ihren alten Nachbarn verbunden.
+- Bestehende Lücken bleiben. Zum Schließen ziehst du die Ecken auf den Nachbarn;
+  dort rasten sie ein und sind danach gemeinsam.
 
 ### Löschen
 

@@ -61,9 +61,9 @@ export interface Marker extends MapObjectBase {
   linkedMapId?: string;
 }
 
+/** Rechtecke werden seit Schema 6 als Polygon gespeichert (Issue #12, ADR 0019). */
 export type AreaShape =
   | { type: "polygon"; points: Point[] }
-  | { type: "rectangle"; points: Point[] }
   /** radius normiert auf die Bildbreite */
   | { type: "circle"; center: Point; radius: number };
 
