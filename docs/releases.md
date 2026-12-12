@@ -8,8 +8,8 @@
 | **Datenbank-Schema** | `db.version(n)` in `src/data/db.ts` | sich die Struktur der gespeicherten Daten ändert (mit Migration) |
 | **Export-Format** | `FORMAT_VERSION` in `src/data/transfer.ts` | sich die ZIP-Struktur inkompatibel ändert |
 
-Die App-Version ist die einzige, die Nutzer sehen: in der Übersicht unten
-rechts und im Import-Dialog. Vite setzt sie beim Build aus `package.json` ein
+Die App-Version ist die einzige, die Nutzer sehen: im Footer der Übersicht
+und im Import-Dialog. Vite setzt sie beim Build aus `package.json` ein
 (`__APP_VERSION__` → `src/version.ts`). Jeder Export enthält sie als
 `appVersion` im Manifest.
 

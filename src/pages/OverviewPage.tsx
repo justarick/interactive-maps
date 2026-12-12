@@ -63,7 +63,7 @@ export function OverviewPage() {
   const searching = query.trim() !== "";
 
   return (
-    <div className="page">
+    <div className="page overview-page">
       <header className="toolbar">
         <h1>Karten</h1>
         <select value={world} onChange={(e) => setParam("welt", e.target.value)} aria-label="Welt-Filter">
@@ -138,10 +138,10 @@ export function OverviewPage() {
         </div>
       )}
 
-      <footer className="app-footer muted small">Interactive Maps {APP_VERSION}</footer>
-
       {creating && <NewMapDialog onClose={() => setCreating(false)} />}
       {transfer.pending && <ImportDialog pkg={transfer.pending} onClose={transfer.closeImport} />}
+
+      <footer className="app-footer muted">Interactive Maps {APP_VERSION}</footer>
     </div>
   );
 }

@@ -6,6 +6,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+### Geändert
+
+- Die App-Version steht in einem Footer am unteren Rand der Übersicht statt
+  direkt unter den Karten.
+
 ## [0.2.0] – 2026-12-12
 
 ### Hinzugefügt

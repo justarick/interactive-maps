@@ -40,7 +40,7 @@ Die Startseite zeigt alle Karten als Kacheln mit Vorschaubild.
 - **Suchfeld:** durchsucht alle Karten, siehe [Suchen](#suchen).
 - **Neue Karte**, **Alles exportieren**, **Importieren**: siehe die folgenden Abschnitte.
 
-Ein Klick auf eine Kachel öffnet die Karte. Unten rechts steht die Version der App.
+Ein Klick auf eine Kachel öffnet die Karte. Die Version der App steht im Footer ganz unten rechts.
 
 ## Eine Karte anlegen
 

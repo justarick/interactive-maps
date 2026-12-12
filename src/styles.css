@@ -27,7 +27,18 @@ button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .page { padding: 1rem 1.5rem; }
-.app-footer { margin-top: 2rem; text-align: right; }
+/* Übersicht füllt mindestens das Fenster, damit der Footer ganz unten steht. */
+.overview-page { box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; }
+.overview-page .map-grid,
+.overview-page .overview-search,
+.overview-page .empty-hint { margin-bottom: 2rem; }
+.app-footer {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+  text-align: right;
+}
 .toolbar { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 1.2rem; }
 .toolbar h1 { margin: 0 1rem 0 0; font-size: 1.4rem; }
 .spacer { flex: 1; }

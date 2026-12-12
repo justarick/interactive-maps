@@ -47,8 +47,20 @@ test("Karte löschen nennt verlinkende Notizen anderer Karten", async ({ page })
   expect((await readStore<{ name: string }>(page, "objects")).map((o) => o.name)).toEqual(["Rabenfels"]);
 });
 
-test("Übersicht zeigt die App-Version aus package.json", async ({ page }) => {
+test("Übersicht zeigt die App-Version im Footer ganz unten", async ({ page }) => {
   const { version } = JSON.parse(fs.readFileSync("package.json", "utf8")) as { version: string };
   await page.goto("/");
-  await expect(page.getByText(`Interactive Maps ${version}`)).toBeVisible();
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toHaveText(`Interactive Maps ${version}`);
+
+  // Wenig Inhalt: Footer schließt mit dem unteren Fensterrand ab.
+  const viewport = page.viewportSize()!;
+  const box = (await footer.boundingBox())!;
+  expect(box.y + box.height).toBeGreaterThan(viewport.height - 40);
+
+  // Viel Inhalt: Footer steht unter dem Inhalt, nicht mittendrin.
+  await page.setViewportSize({ width: viewport.width, height: 300 });
+  const hint = (await page.locator(".empty-hint").boundingBox())!;
+  const low = (await footer.boundingBox())!;
+  expect(low.y).toBeGreaterThan(hint.y + hint.height);
 });

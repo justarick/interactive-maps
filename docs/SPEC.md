@@ -76,7 +76,7 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 ## Version
 
-- Die Übersicht zeigt unten rechts die App-Version (aus `package.json`).
+- Die Übersicht zeigt die App-Version (aus `package.json`) in einem Footer am unteren Seitenrand; bei viel Inhalt steht der Footer unter dem Inhalt.
 
 ## Nicht in v1
 
