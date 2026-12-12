@@ -22,6 +22,13 @@ Lokale Browser-App (kein Server) für Pen-&-Paper-Karten. Alle Daten liegen in I
 - Jede Schreibfunktion in `src/data/` ruft danach `recordChange(kind)` auf, sonst stimmt der Exportstatus nicht (ADR 0010).
 - E2E-Specs importieren `test` und `expect` aus `e2e/test.ts`, nicht aus `@playwright/test`.
 
+## Arbeitsweise (seit 1.0, ADR 0016)
+
+- Nie direkt auf `main` arbeiten: Vor der ersten Änderung einen Branch `feature/<kurzname>` von einem aktuellen `main` anlegen.
+- Committen nur nach Freigabe durch den Nutzer. Einen Feature-Branch pushen nur nach Freigabe; nie `main` pushen, nie mergen.
+- Pull Requests öffnet und mergt der Nutzer selbst (Squash-Merge). Releases nur von `main`, Ablauf in `docs/releases.md`.
+- Die App läuft öffentlich unter https://justarick.github.io/interactive-maps/. Der Workflow `.github/workflows/pages.yml` prüft jeden Pull Request (Job „Tests“) und veröffentlicht bei einem Tag `v*`.
+
 ## Fallstricke
 
 - Port 4711 bleibt fest. IndexedDB hängt am Origin, ein anderer Port zeigt eine leere App (ADR 0002).
@@ -38,4 +45,4 @@ Nach jeder Änderung `npm run typecheck`, `npm run test:run` und `npm run test:e
 - Fehler zuerst mit einem Test nachstellen, der rot wird, dann beheben.
 - Neue Logik in `src/domain/` bekommt Unit-Tests, neue Schreibfunktionen in `src/data/` Integrationstests, neue sichtbare Abläufe einen E2E-Test in `e2e/`.
 - Neue Symbol-Buttons und Dialoge bekommen ein `aria-label`: Die E2E-Tests finden Elemente über Rolle und Beschriftung.
-- Vor 1.0 bleiben alte Exporte nicht importierbar (ADR 0012): Bei einem Formatwechsel `FORMAT_VERSION` erhöhen und alte Formate mit klarer Meldung ablehnen. Den Fixture-Export `e2e/fixtures/export-format-4.zip` (Format von 1.0) nie ersetzen oder neu erzeugen: Er stellt sicher, dass alte Exporte importierbar bleiben.
+- Exporte jeder 1.x-Version bleiben importierbar (ADR 0012): Bei einem Formatwechsel `FORMAT_VERSION` erhöhen und ältere 1.x-Formate beim Import umwandeln, nicht ablehnen. Den Fixture-Export `e2e/fixtures/export-format-4.zip` (Format von 1.0) nie ersetzen oder neu erzeugen: Er stellt sicher, dass alte Exporte importierbar bleiben.

@@ -1,7 +1,7 @@
 # 0004 – Notizen werden Kurzbeschreibung
 
 - **Art:** Feature
-- **Status:** Umgesetzt (noch nicht veröffentlicht)
+- **Status:** Umgesetzt (1.0.0)
 - **Zielversion:** 1.0.0
 
 ## Problem / Ziel

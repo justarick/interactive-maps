@@ -1,7 +1,7 @@
 # 0007 – Genau eine Ebene pro Objekt
 
 - **Art:** Feature
-- **Status:** Umgesetzt (noch nicht veröffentlicht)
+- **Status:** Umgesetzt (1.0.0)
 - **Zielversion:** 1.0.0
 
 ## Problem / Ziel

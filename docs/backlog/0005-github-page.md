@@ -1,7 +1,7 @@
 # 0005 – Veröffentlichung als GitHub Page
 
 - **Art:** Epic
-- **Status:** In Arbeit
+- **Status:** Umgesetzt (1.0.0)
 - **Zielversion:** 1.0.0
 
 ## Problem / Ziel
@@ -130,7 +130,7 @@ Schritt, Symbole der Kartenansicht vorher, `localhost:4711` bleibt, kein
 
 ## Stand
 
-In Arbeit seit 2026-12-12.
+Umgesetzt und als 1.0.0 veröffentlicht am 2026-12-12.
 
 - [x] 1. Symbole der Kartenansicht
 - [x] 2. Mehrere Geräte
@@ -142,7 +142,7 @@ In Arbeit seit 2026-12-12.
 - [x] 6. Fixture-Export `e2e/fixtures/export-format-4.zip` mit
   `e2e/fixture-export.spec.ts` (Manifest nennt App-Version 0.4.0, weil die
   Version erst beim Release steigt; maßgeblich ist das Format 4)
-- [ ] 7. Release `v1.0.0` (macht der Repo-Inhaber, siehe `docs/releases.md`):
-  GitHub-Einstellungen, Changelog, `npm version major`, Push mit Tag. Danach
-  Status auf „Umgesetzt (1.0.0)“, `CLAUDE.md` um die Arbeitsweise ab 1.0
-  ergänzen.
+- [x] 7. Release `v1.0.0` durch den Repo-Inhaber. Nachgetragen: Die Umgebung
+  `github-pages` braucht eine Regel für Tags `v*`, sonst scheitert das
+  Deployment (jetzt in `docs/releases.md`). `CLAUDE.md` nennt die
+  Arbeitsweise ab 1.0.
