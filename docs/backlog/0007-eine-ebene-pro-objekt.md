@@ -1,7 +1,7 @@
 # 0007 – Genau eine Ebene pro Objekt
 
 - **Art:** Feature
-- **Status:** Geplant
+- **Status:** Umgesetzt (noch nicht veröffentlicht)
 - **Zielversion:** 1.0.0
 
 ## Problem / Ziel
@@ -51,4 +51,11 @@ einer Bearbeitung, alphabetische Sortierung bleibt.
 
 ## Stand
 
-Geplant am 2026-12-12. Umsetzung nach 0004, vor 0003.
+Umgesetzt am 2026-12-12, steht im Changelog unter `[Unreleased]`. Beim
+nächsten Release den Status auf „Umgesetzt (Version)“ setzen.
+
+- Datenbank-Schema 4 (Migration in `src/data/db.ts`, Auswahl der obersten
+  Ebene über `topmostLayerId` in `src/domain/layers.ts`), Export-Format 3.
+- `moveObjectToLayer` in `src/data/objects.ts`; Griff und Ziel-Ebene in
+  `src/pages/LayerTree.tsx`.
+- `LayerCheckboxes` ist durch `LayerSelect` (Auswahlliste „Ebene“) ersetzt.

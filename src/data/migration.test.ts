@@ -4,8 +4,8 @@ import { db } from "./db";
 
 const LINK = "11111111-1111-4111-8111-111111111111";
 
-/** Legt die Datenbank im Schema v2 (Objekte mit Markdown-Notiz) an. */
-async function seedV2(objects: Record<string, unknown>[]) {
+/** Legt die Datenbank in einem älteren Schema an und füllt sie. */
+async function seedOld(version: 2 | 3, data: { layers?: Record<string, unknown>[]; objects: Record<string, unknown>[] }) {
   db.close();
   await Dexie.delete(db.name);
   const old = new Dexie(db.name);
@@ -16,16 +16,20 @@ async function seedV2(objects: Record<string, unknown>[]) {
     objects: "id, mapId, kind, *layerIds",
   });
   old.version(2).stores({ settings: "key" });
-  await old.table("objects").bulkAdd(objects);
+  if (version === 3) old.version(3).stores({});
+  await old.table("layers").bulkAdd(data.layers ?? []);
+  await old.table("objects").bulkAdd(data.objects);
   old.close();
 }
 
 describe("Migration auf Schema v3", () => {
   it("macht aus der Notiz die Kurzbeschreibung und ersetzt Links durch Namen", async () => {
-    await seedV2([
-      { id: "a", mapId: "m", kind: "marker", layerIds: ["l"], name: "A", note: `**Burg** nahe [[${LINK}|Hafen]].` },
-      { id: "b", mapId: "m", kind: "area", layerIds: ["l"], name: "B", note: "" },
-    ]);
+    await seedOld(2, {
+      objects: [
+        { id: "a", mapId: "m", kind: "marker", layerIds: ["l"], name: "A", note: `**Burg** nahe [[${LINK}|Hafen]].` },
+        { id: "b", mapId: "m", kind: "area", layerIds: ["l"], name: "B", note: "" },
+      ],
+    });
 
     await db.open();
 
@@ -34,5 +38,28 @@ describe("Migration auf Schema v3", () => {
     expect(a).not.toHaveProperty("note");
     expect(b).toMatchObject({ description: "" });
     expect(b).not.toHaveProperty("note");
+  });
+});
+
+describe("Migration auf Schema v4", () => {
+  it("lässt jedes Objekt auf genau einer Ebene, der obersten seiner bisherigen", async () => {
+    await seedOld(3, {
+      layers: [
+        { id: "oben", mapId: "m", name: "Oben", order: 0, visible: true },
+        { id: "unten", mapId: "m", name: "Unten", order: 1, visible: true },
+      ],
+      objects: [
+        { id: "a", mapId: "m", kind: "marker", layerIds: ["unten", "oben"], name: "A", description: "" },
+        { id: "b", mapId: "m", kind: "marker", layerIds: ["unten"], name: "B", description: "" },
+      ],
+    });
+
+    await db.open();
+
+    const [a, b] = await db.objects.orderBy("id").toArray();
+    expect(a).toMatchObject({ layerId: "oben" });
+    expect(a).not.toHaveProperty("layerIds");
+    expect(b).toMatchObject({ layerId: "unten" });
+    expect(await db.objects.where({ layerId: "unten" }).count()).toBe(1);
   });
 });

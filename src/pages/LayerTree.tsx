@@ -1,6 +1,6 @@
 import { useState, type DragEvent } from "react";
 import { addLayer, renameLayer, reorderLayers, setActiveLayer, setLayerVisible } from "../data/layers";
-import { setObjectVisible } from "../data/objects";
+import { moveObjectToLayer, setObjectVisible } from "../data/objects";
 import type { Layer, MapObject, MapRecord } from "../data/types";
 import { isObjectVisible } from "../domain/layers";
 import { DeleteLayerDialog } from "./DeleteLayerDialog";
@@ -10,7 +10,7 @@ interface Props {
   layers: Layer[];
   objects: MapObject[];
   selectedId: string | null;
-  /** Während ein Objekt bearbeitet wird, sind Auswahlwechsel und Ebenen-Löschen gesperrt. */
+  /** Während ein Objekt bearbeitet wird, sind Auswahlwechsel, Ebenen-Löschen und das Verschieben von Objekten gesperrt. */
   selectionLocked: boolean;
   onSelect: (id: string) => void;
 }
@@ -18,9 +18,9 @@ interface Props {
 type DropTarget = { id: string; position: "before" | "after" };
 
 /**
- * Seitenleisten-Baum: Ebenen → zugehörige Objekte, jeweils mit Auge.
- * Ein Objekt auf mehreren Ebenen erscheint mehrfach, hat aber nur einen Sichtbarkeitszustand.
+ * Seitenleisten-Baum: Ebenen → zugehörige Objekte (alphabetisch), jeweils mit Auge.
  * Ebenen: umbenennen (Stift), löschen (Papierkorb), sortieren (Drag & Drop am Griff).
+ * Objekte: per Drag & Drop am Griff in eine andere Ebene legen; wirkt sofort (ADR 0011).
  */
 export function LayerTree({ map, layers, objects, selectedId, selectionLocked, onSelect }: Props) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -28,6 +28,8 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
   const [deleting, setDeleting] = useState<Layer | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
+  const [draggedObject, setDraggedObject] = useState<MapObject | null>(null);
+  const [dropLayerId, setDropLayerId] = useState<string | null>(null);
   const layersById = new Map(layers.map((l) => [l.id, l]));
   const isLastLayer = layers.length <= 1;
 
@@ -69,6 +71,21 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
     setDropTarget(null);
   }
 
+  function onObjectDragOver(e: DragEvent, layer: Layer) {
+    if (!draggedObject) return;
+    e.preventDefault();
+    if (dropLayerId !== layer.id) setDropLayerId(layer.id);
+  }
+
+  async function onObjectDrop(e: DragEvent, layer: Layer) {
+    if (!draggedObject) return;
+    e.preventDefault();
+    const obj = draggedObject;
+    setDraggedObject(null);
+    setDropLayerId(null);
+    if (obj.layerId !== layer.id) await moveObjectToLayer(obj.id, layer.id);
+  }
+
   return (
     <section className="layer-tree">
       <div className="section-title">
@@ -78,13 +95,19 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
       <ul>
         {layers.map((layer) => {
           const children = objects
-            .filter((o) => o.layerIds.includes(layer.id))
+            .filter((o) => o.layerId === layer.id)
             .sort((a, b) => a.name.localeCompare(b.name, "de"));
           const isCollapsed = collapsed.has(layer.id);
           const isRenaming = renaming?.id === layer.id;
           const drop = dropTarget?.id === layer.id && dragId !== layer.id ? dropTarget.position : null;
+          const dropInto = dropLayerId === layer.id && draggedObject?.layerId !== layer.id;
           return (
-            <li key={layer.id}>
+            <li
+              key={layer.id}
+              className={dropInto ? "drop-into" : undefined}
+              onDragOver={(e) => onObjectDragOver(e, layer)}
+              onDrop={(e) => onObjectDrop(e, layer)}
+            >
               <div
                 className={[
                   "tree-row layer-row",
@@ -204,7 +227,28 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                           ].join(" ")}
                           onClick={() => !selectionLocked && onSelect(obj.id)}
                         >
-                          <span className="tree-toggle" />
+                          <span
+                            className="drag-handle object-handle"
+                            draggable={!selectionLocked}
+                            title={
+                              selectionLocked
+                                ? "Während ein Objekt bearbeitet wird, lässt sich nichts verschieben."
+                                : "Ziehen, um das Objekt in eine andere Ebene zu legen"
+                            }
+                            aria-label={`„${obj.name}“ in eine andere Ebene ziehen`}
+                            onClick={(e) => e.stopPropagation()}
+                            onDragStart={(e) => {
+                              e.dataTransfer.effectAllowed = "move";
+                              e.dataTransfer.setData("text/plain", obj.id);
+                              setDraggedObject(obj);
+                            }}
+                            onDragEnd={() => {
+                              setDraggedObject(null);
+                              setDropLayerId(null);
+                            }}
+                          >
+                            ⠿
+                          </span>
                           <EyeButton
                             label={`„${obj.name}“`}
                             visible={obj.visible}

@@ -4,9 +4,9 @@ import { highlight, search, searchTerms } from "./search";
 
 describe("search", () => {
   const map = makeMap({ name: "Westmark", world: "Aventurien" });
-  const rabenfels = makeMarker(map.id, ["e"], { name: "Rabenfels", description: "Alte Burg der Korvinen." });
-  const hafen = makeMarker(map.id, ["e"], { name: "Hafen von Ost" });
-  const posten = makeMarker(map.id, ["e"], { name: "Grenzposten bei Rabenfels" });
+  const rabenfels = makeMarker(map.id, "e", { name: "Rabenfels", description: "Alte Burg der Korvinen." });
+  const hafen = makeMarker(map.id, "e", { name: "Hafen von Ost" });
+  const posten = makeMarker(map.id, "e", { name: "Grenzposten bei Rabenfels" });
   const objects = [rabenfels, hafen, posten];
 
   it("liefert nichts bei leerer Suche", () => {

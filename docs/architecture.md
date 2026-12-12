@@ -37,14 +37,14 @@ testen lässt.
 
 ## Datenmodell
 
-Die Dexie-Datenbank `interactive-maps` (Schema-Version 3, siehe `src/data/db.ts`) hat fünf Tabellen:
+Die Dexie-Datenbank `interactive-maps` (Schema-Version 4, siehe `src/data/db.ts`) hat fünf Tabellen:
 
 | Tabelle | Inhalt | Indizes |
 |---|---|---|
 | `maps` | `MapRecord`: Name, Welt, Bildmaße, Verweise auf Bild und Vorschaubild, aktive Ebene | `id`, `world`, `updatedAt` |
 | `images` | `{ id, blob }`: Kartenbilder und Vorschaubilder, getrennt, damit Kartenlisten leicht bleiben | `id` |
 | `layers` | `Layer`: Name, Reihenfolge (`order`), Sichtbarkeit | `id`, `mapId` |
-| `objects` | `Marker \| Area` (Feld `kind`), mit `layerIds[]`, Farbe, Sichtbarkeit, Kurzbeschreibung (`description`, Klartext) | `id`, `mapId`, `kind`, `*layerIds` (Multi-Entry) |
+| `objects` | `Marker \| Area` (Feld `kind`), mit `layerId` (genau eine Ebene), Farbe, Sichtbarkeit, Kurzbeschreibung (`description`, Klartext) | `id`, `mapId`, `kind`, `layerId` |
 | `settings` | `{ key, value }`: Einstellungen der App, z. B. `lastExportAt`, `lastChangeAt`. Keine Inhalte, wird nicht exportiert | `key` |
 
 Wichtige Regeln:
@@ -52,9 +52,10 @@ Wichtige Regeln:
 - **Positionen sind normiert** (0–1, Ursprung oben links), Kreisradien relativ
   zur Bildbreite ([ADR 0003](adr/0003-normierte-koordinaten-crs-simple.md)).
   Die Umrechnung von und nach Leaflet steckt ausschließlich in `src/map/coords.ts`.
-- **Jedes Objekt liegt auf mindestens einer Ebene**, jede Karte hat mindestens
-  eine Ebene ([ADR 0004](adr/0004-ebenen-mehrfachzugehoerigkeit.md)). Die
-  Schreibfunktionen in `src/data/` prüfen das.
+- **Jedes Objekt liegt auf genau einer Ebene**, jede Karte hat mindestens
+  eine Ebene ([ADR 0011](adr/0011-genau-eine-ebene-pro-objekt.md)). Die
+  Schreibfunktionen in `src/data/` prüfen das. `moveObjectToLayer` legt ein
+  Objekt per Drag & Drop sofort auf eine andere Ebene derselben Karte.
 - `showLabel` ist optional, weil ältere Marker das Feld nicht haben. Fehlt es, gilt „aus“.
 - Wer das Schema ändert, braucht eine neue `db.version(n)` mit Migration
   **und** gegebenenfalls eine neue `FORMAT_VERSION` in `transfer.ts`.
@@ -140,7 +141,7 @@ Bearbeitung, damit ein Ziehvorgang nicht durch Neuaufbau abbricht. Farbe und
 Symbol werden auf den bestehenden Layer angewendet.
 
 Sichtbarkeit: `isObjectVisible` in `domain/layers.ts` (eigenes Auge an **und**
-mindestens eine Ebene sichtbar).
+Ebene sichtbar).
 
 ### Ungespeicherte Änderungen
 
@@ -173,7 +174,8 @@ Tastatursteuerung.
 
 `data/transfer.ts`, Formatbeschreibung in
 [ADR 0007](adr/0007-export-als-zip-mit-markdown.md); seit Format 2 steht die
-Kurzbeschreibung in `map.json`, `.md`-Dateien gibt es nicht mehr
+Kurzbeschreibung in `map.json`, seit Format 3 hat jedes Objekt genau eine
+Ebene (`layerId`), `.md`-Dateien gibt es nicht mehr
 ([ADR 0015](adr/0015-kurzbeschreibung-statt-notizen.md)). Vor 1.0 liest
 `readImport` nur das aktuelle Format ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)).
 Ablauf beim Import:

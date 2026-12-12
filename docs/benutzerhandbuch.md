@@ -31,7 +31,7 @@ Spielwelten verwaltest. Wie du die App installierst und startest, steht in der
 | **Objekt** | Oberbegriff für Marker und Areas |
 | **Kurzbeschreibung** | Ein kurzer Text zu einem Objekt, nur für dich als Spielleiter |
 
-Ein Objekt kann auf **mehreren Ebenen** gleichzeitig liegen, mindestens auf einer.
+Jedes Objekt liegt auf **genau einer** Ebene.
 
 ## Der Willkommens-Dialog
 
@@ -100,13 +100,17 @@ Objekte, die auf der jeweiligen Ebene liegen.
 | Auf- und zuklappen | **▾** / **▸** vor dem Namen |
 | Ein- und ausblenden | Auge **👁** |
 | Löschen | Mit der Maus über die Ebene fahren, auf **🗑** klicken (siehe unten) |
+| Objekt in eine andere Ebene legen | Am Griff **⠿** vor dem Objekt ziehen und auf der Ziel-Ebene loslassen (auf ihrem Namen oder bei ihren Objekten). Wirkt sofort, ohne **Bearbeiten**. |
+
+Innerhalb einer Ebene stehen die Objekte alphabetisch. Während du ein Objekt
+bearbeitest, lassen sich keine Objekte in eine andere Ebene ziehen; die Ebene
+des bearbeiteten Objekts änderst du dann im Panel.
 
 ### Ebene löschen
 
 Beim Löschen fragt die App, was mit den Objekten auf der Ebene passieren soll:
 
-- **Inhalte löschen:** Objekte, die **nur** auf dieser Ebene liegen, werden
-  gelöscht. Objekte, die zusätzlich auf anderen Ebenen liegen, bleiben dort.
+- **Inhalte löschen:** Alle Objekte der Ebene werden gelöscht.
 - **Verschieben nach:** Alle Objekte der Ebene kommen auf die gewählte andere Ebene.
 
 Der Dialog nennt die Anzahl der betroffenen Objekte. Unter **Betroffene
@@ -132,8 +136,7 @@ Danach öffnet sich ein Dialog:
 - **Name** (Pflicht): Vorgeschlagen werden „Marker“ bzw. „Area“, bei Bedarf
   durchnummeriert („Marker 2“ …). Gibt es den Namen auf der Karte schon,
   erscheint ein Hinweis. Doppelte Namen sind aber erlaubt.
-- **Ebenen:** Die aktive Ebene ist vorausgewählt. Mindestens eine Ebene muss
-  angehakt bleiben.
+- **Ebene:** Die aktive Ebene ist vorausgewählt.
 - **Anlegen** speichert das Objekt, **Abbrechen** verwirft es.
 
 ## Objekte ansehen und bearbeiten
@@ -153,7 +156,7 @@ Ein Klick auf **Bearbeiten** öffnet alle Einstellungen:
 | Einstellung | Marker | Area |
 |---|:-:|:-:|
 | Name | ✓ | ✓ |
-| Ebenen | ✓ | ✓ |
+| Ebene | ✓ | ✓ |
 | Farbe (Standard: grau) | ✓ | ✓ |
 | Namen auf der Karte anzeigen (sonst nur beim Darüberfahren mit der Maus) | ✓ | ✓ |
 | Symbol (über 50 Symbole: Burg, Taverne, Höhle, Schatz …) | ✓ | |
@@ -203,11 +206,7 @@ ein und aus. Die Einstellung bleibt gespeichert.
 Ein Objekt ist auf der Karte sichtbar, wenn
 
 - sein eigenes Auge an ist **und**
-- **mindestens eine** seiner Ebenen sichtbar ist.
-
-Beispiel: Ein Marker liegt auf „Städte“ und „Questorte“. Blendest du
-„Questorte“ aus, bleibt er sichtbar, weil „Städte“ noch sichtbar ist. Erst wenn
-beide Ebenen ausgeblendet sind, verschwindet er.
+- seine Ebene sichtbar ist.
 
 Objekte, die gerade nicht sichtbar sind, erscheinen in der Seitenleiste grau
 und kursiv.
@@ -278,7 +277,7 @@ der Übersicht darunter, in der Seitenleiste daneben):
 | ⚠ Noch nie exportiert | Es gibt Daten, aber noch keinen Export. |
 
 Als Änderung zählt alles, was die Darstellung der Karten verändert: Karten,
-Ebenen und Objekte (samt Kurzbeschreibung) anlegen, bearbeiten oder löschen sowie Objekte oder
+Ebenen und Objekte (samt Kurzbeschreibung) anlegen, bearbeiten, löschen oder in eine andere Ebene verschieben sowie Objekte oder
 Ebenen ein- und ausblenden. Die Reihenfolge der Ebenen und die aktive Ebene
 zählen nicht, sie stecken aber trotzdem in jedem Export.
 

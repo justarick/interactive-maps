@@ -6,6 +6,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Objekte lassen sich in der Seitenleiste am Griff ⠿ auf eine andere Ebene
+  ziehen. Das wirkt sofort, ohne „Bearbeiten“.
+
 ### Geändert
 
 - Notizen werden zur **Kurzbeschreibung**: Klartext mit Zeilenumbrüchen, nur im
@@ -15,13 +20,18 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
   Karten findet die Übersicht weiter über Name und Welt.
 - Export-Format 2: Die Kurzbeschreibung steht in `map.json`, `.md`-Dateien
   entfallen. Datenbank-Schema 3.
+- Jedes Objekt liegt auf **genau einer Ebene**. Beim Anlegen und im
+  Objekt-Panel wählt eine Auswahlliste die Ebene. Sichtbar ist ein Objekt,
+  wenn seine Ebene und sein eigenes Auge an sind. Objekte auf mehreren Ebenen
+  behalten die oberste. „Inhalte löschen“ beim Löschen einer Ebene löscht alle
+  ihre Objekte. Export-Format 3, Datenbank-Schema 4.
 
 ### Entfernt
 
 - Markdown-Notizen, Links zwischen Objekten (`[[…]]`), tote Links und „Erwähnt in“.
 - Hinweise auf verlinkende Notizen in den Lösch-Dialogen.
-- Import von Exporten im Format 1. Vor 1.0 lässt sich nur das aktuelle Format
-  importieren (ADR 0012).
+- Import von Exporten im Format 1 und 2. Vor 1.0 lässt sich nur das aktuelle
+  Format importieren (ADR 0012).
 
 ## [0.4.0] – 2026-12-12
 

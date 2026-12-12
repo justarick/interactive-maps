@@ -16,7 +16,7 @@ import { APP_VERSION } from "../version";
  * Vor 1.0 lassen sich nur Exporte im aktuellen Format importieren (ADR 0012).
  */
 export const FORMAT = "interactive-maps";
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
 
 interface Manifest {
   format: typeof FORMAT;
@@ -241,7 +241,7 @@ function validateMapFile(data: MapFile, folder: string) {
   const layerIds = new Set(data.layers.map((l) => l.id));
   for (const o of data.objects) {
     if (o.kind !== "marker" && o.kind !== "area") fail(`${folder}/map.json: unbekannter Objekttyp.`);
-    if (!Array.isArray(o.layerIds) || !o.layerIds.some((id) => layerIds.has(id))) {
+    if (typeof o.layerId !== "string" || !layerIds.has(o.layerId)) {
       fail(`${folder}/map.json: „${o.name}“ liegt auf keiner vorhandenen Ebene.`);
     }
   }

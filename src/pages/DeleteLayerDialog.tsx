@@ -23,19 +23,10 @@ export function DeleteLayerDialog({ layer, layers, objects, onClose }: Props) {
   const how: LayerDeletion =
     mode === "deleteContents" ? { mode } : { mode, targetLayerId: targetId };
   const plan = planLayerDeletion(layer.id, objects, how);
-  const affected = objects.filter((o) => o.layerIds.includes(layer.id));
+  const affected = objects.filter((o) => o.layerId === layer.id);
   const deletedIds = new Set(plan.deleted.map((o) => o.id));
   const target = others.find((l) => l.id === targetId);
-  const layerNames = new Map(layers.map((l) => [l.id, l.name]));
-
-  function outcome(obj: MapObject): string {
-    if (deletedIds.has(obj.id)) return "wird gelöscht";
-    const rest = obj.layerIds.filter((id) => id !== layer.id).map((id) => layerNames.get(id));
-    if (mode === "moveTo" && target && !obj.layerIds.includes(target.id)) {
-      return `→ ${target.name}`;
-    }
-    return `bleibt auf ${rest.join(", ")}`;
-  }
+  const outcome = (obj: MapObject) => (deletedIds.has(obj.id) ? "wird gelöscht" : `→ ${target?.name ?? "?"}`);
 
   async function confirm() {
     setBusy(true);
@@ -49,7 +40,6 @@ export function DeleteLayerDialog({ layer, layers, objects, onClose }: Props) {
     }
   }
 
-  const keep = affected.length - plan.deleted.length;
   return (
     <div className="modal-backdrop" onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <div className="modal" role="alertdialog" aria-label="Ebene löschen">
@@ -89,7 +79,7 @@ export function DeleteLayerDialog({ layer, layers, objects, onClose }: Props) {
             </fieldset>
             <p>
               {mode === "deleteContents"
-                ? `${plan.deleted.length} ${plan.deleted.length === 1 ? "Objekt wird" : "Objekte werden"} gelöscht, ${keep} ${keep === 1 ? "bleibt" : "bleiben"} auf anderen Ebenen.`
+                ? `${plan.deleted.length} ${plan.deleted.length === 1 ? "Objekt wird" : "Objekte werden"} gelöscht.`
                 : `${affected.length} ${affected.length === 1 ? "Objekt liegt" : "Objekte liegen"} danach auf „${target?.name ?? "?"}“.`}
             </p>
             <CollapsibleList

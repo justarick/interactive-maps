@@ -21,17 +21,17 @@ vi.mock("./maps", async (importOriginal) => ({
 async function seedWorld() {
   const west = await seedMap({ name: "Westmark", layerNames: ["Städte", "Geheim"] });
   const ost = await seedMap({ name: "Ostreich" });
-  const hafen = makeMarker(west.map.id, [west.layers[0].id], { name: "Hafen von Ost", description: "Salz." });
-  const rabenfels = makeArea(west.map.id, [west.layers[0].id, west.layers[1].id], {
+  const hafen = makeMarker(west.map.id, west.layers[0].id, { name: "Hafen von Ost", description: "Salz." });
+  const rabenfels = makeArea(west.map.id, west.layers[1].id, {
     name: "Rabenfels",
     description: "Burg.\nNahe dem Hafen.",
   });
-  const posten = makeMarker(ost.map.id, [ost.layers[0].id], {
+  const posten = makeMarker(ost.map.id, ost.layers[0].id, {
     name: "Grenzposten",
     description: "Boten aus Rabenfels.",
     linkedMapId: west.map.id,
   });
-  const leer = makeMarker(west.map.id, [west.layers[0].id], { name: "Ohne Beschreibung" });
+  const leer = makeMarker(west.map.id, west.layers[0].id, { name: "Ohne Beschreibung" });
   await db.objects.bulkAdd([hafen, rabenfels, posten, leer]);
   return { west, ost, hafen, rabenfels, posten, leer };
 }
@@ -53,7 +53,7 @@ describe("exportAll", () => {
     const { blob, exportedAt } = await exportAll();
     const zip = await JSZip.loadAsync(blob);
     const manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
-    expect(manifest).toMatchObject({ format: FORMAT, version: 2, appVersion: APP_VERSION, exportedAt });
+    expect(manifest).toMatchObject({ format: FORMAT, version: 3, appVersion: APP_VERSION, exportedAt });
     expect(manifest.maps).toHaveLength(2);
 
     const folder = manifest.maps.find((m: { id: string }) => m.id === west.map.id).folder;
@@ -85,7 +85,7 @@ describe("readImport", () => {
     ["keine ZIP-Datei", () => new Blob(["kein zip"]), "keine gültige ZIP"],
     ["ZIP ohne Manifest", async () => { const z = new JSZip(); z.file("a.txt", "x"); return z.generateAsync({ type: "blob" }); }, "manifest.json"],
     ["fremdes Format", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: "anders", version: 1, maps: [] })); return z.generateAsync({ type: "blob" }); }, "kein Export"],
-    ["ältere Version", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: FORMAT, version: 1, maps: [{}] })); return z.generateAsync({ type: "blob" }); }, "älteren Version der App"],
+    ["ältere Version", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: FORMAT, version: 2, maps: [{}] })); return z.generateAsync({ type: "blob" }); }, "älteren Version der App"],
     ["neuere Version", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: FORMAT, version: 99, maps: [{}] })); return z.generateAsync({ type: "blob" }); }, "neuer"],
   ])("lehnt %s mit verständlicher Meldung ab", async (_name, make, message) => {
     await expect(readImport(await make())).rejects.toThrow(message);
@@ -96,7 +96,7 @@ describe("readImport", () => {
     const zip = await JSZip.loadAsync((await exportAll()).blob);
     const mapJsonPath = Object.keys(zip.files).find((f) => f.endsWith("map.json"))!;
     const data = JSON.parse(await zip.file(mapJsonPath)!.async("string"));
-    data.objects[0].layerIds = ["gibt-es-nicht"];
+    data.objects[0].layerId = "gibt-es-nicht";
     zip.file(mapJsonPath, JSON.stringify(data));
     await expect(readImport(await zip.generateAsync({ type: "blob" }))).rejects.toThrow("keiner vorhandenen Ebene");
   });

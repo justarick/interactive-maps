@@ -44,8 +44,8 @@ describe("deleteMap", () => {
   it("löscht Karte, Bilder, Ebenen und Objekte und entfernt fremde Kartenverweise", async () => {
     const west = await seedMap({ name: "Westmark" });
     const ost = await seedMap({ name: "Ostreich" });
-    const zielObjekt = makeMarker(west.map.id, [west.layers[0].id]);
-    const verweis = makeMarker(ost.map.id, [ost.layers[0].id], {
+    const zielObjekt = makeMarker(west.map.id, west.layers[0].id);
+    const verweis = makeMarker(ost.map.id, ost.layers[0].id, {
       linkedMapId: west.map.id,
     });
     await db.objects.bulkAdd([zielObjekt, verweis]);

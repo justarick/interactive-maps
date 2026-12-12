@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { Layer, MapObjectKind } from "../data/types";
-import { LayerCheckboxes } from "./LayerCheckboxes";
+import { LayerSelect } from "./LayerSelect";
 
 interface Props {
   kind: MapObjectKind;
@@ -9,17 +9,16 @@ interface Props {
   existingNames: Set<string>;
   layers: Layer[];
   activeLayerId: string;
-  onSave: (name: string, layerIds: string[]) => Promise<void>;
+  onSave: (name: string, layerId: string) => Promise<void>;
   onCancel: () => void;
 }
 
 export function CreateObjectDialog(props: Props) {
   const { kind, suggestedName, existingNames, layers, activeLayerId, onSave, onCancel } = props;
   const [name, setName] = useState(suggestedName);
-  const [layerIds, setLayerIds] = useState<string[]>(() => {
-    const valid = layers.some((l) => l.id === activeLayerId);
-    return valid ? [activeLayerId] : layers.slice(0, 1).map((l) => l.id);
-  });
+  const [layerId, setLayerId] = useState(() =>
+    layers.some((l) => l.id === activeLayerId) ? activeLayerId : (layers[0]?.id ?? ""),
+  );
   const [busy, setBusy] = useState(false);
 
   const trimmed = name.trim();
@@ -27,10 +26,10 @@ export function CreateObjectDialog(props: Props) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!trimmed || layerIds.length === 0) return;
+    if (!trimmed || !layerId) return;
     setBusy(true);
     try {
-      await onSave(trimmed, layerIds);
+      await onSave(trimmed, layerId);
     } finally {
       setBusy(false);
     }
@@ -53,13 +52,10 @@ export function CreateObjectDialog(props: Props) {
         {isDuplicate && (
           <p className="hint">Auf dieser Karte gibt es bereits ein Objekt mit diesem Namen.</p>
         )}
-        <fieldset>
-          <legend>Ebenen</legend>
-          <LayerCheckboxes layers={layers} selected={layerIds} onChange={setLayerIds} />
-        </fieldset>
+        <LayerSelect layers={layers} value={layerId} onChange={setLayerId} />
         <div className="modal-actions">
           <button type="button" onClick={onCancel} disabled={busy}>Abbrechen</button>
-          <button type="submit" disabled={busy || !trimmed || layerIds.length === 0}>Anlegen</button>
+          <button type="submit" disabled={busy || !trimmed || !layerId}>Anlegen</button>
         </div>
       </form>
     </div>

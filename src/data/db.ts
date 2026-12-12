@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
+import { topmostLayerId } from "../domain/layers";
 import { noteToDescription } from "../domain/legacyNotes";
 import type { ImageRecord, Layer, MapObject, MapRecord, Setting } from "./types";
 
@@ -34,6 +35,21 @@ db.version(3)
         delete obj.note;
       }),
   );
+
+// v4: genau eine Ebene pro Objekt (ADR 0011). Objekte auf mehreren Ebenen behalten die oberste.
+db.version(4)
+  .stores({ objects: "id, mapId, kind, layerId" })
+  .upgrade(async (tx) => {
+    const layers = (await tx.table("layers").toArray()) as Layer[];
+    await tx
+      .table("objects")
+      .toCollection()
+      .modify((obj: Record<string, unknown>) => {
+        const layerIds = Array.isArray(obj.layerIds) ? (obj.layerIds as string[]) : [];
+        obj.layerId = topmostLayerId(layerIds, layers) ?? "";
+        delete obj.layerIds;
+      });
+  });
 
 /** Name der einzigen Tabelle, die keine Inhalte enthält. */
 export const SETTINGS_TABLE = "settings";

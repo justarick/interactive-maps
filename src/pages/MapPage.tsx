@@ -229,8 +229,8 @@ export function MapPage({ mapId }: { mapId: string }) {
           layers={layers}
           activeLayerId={map.activeLayerId}
           onCancel={() => setDraft(null)}
-          onSave={async (name, layerIds) => {
-            const obj = await createObject(map.id, draft, name, layerIds);
+          onSave={async (name, layerId) => {
+            const obj = await createObject(map.id, draft, name, layerId);
             setDraft(null);
             setSelected(obj.id);
           }}

@@ -29,13 +29,13 @@ export function makeLayer(mapId: string, overrides: Partial<Layer> = {}): Layer 
   return { id: newId(), mapId, name: "Ebene 1", order: 0, visible: true, ...overrides };
 }
 
-export function makeMarker(mapId: string, layerIds: string[], overrides: Partial<Marker> = {}): Marker {
+export function makeMarker(mapId: string, layerId: string, overrides: Partial<Marker> = {}): Marker {
   return {
     id: newId(),
     mapId,
     kind: "marker",
     name: "Marker",
-    layerIds,
+    layerId,
     color: DEFAULT_COLOR,
     visible: true,
     description: "",
@@ -48,13 +48,13 @@ export function makeMarker(mapId: string, layerIds: string[], overrides: Partial
   };
 }
 
-export function makeArea(mapId: string, layerIds: string[], overrides: Partial<Area> = {}): Area {
+export function makeArea(mapId: string, layerId: string, overrides: Partial<Area> = {}): Area {
   return {
     id: newId(),
     mapId,
     kind: "area",
     name: "Area",
-    layerIds,
+    layerId,
     color: DEFAULT_COLOR,
     visible: true,
     description: "",

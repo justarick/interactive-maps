@@ -11,7 +11,7 @@ const EXPORTED = "2000-01-01T00:00:00.000Z";
 /** Karte mit Marker, Stand „exportiert“. */
 async function exportedWorld() {
   const { map, layers } = await seedMap({ layerNames: ["A", "B"] });
-  const marker = makeMarker(map.id, [layers[0].id], { name: "Rabenfels" });
+  const marker = makeMarker(map.id, layers[0].id, { name: "Rabenfels" });
   await db.objects.add(marker);
   await recordExport(EXPORTED);
   return { map, layers, marker };
@@ -35,7 +35,7 @@ describe("hasAppData", () => {
 describe("Änderungen für den Exportstatus", () => {
   it.each([
     ["Objekt anlegen", async ({ map, layers }: Awaited<ReturnType<typeof exportedWorld>>) => {
-      await createObject(map.id, { kind: "marker", position: { x: 0, y: 0 } }, "Neu", [layers[0].id]);
+      await createObject(map.id, { kind: "marker", position: { x: 0, y: 0 } }, "Neu", layers[0].id);
     }],
     ["Objekt speichern", async ({ marker }: Awaited<ReturnType<typeof exportedWorld>>) => saveObject({ ...marker, name: "X" })],
     ["Objekt löschen", async ({ marker }: Awaited<ReturnType<typeof exportedWorld>>) => deleteObject(marker)],

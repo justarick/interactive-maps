@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { DEFAULT_COLOR, type Layer, type MapObject, type MapRecord } from "../data/types";
 import { ICONS, getIcon } from "../map/icons";
 import { pinSvg } from "../map/markerIcon";
-import { LayerCheckboxes } from "./LayerCheckboxes";
+import { LayerSelect } from "./LayerSelect";
 
 interface Props {
   /** Gespeicherter Zustand. */
@@ -32,7 +32,7 @@ export function ObjectPanel(props: Props) {
 }
 
 function ReadView({ object, layers, maps, onStartEdit, onDelete, onClose }: Props) {
-  const objLayers = layers.filter((l) => object.layerIds.includes(l.id));
+  const objLayer = layers.find((l) => l.id === object.layerId);
   const linkedMap =
     object.kind === "marker" && object.linkedMapId
       ? maps.find((m) => m.id === object.linkedMapId)
@@ -50,9 +50,7 @@ function ReadView({ object, layers, maps, onStartEdit, onDelete, onClose }: Prop
 
       <div className="panel-meta">
         <span className="muted">{object.kind === "marker" ? "Marker" : "Area"}</span>
-        {objLayers.map((l) => (
-          <span key={l.id} className="tag">{l.name}</span>
-        ))}
+        {objLayer && <span className="tag">{objLayer.name}</span>}
       </div>
 
       {linkedMap && (
@@ -122,14 +120,11 @@ function EditView({
           <p className="hint">Auf dieser Karte gibt es bereits ein Objekt mit diesem Namen.</p>
         )}
 
-        <fieldset>
-          <legend>Ebenen</legend>
-          <LayerCheckboxes
-            layers={layers}
-            selected={editing.layerIds}
-            onChange={(layerIds) => onChange({ ...editing, layerIds })}
-          />
-        </fieldset>
+        <LayerSelect
+          layers={layers}
+          value={editing.layerId}
+          onChange={(layerId) => onChange({ ...editing, layerId })}
+        />
 
         <label>
           Farbe
@@ -238,7 +233,7 @@ function EditView({
       <footer className="panel-actions">
         <button onClick={onCancel} disabled={busy}>Abbrechen</button>
         <span className="spacer" />
-        <button onClick={save} disabled={busy || !trimmed || editing.layerIds.length === 0}>
+        <button onClick={save} disabled={busy || !trimmed || !editing.layerId}>
           Speichern
         </button>
       </footer>

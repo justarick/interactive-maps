@@ -35,18 +35,18 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 - Mindestens eine Ebene pro Karte; die letzte verbleibende Ebene kann nicht gelöscht werden.
 - Es gibt immer genau eine **aktive Ebene** (in der Seitenleiste hervorgehoben, per Klick wechselbar). Beim Öffnen: zuletzt aktive, beim ersten Öffnen die oberste. Wird die aktive gelöscht, wird die oberste verbleibende aktiv.
 - Löschen einer Ebene fragt immer nach:
-  - **Inhalte löschen**: Objekte, die *nur* auf dieser Ebene liegen, werden gelöscht; Objekte auf weiteren Ebenen verlieren nur die Zuordnung.
-  - **Verschieben nach Ebene X**: die gelöschte Ebene wird bei allen betroffenen Objekten durch X ersetzt (bereits auf X → bleibt).
-  - Dialog zeigt Anzahl und eine **einklappbare Liste** der Objekte, bei denen sich etwas ändert.
+  - **Inhalte löschen**: alle Objekte der Ebene werden gelöscht.
+  - **Verschieben nach Ebene X**: alle Objekte der Ebene kommen auf X.
+  - Dialog zeigt Anzahl und eine **einklappbare Liste** der betroffenen Objekte.
 
 ## Marker & Areas
 
-- Gehören zu **mindestens einer, beliebig vielen** Ebenen. Im Objekt-Panel ist die letzte Ebenen-Checkbox nicht abwählbar (ausgegraut + Tooltip).
-- Sichtbarkeit: sichtbar, wenn **mindestens eine** seiner Ebenen sichtbar ist (ODER) **und** das eigene Auge an ist. Sichtbarkeitszustand wird gespeichert.
+- Gehören zu **genau einer** Ebene (ADR 0011). Im Objekt-Panel und beim Anlegen wählt eine Auswahlliste „Ebene“ sie aus.
+- Sichtbarkeit: sichtbar, wenn die Ebene sichtbar ist **und** das eigene Auge an ist (UND). Sichtbarkeitszustand wird gespeichert.
 - Standardfarbe grau, pro Objekt änderbar.
 - **Marker**: Icon aus mitgebündeltem Offline-Icon-Set (Icon-Picker), Name erscheint beim Hover. Optional „verlinkte Karte“ – Klick öffnet diese Karte.
 - **Areas**: Polygon; Rechteck und Kreis als Abkürzung. Füllfarbe, Deckkraft, optionales Namenslabel auf der Karte.
-- **Anlegen**: Marker platzieren bzw. Polygon schließen → Dialog mit Pflicht-Name und Ebenen-Checkboxen (vorausgewählt: aktive Ebene). Namensvorschlag „Marker“ / „Area“, bei Vorhandensein „Marker 2“, „Marker 3“ … (nächste freie Zahl pro Karte). „Abbrechen“ verwirft das Objekt.
+- **Anlegen**: Marker platzieren bzw. Polygon schließen → Dialog mit Pflicht-Name und Auswahlliste „Ebene“ (vorausgewählt: aktive Ebene). Namensvorschlag „Marker“ / „Area“, bei Vorhandensein „Marker 2“, „Marker 3“ … (nächste freie Zahl pro Karte). „Abbrechen“ verwirft das Objekt.
 - Namen dürfen doppelt vorkommen; bei Duplikat auf derselben Karte nur Hinweis.
 - Verschieben (Marker) und Eckpunkte bearbeiten (Areas) nur im expliziten Bearbeiten-Modus.
 - Löschen mit Bestätigung.
@@ -55,7 +55,8 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 ## Seitenleiste
 
 - Baum: Ebenen → zugehörige Marker/Areas, jeweils mit Augen-Icon.
-- Ein Objekt auf mehreren Ebenen erscheint unter jeder dieser Ebenen; das Auge ist ein einziger Zustand pro Objekt.
+- Jedes Objekt erscheint genau einmal, unter seiner Ebene; innerhalb einer Ebene alphabetisch sortiert.
+- Objekte lassen sich am Griff ⠿ per Drag & Drop auf eine andere Ebene ziehen (Ziel: Ebenenzeile oder deren Objektbereich, beim Darüberziehen hervorgehoben). Das wirkt sofort, ohne „Bearbeiten“, und zählt als Änderung. Solange ein Objekt bearbeitet wird, ist es gesperrt.
 
 ## Kurzbeschreibung
 
@@ -70,13 +71,13 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 ## Export / Import
 
-- **Alles oder nichts:** „Daten exportieren“ lädt eine **ZIP mit allen Daten** herunter, Name `interactive-maps-export-JJJJ-MM-TT-HHMM.zip` (Ortszeit). Inhalt: Kartenbilder und je Karte eine `map.json` mit Ebenen und Objekten samt Kurzbeschreibung. Das Manifest nennt Formatversion (2) und App-Version.
+- **Alles oder nichts:** „Daten exportieren“ lädt eine **ZIP mit allen Daten** herunter, Name `interactive-maps-export-JJJJ-MM-TT-HHMM.zip` (Ortszeit). Inhalt: Kartenbilder und je Karte eine `map.json` mit Ebenen und Objekten samt Kurzbeschreibung. Das Manifest nennt Formatversion (3) und App-Version.
 - **Import ersetzt alle Daten.** Bei vorhandenen Daten Bestätigung („Alle vorhandenen Daten werden durch den Export vom … ersetzt. Nicht exportierte Änderungen gehen verloren.“, mit Inhalt und App-Version), bei leerer App ohne Rückfrage. Vor 1.0 lassen sich nur Exporte im aktuellen Format importieren; ältere Formate lehnt die App mit einer Meldung ab (ADR 0012).
 
 ## Datensicherung
 
 - **Exportstatus** bei „Daten exportieren“, ohne Klickfunktion; in der Übersicht stehen alle Hinweise zum Export (Status, Fehler) unter dem Button, in der Seitenleiste daneben: „✓ Exportiert vor …“ · „⚠ Nicht exportierte Änderungen“ · „⚠ Noch nie exportiert“; ohne Daten keine Anzeige und Export gesperrt.
-- **Als Änderung zählt, was die Darstellung verändert:** Karten, Ebenen, Objekte (samt Kurzbeschreibung) anlegen/bearbeiten/löschen sowie Augen von Objekten und Ebenen. Nicht: Ebenen-Reihenfolge, aktive Ebene.
+- **Als Änderung zählt, was die Darstellung verändert:** Karten, Ebenen, Objekte (samt Kurzbeschreibung) anlegen/bearbeiten/löschen, Objekte in eine andere Ebene verschieben sowie Augen von Objekten und Ebenen. Nicht: Ebenen-Reihenfolge, aktive Ebene.
 - Nach einem Import gilt der Stand als exportiert, mit dem Zeitpunkt des eingespielten Exports.
 - **Overlay bei Export und Import:** sperrt jede Interaktion, solange der Vorgang läuft, und zeigt eine Fortschrittsanzeige mit dem Datensatz, der gerade verarbeitet wird (z. B. „Westmark · Kartenbild“). Beim Import erscheint es beim Lesen der Datei und beim Speichern; dazwischen steht gegebenenfalls die Rückfrage. Es bleibt mindestens 0,5 s sichtbar.
 - **Warnung beim Schließen** (Standardtext des Browsers), sobald irgendeine Tabelle der App außer den Einstellungen Daten enthält.

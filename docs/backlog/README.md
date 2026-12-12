@@ -13,7 +13,7 @@ Datei pro Eintrag, damit jede Idee bis zur Spezifikation reifen kann.
 | [0004](0004-kurzbeschreibung.md) | Notizen werden Kurzbeschreibung | Feature | Umgesetzt (noch nicht veröffentlicht) |
 | [0005](0005-github-page.md) | Veröffentlichung als GitHub Page | Epic | Geplant (1.0.0) |
 | [0006](0006-kampagnen-recap.md) | Kampagnen-Recap | Epic | Idee |
-| [0007](0007-eine-ebene-pro-objekt.md) | Genau eine Ebene pro Objekt | Feature | Geplant (1.0.0) |
+| [0007](0007-eine-ebene-pro-objekt.md) | Genau eine Ebene pro Objekt | Feature | Umgesetzt (noch nicht veröffentlicht) |
 
 Reihenfolge bis 1.0: 0004 → 0007 → 0003 → 0005. Vor jeder neuen Idee den
 Bloat-Filter und die Nicht-Ziele in [`docs/vision.md`](../vision.md) prüfen:

@@ -33,8 +33,8 @@ interface MapObjectBase {
   id: string;
   mapId: string;
   name: string;
-  /** Mindestens ein Eintrag. */
-  layerIds: string[];
+  /** Genau eine Ebene derselben Karte (ADR 0011). */
+  layerId: string;
   color: string;
   visible: boolean;
   /** Kurzbeschreibung als Klartext, nur für den Spielleiter (ADR 0015). */

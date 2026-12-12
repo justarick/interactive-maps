@@ -12,9 +12,9 @@ export const descriptionField = (page: Page) => panel(page).getByLabel("Kurzbesc
 export const tool = (page: Page, name: "Marker" | "Polygon" | "Rechteck" | "Kreis") =>
   page.getByRole("toolbar", { name: "Zeichenwerkzeuge" }).getByRole("button", { name });
 
-/** Objekt-Eintrag im Seitenleisten-Baum (erster Treffer, falls auf mehreren Ebenen). */
+/** Objekt-Eintrag im Seitenleisten-Baum. */
 export const treeObject = (page: Page, name: string) =>
-  sidebar(page).locator(".object-row", { hasText: name }).first();
+  sidebar(page).locator(".object-row", { hasText: name });
 export const treeLayer = (page: Page, name: string) =>
   sidebar(page).locator(".layer-row", { has: page.getByText(name, { exact: true }) });
 
@@ -45,29 +45,22 @@ export async function clickMap(page: Page, dx: number, dy: number) {
   await page.mouse.click(p.x, p.y);
 }
 
-/** Bestätigt den Anlegen-Dialog mit Name und (optional) Ebenen. */
-async function confirmCreate(page: Page, kind: "Neuer Marker" | "Neue Area", name?: string, layers?: string[]) {
+/** Bestätigt den Anlegen-Dialog mit Name und (optional) Ebene; sonst bleibt die aktive Ebene gewählt. */
+async function confirmCreate(page: Page, kind: "Neuer Marker" | "Neue Area", name?: string, layer?: string) {
   const dialog = page.getByRole("dialog", { name: kind });
   if (name) await dialog.getByLabel("Name", { exact: true }).fill(name);
-  if (layers) {
-    // Erst gewünschte Ebenen anhaken, dann die übrigen abwählen (die letzte bleibt gesperrt).
-    for (const layer of layers) await dialog.getByRole("checkbox", { name: layer }).check();
-    for (const box of await dialog.getByRole("checkbox").all()) {
-      const label = (await box.locator("xpath=..").innerText()).trim();
-      if (!layers.includes(label)) await box.uncheck();
-    }
-  }
+  if (layer) await dialog.getByRole("combobox", { name: "Ebene" }).selectOption({ label: layer });
   await dialog.getByRole("button", { name: "Anlegen" }).click();
   await expect(dialog).toBeHidden();
 }
 
 export async function addMarker(
   page: Page,
-  { dx = 0, dy = 0, name, layers }: { dx?: number; dy?: number; name?: string; layers?: string[] } = {},
+  { dx = 0, dy = 0, name, layer }: { dx?: number; dy?: number; name?: string; layer?: string } = {},
 ) {
   await tool(page, "Marker").click();
   await clickMap(page, dx, dy);
-  await confirmCreate(page, "Neuer Marker", name, layers);
+  await confirmCreate(page, "Neuer Marker", name, layer);
 }
 
 export async function addRectangle(

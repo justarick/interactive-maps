@@ -17,7 +17,7 @@ sich eine Entscheidung, entsteht ein neuer ADR, und der alte wird auf
 | [0008](0008-klick-auf-marker-waehlt-aus.md) | Klick auf einen Marker wählt aus, auch bei verlinkter Karte | akzeptiert |
 | [0009](0009-teststrategie.md) | Teststrategie: Vitest für Logik und Daten, Playwright für Abläufe | akzeptiert |
 | [0010](0010-datensicherung-als-prozess.md) | Datensicherung als Prozess statt neuer Speichertechnik | akzeptiert |
-| [0011](0011-genau-eine-ebene-pro-objekt.md) | Genau eine Ebene pro Objekt, UND-Sichtbarkeit | akzeptiert, Umsetzung offen |
+| [0011](0011-genau-eine-ebene-pro-objekt.md) | Genau eine Ebene pro Objekt, UND-Sichtbarkeit | akzeptiert |
 | [0012](0012-formatstabilitaet-ab-1-0.md) | Formatstabilität erst ab 1.0 | akzeptiert |
 | [0013](0013-spieler-ansicht.md) | Spieler-Ansicht über BroadcastChannel, Spieler-Schalter ohne „Bearbeiten“ | akzeptiert, Umsetzung offen |
 | [0014](0014-github-pages-mit-hash-router.md) | Auslieferung über GitHub Pages mit Hash-Router | akzeptiert, Umsetzung offen |

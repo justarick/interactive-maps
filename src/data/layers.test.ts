@@ -4,27 +4,27 @@ import { db } from "./db";
 import { deleteLayer, renameLayer, reorderLayers } from "./layers";
 
 describe("deleteLayer", () => {
-  it("Inhalte löschen: entfernt exklusive Objekte, andere verlieren nur die Zuordnung", async () => {
+  it("Inhalte löschen: entfernt alle Objekte der Ebene, andere bleiben", async () => {
     const { map, layers: [a, b] } = await seedMap({ layerNames: ["A", "B"] });
-    const nurA = makeMarker(map.id, [a.id], { name: "nur A" });
-    const beide = makeMarker(map.id, [a.id, b.id], { name: "beide" });
-    await db.objects.bulkAdd([nurA, beide]);
+    const aufA = makeMarker(map.id, a.id, { name: "auf A" });
+    const aufB = makeMarker(map.id, b.id, { name: "auf B" });
+    await db.objects.bulkAdd([aufA, aufB]);
 
     await deleteLayer(a, { mode: "deleteContents" });
 
     expect(await db.layers.get(a.id)).toBeUndefined();
-    expect(await db.objects.get(nurA.id)).toBeUndefined();
-    expect((await db.objects.get(beide.id))?.layerIds).toEqual([b.id]);
+    expect(await db.objects.get(aufA.id)).toBeUndefined();
+    expect((await db.objects.get(aufB.id))?.layerId).toBe(b.id);
   });
 
   it("Verschieben: legt die Objekte auf die Ziel-Ebene", async () => {
     const { map, layers: [a, b] } = await seedMap({ layerNames: ["A", "B"] });
-    const obj = makeMarker(map.id, [a.id]);
+    const obj = makeMarker(map.id, a.id);
     await db.objects.add(obj);
 
     await deleteLayer(a, { mode: "moveTo", targetLayerId: b.id });
 
-    expect((await db.objects.get(obj.id))?.layerIds).toEqual([b.id]);
+    expect((await db.objects.get(obj.id))?.layerId).toBe(b.id);
   });
 
   it("macht die oberste verbleibende Ebene aktiv, wenn die aktive gelöscht wird", async () => {
