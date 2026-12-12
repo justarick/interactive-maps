@@ -89,7 +89,7 @@ export function OverviewPage() {
         />
         <span className="spacer" />
         <button onClick={() => setCreating(true)}>Neue Karte</button>
-        <ExportControls />
+        <ExportControls stacked />
         <button onClick={transfer.pickImport} disabled={transfer.busy} title="Export-ZIP einlesen; ersetzt alle Daten">
           Importieren
         </button>
@@ -99,7 +99,6 @@ export function OverviewPage() {
           {transfer.error} <button className="icon-button" onClick={transfer.clearError}>✕</button>
         </p>
       )}
-      {transfer.busy && <p className="muted">Bitte warten …</p>}
 
       {maps.length === 0 ? (
         <div className="empty-hint">

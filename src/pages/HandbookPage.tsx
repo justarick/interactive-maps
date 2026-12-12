@@ -64,7 +64,9 @@ export function HandbookPage() {
   return (
     <div className="handbook-page">
       <header className="handbook-header">
-        <button onClick={back}>← Zurück zur App</button>
+        <div className="handbook-header-inner">
+          <button onClick={back}>← Zurück zur App</button>
+        </div>
       </header>
       <article className="markdown handbook">
         <ReactMarkdown remarkPlugins={REMARK_PLUGINS} components={components}>

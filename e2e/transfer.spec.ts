@@ -82,3 +82,43 @@ test("Ungültige Datei zeigt eine verständliche Fehlermeldung", async ({ page }
   await chooseImportFile(page, page.getByRole("button", { name: "Importieren" }).first(), file);
   await expect(page.locator(".error")).toContainText("keine gültige ZIP");
 });
+
+test("Export und Import sperren die App mit einem Overlay samt Fortschritt", async ({ page }, testInfo) => {
+  await createMap(page, { name: "Westmark" });
+  await addMarker(page, { name: "Rabenfels" });
+  await page.goto("/");
+  const root = page.locator("#root");
+
+  // Export
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Daten exportieren" }).click();
+  const exporting = page.getByRole("dialog", { name: "Daten werden exportiert" });
+  await expect(exporting).toBeVisible();
+  await expect(exporting.getByRole("progressbar", { name: "Fortschritt" })).toBeVisible();
+  await expect(root).toHaveAttribute("inert", "");
+  const file = testInfo.outputPath((await download).suggestedFilename());
+  await (await download).saveAs(file);
+  await expect(exporting).toBeHidden();
+  await expect(root).not.toHaveAttribute("inert");
+
+  // Import (mit Rückfrage): Overlay beim Lesen und beim Speichern
+  await chooseImportFile(page, page.getByRole("button", { name: "Importieren" }).first(), file);
+  const importing = page.getByRole("dialog", { name: "Daten werden importiert" });
+  await expect(importing).toBeVisible();
+  await expect(root).toHaveAttribute("inert", "");
+  await page.getByRole("alertdialog", { name: "Alle Daten ersetzen?" }).getByRole("button", { name: "Importieren" }).click();
+  await expect(importing).toBeVisible();
+  await expect(importing).toContainText("%");
+  await expect(page.getByRole("dialog", { name: "Import abgeschlossen" })).toBeVisible();
+  await expect(importing).toBeHidden();
+  await expect(root).not.toHaveAttribute("inert");
+});
+
+test("In der Übersicht stehen die Hinweise zum Export unter dem Button", async ({ page }) => {
+  await createMap(page, { name: "Westmark" });
+  await page.goto("/");
+  const button = (await page.getByRole("button", { name: "Daten exportieren" }).boundingBox())!;
+  const status = (await page.getByRole("status").boundingBox())!;
+  expect(status.y).toBeGreaterThanOrEqual(button.y + button.height);
+  expect(status.x + status.width / 2).toBeCloseTo(button.x + button.width / 2, -1);
+});

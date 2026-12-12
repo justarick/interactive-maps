@@ -290,7 +290,11 @@ Die ZIP-Datei enthält die Kartenbilder im Original, die Karten- und
 Objektdaten sowie jede Notiz als eigene `.md`-Datei, die du mit jedem
 Texteditor lesen kannst.
 
-Neben dem Button zeigt die **Statusanzeige**, ob deine Daten exportiert sind:
+Während des Exports ist die App gesperrt. Ein Fenster zeigt den Fortschritt und
+den Datensatz, der gerade exportiert wird, z. B. „Westmark · Notiz „Rabenfels““.
+
+Bei dem Button zeigt die **Statusanzeige**, ob deine Daten exportiert sind (in
+der Übersicht darunter, in der Seitenleiste daneben):
 
 | Anzeige | Bedeutung |
 |---|---|
@@ -321,7 +325,9 @@ sie nicht. Verlass dich deshalb auf den Export, nicht auf die Warnung.
 2. **Ein Import ersetzt alle Daten.** Gibt es schon Daten, fragt die App vorher
    nach und nennt Datum und Inhalt des Exports. Alles, was du seit diesem
    Export geändert hast, geht verloren.
-3. Danach zeigt die Statusanzeige „Exportiert“ mit dem Zeitpunkt des
+3. Während des Imports ist die App gesperrt, ein Fenster zeigt Fortschritt und
+   aktuellen Datensatz.
+4. Danach zeigt die Statusanzeige „Exportiert“ mit dem Zeitpunkt des
    eingespielten Exports.
 
 Auch ältere Exporte und Exporte einzelner Karten aus früheren Versionen lassen

@@ -1,7 +1,7 @@
 import JSZip from "jszip";
 import { dataTables, db, newId } from "./db";
 import { resetAfterImport } from "./exportState";
-import { prepareImage } from "./maps";
+import { prepareImage, type PreparedImage } from "./maps";
 import type { Layer, MapObject, MapRecord } from "./types";
 import { APP_VERSION } from "../version";
 
@@ -35,6 +35,22 @@ interface MapFile {
   objects: ExportedObject[];
 }
 
+// ---------------------------------------------------------------- Fortschritt
+
+/** Fortschritt eines Exports oder Imports: Prozent (0–100) und der Datensatz, der gerade dran ist. */
+export interface TransferProgress {
+  percent: number;
+  label: string;
+}
+
+export type OnProgress = (progress: TransferProgress) => void;
+
+const noProgress: OnProgress = () => {};
+
+/** Beschriftung eines Datensatzes, z. B. „Westmark · Notiz „Rabenfels““. */
+export const recordLabel = (mapName: string, part: string) => `${mapName} · ${part}`;
+const noteLabel = (mapName: string, objectName: string) => recordLabel(mapName, `Notiz „${objectName}“`);
+
 // ---------------------------------------------------------------- Export
 
 const IMAGE_EXT: Record<string, string> = {
@@ -66,8 +82,11 @@ export interface ExportResult {
   exportedAt: string;
 }
 
+/** Anteil des Einlesens am Export; der Rest ist das Packen der ZIP-Datei. */
+const EXPORT_READ_SHARE = 20;
+
 /** Erzeugt eine ZIP-Datei mit allen Daten der App. */
-export async function exportAll(): Promise<ExportResult> {
+export async function exportAll(onProgress: OnProgress = noProgress): Promise<ExportResult> {
   const zip = new JSZip();
   const manifest: Manifest = {
     format: FORMAT,
@@ -77,8 +96,13 @@ export async function exportAll(): Promise<ExportResult> {
     maps: [],
   };
 
-  for (const map of await db.maps.toArray()) {
+  // Datei in der ZIP → Datensatz, für die Fortschrittsanzeige beim Packen.
+  const labels = new Map<string, string>([["manifest.json", "Übersicht der Karten"]]);
+  const allMaps = await db.maps.toArray();
+
+  for (const [index, map] of allMaps.entries()) {
     const mapId = map.id;
+    onProgress({ percent: (EXPORT_READ_SHARE * index) / allMaps.length, label: recordLabel(map.name, "wird gelesen") });
     const [image, layers, objects] = await Promise.all([
       db.images.get(map.imageId),
       db.layers.where({ mapId }).sortBy("order"),
@@ -90,11 +114,13 @@ export async function exportAll(): Promise<ExportResult> {
     const imageType = image.blob.type || "image/png";
     const imageFile = `image.${IMAGE_EXT[imageType] ?? "bin"}`;
     zip.file(`${folder}/${imageFile}`, image.blob);
+    labels.set(`${folder}/${imageFile}`, recordLabel(map.name, "Kartenbild"));
 
     const exportedObjects: ExportedObject[] = objects.map(({ note, ...rest }) => {
       if (!note.trim()) return rest;
       const noteFile = `notes/${slugify(rest.name)}-${shortId(rest.id)}.md`;
       zip.file(`${folder}/${noteFile}`, note);
+      labels.set(`${folder}/${noteFile}`, noteLabel(map.name, rest.name));
       return { ...rest, noteFile };
     });
 
@@ -105,11 +131,20 @@ export async function exportAll(): Promise<ExportResult> {
       objects: exportedObjects,
     };
     zip.file(`${folder}/map.json`, JSON.stringify(file, null, 2));
+    labels.set(`${folder}/map.json`, recordLabel(map.name, "Ebenen und Objekte"));
     manifest.maps.push({ id: map.id, name: map.name, folder });
   }
 
   zip.file("manifest.json", JSON.stringify(manifest, null, 2));
-  const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+  let label = "";
+  const blob = await zip.generateAsync(
+    { type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } },
+    ({ percent, currentFile }) => {
+      label = (currentFile && labels.get(currentFile)) || label;
+      onProgress({ percent: EXPORT_READ_SHARE + (percent * (100 - EXPORT_READ_SHARE)) / 100, label });
+    },
+  );
+  onProgress({ percent: 100, label: "Export abgeschlossen" });
   return { blob, exportedAt: manifest.exportedAt };
 }
 
@@ -146,7 +181,8 @@ function fail(message: string): never {
 }
 
 /** Liest und prüft eine Export-ZIP, ohne etwas zu speichern. */
-export async function readImport(file: Blob): Promise<ImportPackage> {
+export async function readImport(file: Blob, onProgress: OnProgress = noProgress): Promise<ImportPackage> {
+  onProgress({ percent: 0, label: "Datei wird geöffnet" });
   let zip: JSZip;
   try {
     zip = await JSZip.loadAsync(file);
@@ -163,8 +199,13 @@ export async function readImport(file: Blob): Promise<ImportPackage> {
   if (!Array.isArray(manifest.maps) || manifest.maps.length === 0) fail("Der Export enthält keine Karten.");
 
   const maps: ImportedMap[] = [];
-  for (const entry of manifest.maps) {
+  for (const [index, entry] of manifest.maps.entries()) {
     const folder = entry.folder;
+    const name = typeof entry.name === "string" ? entry.name : folder;
+    /** Fortschritt innerhalb dieser Karte (0–1) auf das Ganze umrechnen. */
+    const report = (fraction: number, label: string) =>
+      onProgress({ percent: (100 * (index + fraction)) / manifest.maps.length, label });
+    report(0, recordLabel(name, "Ebenen und Objekte"));
     const mapJson = zip.file(`${folder}/map.json`);
     if (!mapJson) fail(`${folder}/map.json fehlt.`);
     const data = parseJson<MapFile>(await mapJson.async("string"), `${folder}/map.json`);
@@ -172,11 +213,13 @@ export async function readImport(file: Blob): Promise<ImportPackage> {
 
     const imageEntry = zip.file(`${folder}/${data.map.imageFile}`);
     if (!imageEntry) fail(`Das Kartenbild ${folder}/${data.map.imageFile} fehlt.`);
+    report(0.2, recordLabel(name, "Kartenbild"));
     const image = new Blob([await imageEntry.async("arraybuffer")], { type: data.map.imageType });
 
     const objects: MapObject[] = [];
-    for (const { noteFile, ...obj } of data.objects) {
+    for (const [i, { noteFile, ...obj }] of data.objects.entries()) {
       const noteEntry = noteFile ? zip.file(`${folder}/${noteFile}`) : null;
+      if (noteEntry) report(0.4 + (0.6 * i) / data.objects.length, noteLabel(name, obj.name));
       const note = noteEntry ? await noteEntry.async("string") : "";
       objects.push({ ...obj, note } as MapObject);
     }
@@ -185,6 +228,7 @@ export async function readImport(file: Blob): Promise<ImportPackage> {
     const map: MapRecord = { ...mapData, imageId: "", thumbnailId: "" };
     maps.push({ map, image, layers: data.layers, objects });
   }
+  onProgress({ percent: 100, label: "Datei gelesen" });
   return { exportedAt: manifest.exportedAt, appVersion: manifest.appVersion, maps };
 }
 
@@ -220,9 +264,14 @@ export interface ImportResult {
  * Ersetzt alle Daten der App durch den Inhalt des Exports, in einer Transaktion.
  * Danach gilt der Stand als exportiert (Zeitpunkt des eingespielten Exports).
  */
-export async function applyImport(pkg: ImportPackage): Promise<ImportResult> {
-  // Bilder vorbereiten (Maße + Vorschau) außerhalb der Transaktion.
-  const prepared = await Promise.all(pkg.maps.map((m) => prepareImage(m.image)));
+export async function applyImport(pkg: ImportPackage, onProgress: OnProgress = noProgress): Promise<ImportResult> {
+  // Bilder vorbereiten (Maße + Vorschau) außerhalb der Transaktion; das dauert am längsten.
+  const prepared: PreparedImage[] = [];
+  for (const [index, entry] of pkg.maps.entries()) {
+    onProgress({ percent: (90 * index) / pkg.maps.length, label: recordLabel(entry.map.name, "Vorschaubild") });
+    prepared.push(await prepareImage(entry.image));
+  }
+  onProgress({ percent: 90, label: "Daten werden gespeichert" });
 
   await db.transaction("rw", [...dataTables(), db.settings], async () => {
     await Promise.all(dataTables().map((t) => t.clear()));
@@ -246,6 +295,7 @@ export async function applyImport(pkg: ImportPackage): Promise<ImportResult> {
     }
     await resetAfterImport(pkg.exportedAt || new Date().toISOString());
   });
+  onProgress({ percent: 100, label: "Import abgeschlossen" });
   return { maps: pkg.maps.length };
 }
 

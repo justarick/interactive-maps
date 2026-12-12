@@ -25,11 +25,13 @@ Die App bleibt eine reine Browser-App mit IndexedDB
   Bei vorhandenen Daten fragt die App vorher nach. Überschreiben pro Karte,
   Kopien und Zusammenführen entfallen.
 - **Exportstatus:** Die App merkt sich in der Tabelle `settings` den Zeitpunkt des
-  letzten Exports und der letzten Änderung und zeigt daneben den Status:
+  letzten Exports und der letzten Änderung und zeigt beim Export-Button den Status:
   „✓ Exportiert vor …“, „⚠ Nicht exportierte Änderungen“, „⚠ Noch nie
   exportiert“. Als Änderung zählt, was die Darstellung verändert (Inhalte,
   Sichtbarkeit), nicht aber Ebenen-Reihenfolge und aktive Ebene
   (`countsAsChange` in `src/domain/exportState.ts`).
+- **Overlay bei Export und Import**, das die App sperrt und Fortschritt samt
+  aktuellem Datensatz zeigt.
 - **Warnung beim Schließen** (`beforeunload`), solange irgendeine Tabelle außer
   `settings` Daten enthält, also auch künftige Tabellen.
 - **Willkommens-Dialog** beim Start der Arbeit: erster Tab der App

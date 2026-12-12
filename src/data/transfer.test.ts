@@ -145,6 +145,42 @@ describe("applyImport", () => {
   });
 });
 
+describe("Fortschritt", () => {
+  type Step = { percent: number; label: string };
+  const isMonotonic = (steps: Step[]) => steps.every((s, i) => i === 0 || s.percent >= steps[i - 1].percent);
+
+  it("Export meldet steigenden Fortschritt bis 100 % mit den Datensätzen", async () => {
+    await seedWorld();
+    const steps: Step[] = [];
+    await exportAll((p) => steps.push(p));
+
+    expect(isMonotonic(steps)).toBe(true);
+    expect(steps.at(-1)).toEqual({ percent: 100, label: "Export abgeschlossen" });
+    const labels = steps.map((s) => s.label);
+    expect(labels).toContain("Westmark · wird gelesen");
+    expect(labels).toContain("Westmark · Notiz „Rabenfels“");
+    expect(labels).toContain("Ostreich · Kartenbild");
+  });
+
+  it("Lesen und Speichern beim Import melden je 0–100 % mit den Datensätzen", async () => {
+    await seedWorld();
+    const { blob } = await exportAll();
+    const read: Step[] = [];
+    const pkg = await readImport(blob, (p) => read.push(p));
+    const applied: Step[] = [];
+    await applyImport(pkg, (p) => applied.push(p));
+
+    for (const steps of [read, applied]) {
+      expect(isMonotonic(steps)).toBe(true);
+      expect(steps.at(-1)?.percent).toBe(100);
+    }
+    expect(read.map((s) => s.label)).toContain("Westmark · Notiz „Hafen von Ost“");
+    expect(applied.map((s) => s.label)).toEqual(
+      expect.arrayContaining(["Westmark · Vorschaubild", "Ostreich · Vorschaubild", "Daten werden gespeichert"]),
+    );
+  });
+});
+
 describe("Kompatibilität", () => {
   const fixture = path.resolve(__dirname, "../../e2e/fixtures/export-v1.zip");
 

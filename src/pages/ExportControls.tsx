@@ -1,15 +1,19 @@
 import { formatAgo } from "../domain/exportState";
+import { TransferOverlay } from "./TransferOverlay";
 import { useExportStatus } from "./useExportStatus";
 import { useTransfer } from "./useTransfer";
 
-/** Button „Daten exportieren“ mit danebenstehender Statusanzeige (ohne Klickfunktion). */
-export function ExportControls() {
+/**
+ * Button „Daten exportieren“ mit Statusanzeige (ohne Klickfunktion) und Fehlermeldung.
+ * `stacked`: Hinweise unter dem Button (Übersicht), sonst daneben (Seitenleiste).
+ */
+export function ExportControls({ stacked = false }: { stacked?: boolean }) {
   const transfer = useTransfer();
   const { status, now } = useExportStatus();
   if (!status) return null;
 
   return (
-    <div className="export-controls">
+    <div className={`export-controls${stacked ? " stacked" : ""}`}>
       <button
         onClick={transfer.runExport}
         disabled={transfer.busy || status.kind === "empty"}
@@ -29,6 +33,7 @@ export function ExportControls() {
         <span className="export-status warn" role="status">⚠ Noch nie exportiert</span>
       )}
       {transfer.error && <span className="error small">{transfer.error}</span>}
+      {transfer.overlay && <TransferOverlay state={transfer.overlay} />}
     </div>
   );
 }

@@ -6,6 +6,17 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Export und Import sperren die App mit einem Overlay, das den Fortschritt und
+  den gerade verarbeiteten Datensatz zeigt.
+
+### Geändert
+
+- In der Übersicht stehen alle Hinweise zum Export (Status, Fehler) unter dem
+  Button „Daten exportieren“.
+- Der Text des Handbuchs steht in der Mitte des Fensters.
+
 ## [0.3.0] – 2026-12-12
 
 ### Hinzugefügt

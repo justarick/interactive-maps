@@ -43,6 +43,9 @@ button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Export: Button + Statusanzeige */
 .export-controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+/* Übersicht: alle Hinweise zum Export unter dem Button */
+.export-controls.stacked { flex-direction: column; align-items: center; gap: 0.25rem; flex-wrap: nowrap; }
+.export-controls.stacked .error { max-width: 16rem; text-align: center; white-space: normal; }
 .export-status { font-size: 0.8rem; white-space: nowrap; }
 .export-status.ok { color: var(--muted); }
 .export-status.warn { color: #e0a040; font-weight: 600; }
@@ -64,14 +67,17 @@ button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
   position: sticky;
   top: 0;
   z-index: 10;
-  padding: 0.6rem 1.5rem;
+  padding: 0.6rem 0;
   background: var(--bg, #1e1f23);
   border-bottom: 1px solid var(--border);
 }
-.markdown.handbook { max-width: 52rem; padding: 0.5rem 1.5rem 3rem; }
+/* gleiche Spalte wie der Text, damit der Button bündig steht */
+.handbook-header-inner { box-sizing: border-box; max-width: 52rem; margin: 0 auto; padding: 0 1.5rem; }
+.markdown.handbook { box-sizing: border-box; }
+.markdown.handbook { max-width: 52rem; margin: 0 auto; padding: 0.5rem 1.5rem 3rem; }
 .markdown.handbook :is(h1, h2, h3, h4) { scroll-margin-top: 3.5rem; }
 .markdown.handbook :is(th, td) { overflow-wrap: normal; }
-.toolbar { display: flex; gap: 0.6rem; align-items: center; margin-bottom: 1.2rem; }
+.toolbar { display: flex; gap: 0.6rem; align-items: flex-start; margin-bottom: 1.2rem; }
 .toolbar h1 { margin: 0 1rem 0 0; font-size: 1.4rem; }
 .spacer { flex: 1; }
 .tag {
@@ -401,3 +407,26 @@ button.danger:hover:not(:disabled) { border-color: #e07a6a; }
 
 /* Export / Import */
 .banner { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; }
+
+/* Overlay während Export und Import: sperrt die App */
+.transfer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.6);
+  cursor: progress;
+}
+.transfer-box {
+  width: min(28rem, 90vw);
+  padding: 1.2rem 1.4rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.transfer-box h2 { margin: 0 0 0.8rem; font-size: 1.15rem; }
+.transfer-box progress { width: 100%; height: 0.8rem; accent-color: var(--accent); }
+.transfer-numbers { display: flex; justify-content: space-between; gap: 1rem; margin: 0.4rem 0 0.6rem; }
+.transfer-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,4 +1,5 @@
 import { ConfirmDialog } from "./ConfirmDialog";
+import { TransferOverlay } from "./TransferOverlay";
 import type { Transfer } from "./useTransfer";
 
 const formatDate = (iso: string) =>
@@ -6,7 +7,8 @@ const formatDate = (iso: string) =>
 
 /** Bestätigung (Import ersetzt alle Daten) und Ergebnis eines Imports. */
 export function ImportDialogs({ transfer }: { transfer: Transfer }) {
-  const { pending, result } = transfer;
+  const { pending, result, overlay } = transfer;
+  if (overlay) return <TransferOverlay state={overlay} />;
   if (pending) {
     const maps = pending.maps.length === 1 ? "1 Karte" : `${pending.maps.length} Karten`;
     return (

@@ -78,15 +78,16 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 ## Datensicherung
 
-- **Exportstatus** neben „Daten exportieren“ (Übersicht und Seitenleiste), ohne Klickfunktion: „✓ Exportiert vor …“ · „⚠ Nicht exportierte Änderungen“ · „⚠ Noch nie exportiert“; ohne Daten keine Anzeige und Export gesperrt.
+- **Exportstatus** bei „Daten exportieren“, ohne Klickfunktion; in der Übersicht stehen alle Hinweise zum Export (Status, Fehler) unter dem Button, in der Seitenleiste daneben: „✓ Exportiert vor …“ · „⚠ Nicht exportierte Änderungen“ · „⚠ Noch nie exportiert“; ohne Daten keine Anzeige und Export gesperrt.
 - **Als Änderung zählt, was die Darstellung verändert:** Karten, Ebenen, Objekte, Notizen anlegen/bearbeiten/löschen sowie Augen von Objekten und Ebenen. Nicht: Ebenen-Reihenfolge, aktive Ebene.
 - Nach einem Import gilt der Stand als exportiert, mit dem Zeitpunkt des eingespielten Exports.
+- **Overlay bei Export und Import:** sperrt jede Interaktion, solange der Vorgang läuft, und zeigt eine Fortschrittsanzeige mit dem Datensatz, der gerade verarbeitet wird (z. B. „Westmark · Notiz „Rabenfels““). Beim Import erscheint es beim Lesen der Datei und beim Speichern; dazwischen steht gegebenenfalls die Rückfrage. Es bleibt mindestens 0,5 s sichtbar.
 - **Warnung beim Schließen** (Standardtext des Browsers), sobald irgendeine Tabelle der App außer den Einstellungen Daten enthält.
 - **Willkommens-Dialog** beim Start: wenn kein anderer Tab der App offen ist; Neuladen eines begrüßten Tabs zeigt ihn nicht erneut. Text erklärt die App, dass die Daten nur im Browser liegen und dass am Ende jeder Sitzung exportiert werden soll. Wechselnde Zeile: „Letzter Export: vor …“ · „⚠ Noch nie exportiert“ · „Keine Daten vorhanden. Neu hier oder Daten verloren? Dann importiere deinen letzten Export.“ Aktionen: „Mehr im Handbuch“ (→ Kapitel Datensicherung), „Importieren“, „Loslegen“.
 
 ## Handbuch
 
-- Seite `/handbuch`, erzeugt aus `docs/benutzerhandbuch.md`. Erreichbar über den Footer der Übersicht und den Willkommens-Dialog.
+- Seite `/handbuch`, erzeugt aus `docs/benutzerhandbuch.md`; der Text steht als Spalte in der Mitte des Fensters. Erreichbar über den Footer der Übersicht und den Willkommens-Dialog.
 - Immer sichtbar „← Zurück zur App“: zurück an die vorherige Stelle (Browser-Verlauf), bei direktem Aufruf zur Übersicht. Sprünge im Handbuch erzeugen keine Verlaufseinträge.
 
 ## Version

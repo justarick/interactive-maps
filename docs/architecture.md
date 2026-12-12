@@ -74,6 +74,11 @@ Wichtige Regeln:
 - `useTransfer().runExport` setzt nach dem Download `lastExportAt` auf
   `exportedAt` aus dem Manifest; `applyImport` setzt es auf den Zeitpunkt des
   eingespielten Exports und löscht `lastChangeAt`.
+- `exportAll`, `readImport` und `applyImport` melden über einen optionalen
+  `onProgress`-Callback Prozent und Datensatz (`TransferProgress`).
+  `useTransfer` rechnet das auf die Anzeige um (Import: Lesen 0–30 %,
+  Speichern 30–100 %) und zeigt `TransferOverlay`: ein Portal über allem, das
+  `#root` per `inert` sperrt, mindestens 500 ms lang.
 - `useExportStatus` liest beides plus `hasAppData()` per `useLiveQuery` und
   leitet mit `exportStatus` den angezeigten Zustand ab. Weil Dexie Live-Queries
   auch über Tabs hinweg aktualisiert, stimmt der Status in allen offenen Tabs.
