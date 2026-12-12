@@ -29,19 +29,26 @@ wechseln ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)).
 
 ## Ablauf eines Releases
 
-1. Alle Tests grün: `npm run typecheck`, `npm run test:run`, `npm run test:e2e`.
+Seit 1.0 schützt eine Regel `main` vor direkten Pushes. Version und Changelog
+kommen deshalb wie jede Änderung per Pull Request nach `main`; gepusht wird
+danach nur der Tag.
+
+1. Branch `feature/release-x.y.z` von einem aktuellen `main`. Alle Tests grün:
+   `npm run typecheck`, `npm run test:run`, `npm run test:e2e`.
 2. Im `CHANGELOG.md` den Abschnitt `[Unreleased]` in
    `[x.y.z] – JJJJ-MM-TT` umbenennen und einen neuen, leeren
-   `[Unreleased]`-Abschnitt darüber anlegen. Committen.
-3. Version erhöhen, Commit und Git-Tag anlegen lassen (auf `main`):
+   `[Unreleased]`-Abschnitt darüber anlegen.
+3. Version erhöhen, ohne Commit und Tag:
    ```sh
-   npm version minor -m "Version %s"   # oder patch / major
+   npm version minor --no-git-tag-version   # oder patch / major
    ```
-   Das setzt `package.json` und `package-lock.json` auf die neue Version,
-   committet und erzeugt den Tag `vx.y.z`.
-4. Pushen, samt Tag:
+   Das setzt `package.json` und `package-lock.json` auf die neue Version.
+   Committen (`Version x.y.z`), Pull Request, nach grünem Job **Tests** mergen.
+4. Auf `main` (aktuell, mit dem gemergten Commit) den Tag setzen und nur ihn
+   pushen:
    ```sh
-   git push --follow-tags
+   git tag -a vx.y.z -m "Version x.y.z"
+   git push origin vx.y.z
    ```
 5. Der Tag startet auf GitHub den Workflow **„Tests und Pages“**
    (`.github/workflows/pages.yml`): erst die Tests, dann das Deployment. Unter
