@@ -9,6 +9,8 @@ import { AppShell } from "./pages/AppShell";
 import { HandbookPage } from "./pages/HandbookPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { MapPage } from "./pages/MapPage";
+import { PlayerPage } from "./pages/PlayerPage";
+import { PLAYER_PATH } from "./presentation/channel";
 
 void requestPersistentStorage();
 
@@ -19,7 +21,8 @@ function MapRoute() {
 }
 
 // Data-Router (statt <BrowserRouter>), damit useBlocker für ungespeicherte Änderungen verfügbar ist.
-// AppShell umschließt alle Seiten (Willkommens-Dialog, Warnung beim Schließen).
+// AppShell umschließt alle Seiten (Willkommens-Dialog, Warnung beim Schließen) außer der
+// Spieler-Ansicht (ADR 0013).
 const router = createBrowserRouter([
   {
     element: <AppShell />,
@@ -30,6 +33,7 @@ const router = createBrowserRouter([
       { path: "/handbuch", element: <HandbookPage />, errorElement: <RouteError /> },
     ],
   },
+  { path: PLAYER_PATH, element: <PlayerPage />, errorElement: <RouteError /> },
 ]);
 
 createRoot(document.getElementById("root")!).render(

@@ -12,12 +12,14 @@ interface Props {
   imageUrl: string;
   width: number;
   height: number;
+  /** Zoom-Buttons anzeigen (Standard); die Spieler-Ansicht verzichtet darauf. */
+  zoomControl?: boolean;
   /** Weitere Kartenbestandteile, die die Leaflet-Instanz brauchen. */
   children?: (map: L.Map) => ReactNode;
 }
 
 /** Leaflet-Karte mit dem Kartenbild als Grundlage (CRS.Simple). */
-export function MapCanvas({ imageUrl, width, height, children }: Props) {
+export function MapCanvas({ imageUrl, width, height, zoomControl = true, children }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<L.Map | null>(null);
   /** Für welche Bildmaße der Ausschnitt zuletzt eingepasst wurde. */
@@ -30,6 +32,7 @@ export function MapCanvas({ imageUrl, width, height, children }: Props) {
       maxZoom: 4,
       zoomSnap: 0.25,
       attributionControl: false,
+      zoomControl,
       pmIgnore: false,
     });
     // Sofort einen Ausschnitt setzen: Kind-Komponenten (z. B. FocusController) laufen ihre

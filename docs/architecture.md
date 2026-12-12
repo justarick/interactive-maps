@@ -25,10 +25,11 @@ Benutzeraktion ──► src/data/* (schreibt in IndexedDB)
 
 | Ordner | Zuständigkeit | Abhängigkeiten |
 |---|---|---|
-| `src/data/` | Datenmodell (`types.ts`), Datenbank (`db.ts`), Schreiboperationen pro Bereich (`maps.ts`, `layers.ts`, `objects.ts`), Export/Import (`transfer.ts`) | `domain/` |
-| `src/domain/` | **Reine Funktionen** ohne React, Leaflet oder Datenbank: Sichtbarkeit und Ebenen-Löschplan (`layers.ts`), Namensvorschläge (`naming.ts`), Suche (`search.ts`), Umwandlung alter Notizen für die Migration (`legacyNotes.ts`) | nur `data/types.ts` |
-| `src/map/` | Alles mit Leaflet: Karte (`MapCanvas`), Objekte zeichnen und bearbeiten (`ObjectsOverlay`), Zeichenwerkzeuge (`DrawToolbar`), zu einem Objekt fliegen (`FocusController`), Koordinaten, Geometrie, Symbole | `data/`, `domain/` |
-| `src/pages/` | Seiten (`OverviewPage`, `MapPage`), Panels, Dialoge, Hooks für die Oberfläche, kartenübergreifender Objekt-Index (`useObjectIndex.ts`) | alles |
+| `src/data/` | Datenmodell (`types.ts`), Datenbank (`db.ts`), Schreiboperationen pro Bereich (`maps.ts`, `layers.ts`, `objects.ts`, `presentation.ts`), Export/Import (`transfer.ts`) | `domain/` |
+| `src/domain/` | **Reine Funktionen** ohne React, Leaflet oder Datenbank: Sichtbarkeit und Ebenen-Löschplan (`layers.ts`), Namensvorschläge (`naming.ts`), Suche (`search.ts`), Umwandlung alter Notizen für die Migration (`legacyNotes.ts`), Sichtbarkeit für Spieler und Nachrichten der Spieler-Ansicht (`presentation.ts`) | nur `data/types.ts` |
+| `src/map/` | Alles mit Leaflet: Karte (`MapCanvas`), Objekte zeichnen und bearbeiten (`ObjectsOverlay`), Zeichenwerkzeuge (`DrawToolbar`), zu einem Objekt fliegen (`FocusController`), Spieler-Ansicht (`PlayerObjectsOverlay`, `PartyMarker`), gemeinsame Darstellung von Objekten (`objectLayer.ts`), Koordinaten, Geometrie, Symbole | `data/`, `domain/` |
+| `src/presentation/` | `BroadcastChannel` zur Spieler-Ansicht und Öffnen ihres Fensters (`channel.ts`) | `domain/` |
+| `src/pages/` | Seiten (`OverviewPage`, `MapPage`, `PlayerPage`), Panels, Dialoge, Hooks für die Oberfläche, kartenübergreifender Objekt-Index (`useObjectIndex.ts`) | alles |
 | `src/test/` | Setup und Testdaten-Bausteine für Vitest | `data/` |
 | `e2e/` | Browser-Tests (Playwright), Hilfsfunktionen, Testbilder | – |
 
@@ -37,14 +38,14 @@ testen lässt.
 
 ## Datenmodell
 
-Die Dexie-Datenbank `interactive-maps` (Schema-Version 4, siehe `src/data/db.ts`) hat fünf Tabellen:
+Die Dexie-Datenbank `interactive-maps` (Schema-Version 5, siehe `src/data/db.ts`) hat fünf Tabellen:
 
 | Tabelle | Inhalt | Indizes |
 |---|---|---|
-| `maps` | `MapRecord`: Name, Welt, Bildmaße, Verweise auf Bild und Vorschaubild, aktive Ebene | `id`, `world`, `updatedAt` |
+| `maps` | `MapRecord`: Name, Welt, Bildmaße, Verweise auf Bild und Vorschaubild, aktive Ebene, optionale Gruppenposition (`partyPosition`) | `id`, `world`, `updatedAt` |
 | `images` | `{ id, blob }`: Kartenbilder und Vorschaubilder, getrennt, damit Kartenlisten leicht bleiben | `id` |
-| `layers` | `Layer`: Name, Reihenfolge (`order`), Sichtbarkeit | `id`, `mapId` |
-| `objects` | `Marker \| Area` (Feld `kind`), mit `layerId` (genau eine Ebene), Farbe, Sichtbarkeit, Kurzbeschreibung (`description`, Klartext) | `id`, `mapId`, `kind`, `layerId` |
+| `layers` | `Layer`: Name, Reihenfolge (`order`), Sichtbarkeit, `playerVisible` | `id`, `mapId` |
+| `objects` | `Marker \| Area` (Feld `kind`), mit `layerId` (genau eine Ebene), Farbe, Sichtbarkeit, `playerVisible`, Kurzbeschreibung (`description`, Klartext) | `id`, `mapId`, `kind`, `layerId` |
 | `settings` | `{ key, value }`: Einstellungen der App, z. B. `lastExportAt`, `lastChangeAt`. Keine Inhalte, wird nicht exportiert | `key` |
 
 Wichtige Regeln:
@@ -98,6 +99,34 @@ und rendert es mit react-markdown. Überschriften bekommen Anker wie bei GitHub
 (`domain/headings.ts`); interne Sprünge ersetzen den Verlaufseintrag, damit
 „Zurück zur App“ (`navigate(-1)`) ein Schritt bleibt.
 
+## Präsentation am Tisch
+
+(Backlog 0003, [ADR 0013](adr/0013-spieler-ansicht.md))
+
+- `PlayerPage` hängt an der Route `/spieler` **neben** `AppShell`: kein
+  Willkommens-Dialog, keine Warnung beim Schließen. `openPlayerWindow` öffnet
+  sie mit festem Fensternamen; ist das Fenster schon offen, wird es nur nach
+  vorn geholt, nicht neu geladen.
+- Beide Fenster sprechen über den `BroadcastChannel`
+  `interactive-maps-presentation` (`presentation/channel.ts`). Nachrichten
+  (`PresentationMessage` in `domain/presentation.ts`, geprüft mit
+  `parseMessage`): `show` (Karte + normiertes Rechteck), `darken`, `ping`
+  vom Spielleiter; `status` von der Spieler-Ansicht, bei jedem Wechsel, als
+  Antwort auf `ping` und mit `null` beim Schließen (`pagehide`).
+- `PresentationToolbar` (in `MapPage`) nutzt `usePlayerStatus`: Es schickt beim
+  Start ein `ping` und führt den gemeldeten Zustand für die Statuszeile.
+- Die Spieler-Ansicht liest Karte, Ebenen und Objekte selbst aus IndexedDB
+  (`useLiveQuery`). Schalter „für Spieler“ und Gruppenposition erscheinen daher
+  ohne eigene Nachricht. Den Ausschnitt setzt sie nur bei `show` neu
+  (`nonce`), dazwischen bleibt Schwenken und Zoomen frei.
+- `isVisibleToPlayers`: Ebene **und** Objekt `playerVisible`, unabhängig
+  von den Augen. `createObjectLayer` (`map/objectLayer.ts`) baut Marker und
+  Areas für beide Ansichten; die Spieler-Ansicht ist nicht klickbar und zeigt
+  nur dauerhafte Labels, die Ansicht des Spielleiters zeichnet Verborgenes blass.
+- Schreibfunktionen in `data/presentation.ts` wirken sofort (Ausnahme von
+  ADR 0006) und zählen als Änderung. `saveObject` übernimmt `playerVisible`
+  wie das Auge nicht aus dem Bearbeitungsstand.
+
 ## Kartenseite (`MapPage`)
 
 `MapPage` koordiniert alles auf einer Karte. Die Route rendert sie mit
@@ -117,7 +146,7 @@ frische Instanz erzeugt.
 
 `MapCanvas` erzeugt die Leaflet-Instanz einmalig und reicht sie per
 Render-Prop an Kind-Komponenten weiter (`ObjectsOverlay`, `FocusController`,
-`DrawToolbar`). Diese arbeiten imperativ in `useEffect` mit der Instanz.
+`DrawToolbar`, `PresentationToolbar`, `PartyMarker`). Diese arbeiten imperativ in `useEffect` mit der Instanz.
 Zu beachten:
 
 - **Effekt-Reihenfolge:** Effekte von Kind-Komponenten laufen *vor* denen der
@@ -175,7 +204,8 @@ Tastatursteuerung.
 `data/transfer.ts`, Formatbeschreibung in
 [ADR 0007](adr/0007-export-als-zip-mit-markdown.md); seit Format 2 steht die
 Kurzbeschreibung in `map.json`, seit Format 3 hat jedes Objekt genau eine
-Ebene (`layerId`), `.md`-Dateien gibt es nicht mehr
+Ebene (`layerId`), seit Format 4 tragen Ebenen und Objekte `playerVisible`
+und Karten die optionale `partyPosition`, `.md`-Dateien gibt es nicht mehr
 ([ADR 0015](adr/0015-kurzbeschreibung-statt-notizen.md)). Vor 1.0 liest
 `readImport` nur das aktuelle Format ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)).
 Ablauf beim Import:

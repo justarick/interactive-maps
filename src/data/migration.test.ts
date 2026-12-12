@@ -5,7 +5,7 @@ import { db } from "./db";
 const LINK = "11111111-1111-4111-8111-111111111111";
 
 /** Legt die Datenbank in einem älteren Schema an und füllt sie. */
-async function seedOld(version: 2 | 3, data: { layers?: Record<string, unknown>[]; objects: Record<string, unknown>[] }) {
+async function seedOld(version: 2 | 3 | 4, data: { layers?: Record<string, unknown>[]; objects: Record<string, unknown>[] }) {
   db.close();
   await Dexie.delete(db.name);
   const old = new Dexie(db.name);
@@ -16,7 +16,8 @@ async function seedOld(version: 2 | 3, data: { layers?: Record<string, unknown>[
     objects: "id, mapId, kind, *layerIds",
   });
   old.version(2).stores({ settings: "key" });
-  if (version === 3) old.version(3).stores({});
+  if (version >= 3) old.version(3).stores({});
+  if (version >= 4) old.version(4).stores({ objects: "id, mapId, kind, layerId" });
   await old.table("layers").bulkAdd(data.layers ?? []);
   await old.table("objects").bulkAdd(data.objects);
   old.close();
@@ -61,5 +62,19 @@ describe("Migration auf Schema v4", () => {
     expect(a).not.toHaveProperty("layerIds");
     expect(b).toMatchObject({ layerId: "unten" });
     expect(await db.objects.where({ layerId: "unten" }).count()).toBe(1);
+  });
+});
+
+describe("Migration auf Schema v5", () => {
+  it("verbirgt vorhandene Ebenen und Objekte zunächst vor den Spielern", async () => {
+    await seedOld(4, {
+      layers: [{ id: "l", mapId: "m", name: "Ebene 1", order: 0, visible: true }],
+      objects: [{ id: "a", mapId: "m", kind: "marker", layerId: "l", name: "A", description: "" }],
+    });
+
+    await db.open();
+
+    expect(await db.layers.get("l")).toMatchObject({ playerVisible: false });
+    expect(await db.objects.get("a")).toMatchObject({ playerVisible: false });
   });
 });

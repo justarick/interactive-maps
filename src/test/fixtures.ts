@@ -26,7 +26,7 @@ export function makeMap(overrides: Partial<MapRecord> = {}): MapRecord {
 }
 
 export function makeLayer(mapId: string, overrides: Partial<Layer> = {}): Layer {
-  return { id: newId(), mapId, name: "Ebene 1", order: 0, visible: true, ...overrides };
+  return { id: newId(), mapId, name: "Ebene 1", order: 0, visible: true, playerVisible: false, ...overrides };
 }
 
 export function makeMarker(mapId: string, layerId: string, overrides: Partial<Marker> = {}): Marker {
@@ -38,6 +38,7 @@ export function makeMarker(mapId: string, layerId: string, overrides: Partial<Ma
     layerId,
     color: DEFAULT_COLOR,
     visible: true,
+    playerVisible: false,
     description: "",
     showLabel: false,
     position: { x: 0.5, y: 0.5 },
@@ -57,6 +58,7 @@ export function makeArea(mapId: string, layerId: string, overrides: Partial<Area
     layerId,
     color: DEFAULT_COLOR,
     visible: true,
+    playerVisible: false,
     description: "",
     showLabel: false,
     shape: { type: "polygon", points: [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.1 }, { x: 0.2, y: 0.3 }] },

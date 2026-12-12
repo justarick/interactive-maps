@@ -31,6 +31,7 @@ export async function createObject(
     layerId,
     color: DEFAULT_COLOR,
     visible: true,
+    playerVisible: false,
     description: "",
     showLabel: false,
     createdAt: now,
@@ -55,14 +56,14 @@ export async function createObject(
 }
 
 /**
- * Speichert den bearbeiteten Zustand eines Objekts. Die Sichtbarkeit (Auge) wird bewusst nicht
- * übernommen, da sie unabhängig vom Bearbeiten in der Seitenleiste umgeschaltet werden kann.
+ * Speichert den bearbeiteten Zustand eines Objekts. Die Sichtbarkeit (Auge und „für Spieler“) wird
+ * bewusst nicht übernommen, da sie unabhängig vom Bearbeiten umgeschaltet werden kann.
  */
 export async function saveObject(obj: MapObject): Promise<void> {
   if (!obj.layerId) throw new Error("Ein Objekt braucht eine Ebene.");
   if (!obj.name.trim()) throw new Error("Ein Objekt braucht einen Namen.");
   const now = Date.now();
-  const { visible: _ignored, ...fields } = obj;
+  const { visible: _visible, playerVisible: _playerVisible, ...fields } = obj;
   await db.transaction("rw", [db.objects, db.maps], async () => {
     await db.objects.update(obj.id, { ...fields, name: obj.name.trim(), updatedAt: now });
     await db.maps.update(obj.mapId, { updatedAt: now });

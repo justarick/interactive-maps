@@ -27,7 +27,7 @@ export async function createMap(input: { image: File; name: string; world: strin
   const thumbnail = await makeThumbnail(bitmap);
   const now = Date.now();
 
-  const layer: Layer = { id: newId(), mapId: "", name: "Ebene 1", order: 0, visible: true };
+  const layer: Layer = { id: newId(), mapId: "", name: "Ebene 1", order: 0, visible: true, playerVisible: false };
   const map: MapRecord = {
     id: newId(),
     name: input.name.trim(),

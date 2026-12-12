@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { setObjectPlayerVisible } from "../data/presentation";
 import { DEFAULT_COLOR, type Layer, type MapObject, type MapRecord } from "../data/types";
 import { ICONS, getIcon } from "../map/icons";
 import { pinSvg } from "../map/markerIcon";
@@ -52,6 +53,18 @@ function ReadView({ object, layers, maps, onStartEdit, onDelete, onClose }: Prop
         <span className="muted">{object.kind === "marker" ? "Marker" : "Area"}</span>
         {objLayer && <span className="tag">{objLayer.name}</span>}
       </div>
+
+      <label className="checkbox player-visible">
+        <input
+          type="checkbox"
+          checked={object.playerVisible}
+          onChange={(e) => setObjectPlayerVisible(object.id, e.target.checked)}
+        />
+        Für Spieler sichtbar
+        {object.playerVisible && objLayer && !objLayer.playerVisible && (
+          <span className="muted small"> (Ebene „{objLayer.name}“ ist für Spieler verborgen)</span>
+        )}
+      </label>
 
       {linkedMap && (
         <Link className="linked-map" to={`/map/${linkedMap.id}`}>

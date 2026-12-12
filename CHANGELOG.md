@@ -8,10 +8,27 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ### Hinzugefügt
 
+- **Präsentation am Tisch:** eine Spieler-Ansicht als eigenes Fenster für
+  einen zweiten Bildschirm, gesteuert über die neue Präsentationsleiste oben
+  rechts über der Karte: „Spieler-Ansicht öffnen“, „Zeigen“ (Karte mit
+  aktuellem Ausschnitt), „Abdunkeln“ und eine Statuszeile, was die Spieler
+  gerade sehen. Die Spieler-Ansicht hat einen Vollbild-Button und blendet
+  Button und Mauszeiger aus, wenn die Maus ruht.
+- Schalter **„für Spieler“** an Ebenen und Objekten (Seitenleiste und
+  Objekt-Panel), dazu „Alles zeigen“ und „Alles verdecken“. Neue Ebenen und
+  Objekte sind für Spieler verborgen; beim Spielleiter erscheinen sie blass.
+  Die Schalter wirken sofort, ohne „Bearbeiten“.
+- **Gruppenposition:** ein festes Symbol pro Karte, das auch die Spieler sehen,
+  gesetzt mit „Gruppe versetzen“ und einem Klick auf die Karte.
+
 - Objekte lassen sich in der Seitenleiste am Griff ⠿ auf eine andere Ebene
   ziehen. Das wirkt sofort, ohne „Bearbeiten“.
 
 ### Geändert
+
+- Export-Format 4 und Datenbank-Schema 5 für die Präsentation. Vorhandene
+  Ebenen und Objekte sind nach der Migration für Spieler verborgen.
+- Die Zeichenwerkzeuge stehen jetzt oben links über der Karte.
 
 - Notizen werden zur **Kurzbeschreibung**: Klartext mit Zeilenumbrüchen, nur im
   Objekt-Panel sichtbar, bearbeitet in einem einfachen Textfeld. Vorhandene

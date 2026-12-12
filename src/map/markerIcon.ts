@@ -1,9 +1,12 @@
 import L from "leaflet";
+import { Users } from "lucide-static";
 import { getIcon } from "./icons";
 
 interface Options {
   draft?: boolean;
   selected?: boolean;
+  /** Für Spieler verborgen: beim Spielleiter blass dargestellt. */
+  hiddenFromPlayers?: boolean;
 }
 
 /** SVG der Stecknadel (für Karte und Icon-Picker). */
@@ -30,9 +33,20 @@ export function pinSvg(color: string, iconId: string, opts: Options = {}): strin
 export function markerIcon(color: string, iconId: string, opts: Options = {}): L.DivIcon {
   return L.divIcon({
     html: pinSvg(color, iconId, opts),
-    className: `map-marker-icon${opts.selected ? " selected" : ""}`,
+    className: `map-marker-icon${opts.selected ? " selected" : ""}${opts.hiddenFromPlayers ? " hidden-from-players" : ""}`,
     iconSize: [28, 40],
     iconAnchor: [14, 39],
     tooltipAnchor: [0, -34],
+  });
+}
+
+/** Symbol der Spielergruppe: feste Darstellung, nicht wählbar (Backlog 0003). */
+export function partyIcon(): L.DivIcon {
+  const symbol = Users.replace(/stroke="currentColor"/, 'stroke="#1b1d21"').replace(/stroke-width="2"/, 'stroke-width="2.4"');
+  return L.divIcon({
+    html: `<span class="party-ring"></span><span class="party-symbol">${symbol}</span>`,
+    className: "party-marker",
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
   });
 }

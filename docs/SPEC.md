@@ -54,7 +54,7 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 ## Seitenleiste
 
-- Baum: Ebenen → zugehörige Marker/Areas, jeweils mit Augen-Icon.
+- Baum: Ebenen → zugehörige Marker/Areas, jeweils mit Augen-Icon und Schalter „für Spieler“.
 - Jedes Objekt erscheint genau einmal, unter seiner Ebene; innerhalb einer Ebene alphabetisch sortiert.
 - Objekte lassen sich am Griff ⠿ per Drag & Drop auf eine andere Ebene ziehen (Ziel: Ebenenzeile oder deren Objektbereich, beim Darüberziehen hervorgehoben). Das wirkt sofort, ohne „Bearbeiten“, und zählt als Änderung. Solange ein Objekt bearbeitet wird, ist es gesperrt.
 
@@ -65,19 +65,33 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 - Ein gemeinsamer Bearbeiten-Modus für Eigenschaften, Geometrie und Kurzbeschreibung (mehrzeiliges Textfeld). „Speichern“/„Abbrechen“ gelten für alles; kein Autosave. Werden ungespeicherte Änderungen verworfen (Abbrechen, Wegnavigieren, Tab schließen), fragt die App nach.
 - Keine Links zwischen Objekten, keine Rückverweise. Ausführliches Wissen liegt in Obsidian ([Vision](vision.md)).
 
+## Präsentation am Tisch
+
+Spieler-Ansicht für einen zweiten Bildschirm (Backlog 0003, ADR 0013).
+
+- **Präsentationsleiste** oben rechts über der Karte, gegenüber den Zeichenwerkzeugen: „Spieler-Ansicht öffnen“ · „Zeigen“ · „Abdunkeln“ · „Alles zeigen“ · „Alles verdecken“ · „Gruppe versetzen“ · „Gruppe entfernen“. Alle Knöpfe gelten für die aktuell geöffnete Karte. Während ein Objekt bearbeitet oder angelegt wird, ist nur „Gruppe versetzen“ gesperrt.
+- **Statuszeile** in der Leiste: „Spieler sehen: <Karte>“ · „Spieler sehen: dunkel“ · „Keine Spieler-Ansicht offen“. Die Spieler-Ansicht meldet ihren Zustand per `BroadcastChannel`.
+- **Spieler-Ansicht** (Route `/spieler`, eigenes Fenster mit festem Namen; ein zweiter Klick holt es nach vorn): ohne Willkommens-Dialog, Warnung beim Schließen, Exportstatus, Bedienelemente, Zoom-Buttons und Kurzbeschreibungen. Mausrad und Ziehen schwenken und zoomen unabhängig vom Spielleiter. Bis zum ersten „Zeigen“ dunkel. Button „Vollbild“ unten rechts; Button und Mauszeiger verschwinden nach 3 s ohne Mausbewegung.
+- **Zeigen** schickt Karte und sichtbaren Ausschnitt (als normiertes Rechteck), **Abdunkeln** den dunklen Bildschirm. Ein Kartenwechsel beim Spielleiter ändert die Spieler-Ansicht erst mit „Zeigen“.
+- **Für Spieler:** Ebenen und Objekte haben einen eigenen Schalter (Personengruppe neben dem Auge, aus = blass und durchgestrichen; im Objekt-Panel im Lesemodus als „Für Spieler sichtbar“). Neue Ebenen und Objekte sind verborgen. Ein Objekt sehen die Spieler, wenn Ebene **und** Objekt freigegeben sind, unabhängig von den Augen. Die Schalter wirken sofort, ohne „Bearbeiten“ (Ausnahme von ADR 0006), auch in einer offenen Spieler-Ansicht.
+- **Alles zeigen** (mit Rückfrage) / **Alles verdecken** (ohne) setzen die Schalter aller Ebenen und Objekte der Karte.
+- Auf der Karte des Spielleiters erscheinen Objekte, die die Spieler nicht sehen, blass, Areas mit gestrichelter Kontur.
+- **Beschriftungen** in der Spieler-Ansicht: nur das dauerhafte Namenslabel („Namen auf der Karte anzeigen“), kein Hover, keine Klicks.
+- **Gruppenposition:** eine pro Karte, optional, kein Objekt. „Gruppe versetzen“, dann Klick auf die Karte (Esc bricht ab); „Gruppe entfernen“ nimmt sie weg. Festes Symbol, immer für Spieler sichtbar.
+
 ## Bearbeiten (globale Regel)
 
 - Jedes Bearbeiten startet über einen expliziten **„Bearbeiten“-Button** (Objekte, Kurzbeschreibungen, Geometrie, Ebenen-Namen, Karten-Metadaten). Kein Doppelklick-Editieren.
 
 ## Export / Import
 
-- **Alles oder nichts:** „Daten exportieren“ lädt eine **ZIP mit allen Daten** herunter, Name `interactive-maps-export-JJJJ-MM-TT-HHMM.zip` (Ortszeit). Inhalt: Kartenbilder und je Karte eine `map.json` mit Ebenen und Objekten samt Kurzbeschreibung. Das Manifest nennt Formatversion (3) und App-Version.
+- **Alles oder nichts:** „Daten exportieren“ lädt eine **ZIP mit allen Daten** herunter, Name `interactive-maps-export-JJJJ-MM-TT-HHMM.zip` (Ortszeit). Inhalt: Kartenbilder und je Karte eine `map.json` mit Ebenen und Objekten samt Kurzbeschreibung. Das Manifest nennt Formatversion (4) und App-Version.
 - **Import ersetzt alle Daten.** Bei vorhandenen Daten Bestätigung („Alle vorhandenen Daten werden durch den Export vom … ersetzt. Nicht exportierte Änderungen gehen verloren.“, mit Inhalt und App-Version), bei leerer App ohne Rückfrage. Vor 1.0 lassen sich nur Exporte im aktuellen Format importieren; ältere Formate lehnt die App mit einer Meldung ab (ADR 0012).
 
 ## Datensicherung
 
 - **Exportstatus** bei „Daten exportieren“, ohne Klickfunktion; in der Übersicht stehen alle Hinweise zum Export (Status, Fehler) unter dem Button, in der Seitenleiste daneben: „✓ Exportiert vor …“ · „⚠ Nicht exportierte Änderungen“ · „⚠ Noch nie exportiert“; ohne Daten keine Anzeige und Export gesperrt.
-- **Als Änderung zählt, was die Darstellung verändert:** Karten, Ebenen, Objekte (samt Kurzbeschreibung) anlegen/bearbeiten/löschen, Objekte in eine andere Ebene verschieben sowie Augen von Objekten und Ebenen. Nicht: Ebenen-Reihenfolge, aktive Ebene.
+- **Als Änderung zählt, was die Darstellung verändert:** Karten, Ebenen, Objekte (samt Kurzbeschreibung) anlegen/bearbeiten/löschen, Objekte in eine andere Ebene verschieben, Augen und Schalter „für Spieler“ von Objekten und Ebenen sowie die Gruppenposition. Nicht: Ebenen-Reihenfolge, aktive Ebene.
 - Nach einem Import gilt der Stand als exportiert, mit dem Zeitpunkt des eingespielten Exports.
 - **Overlay bei Export und Import:** sperrt jede Interaktion, solange der Vorgang läuft, und zeigt eine Fortschrittsanzeige mit dem Datensatz, der gerade verarbeitet wird (z. B. „Westmark · Kartenbild“). Beim Import erscheint es beim Lesen der Datei und beim Speichern; dazwischen steht gegebenenfalls die Rückfrage. Es bleibt mindestens 0,5 s sichtbar.
 - **Warnung beim Schließen** (Standardtext des Browsers), sobald irgendeine Tabelle der App außer den Einstellungen Daten enthält.
@@ -94,4 +108,4 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 ## Nicht in v1
 
-- Undo/Redo, Kurzbeschreibungen an Karten, Spieler-Modus/Rechte, Tiling.
+- Undo/Redo, Kurzbeschreibungen an Karten, Benutzer und Rechte, Tiling.

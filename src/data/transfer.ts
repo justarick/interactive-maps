@@ -16,7 +16,7 @@ import { APP_VERSION } from "../version";
  * Vor 1.0 lassen sich nur Exporte im aktuellen Format importieren (ADR 0012).
  */
 export const FORMAT = "interactive-maps";
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 4;
 
 interface Manifest {
   format: typeof FORMAT;
@@ -213,11 +213,13 @@ export async function readImport(file: Blob, onProgress: OnProgress = noProgress
     const objects = data.objects.map((o) => ({
       ...o,
       description: typeof o.description === "string" ? o.description : "",
+      playerVisible: o.playerVisible === true,
     }));
+    const layers = data.layers.map((l) => ({ ...l, playerVisible: l.playerVisible === true }));
 
     const { imageFile: _f, imageType: _t, ...mapData } = data.map;
     const map: MapRecord = { ...mapData, imageId: "", thumbnailId: "" };
-    maps.push({ map, image, layers: data.layers, objects });
+    maps.push({ map, image, layers, objects });
   }
   onProgress({ percent: 100, label: "Datei gelesen" });
   return { exportedAt: manifest.exportedAt, appVersion: manifest.appVersion, maps };

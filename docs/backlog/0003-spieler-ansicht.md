@@ -1,7 +1,7 @@
 # 0003 – Präsentation am Tisch
 
 - **Art:** Epic
-- **Status:** Geplant
+- **Status:** Umgesetzt (noch nicht veröffentlicht)
 - **Zielversion:** 1.0.0
 
 ## Problem / Ziel
@@ -106,7 +106,7 @@ Durchdacht im Gespräch am 2026-12-12. Entscheidungen:
 
 ## Features
 
-Beim Start der Umsetzung in einzelne Features zerlegen, z. B.:
+Umgesetzt in drei Schritten:
 
 1. Spieler-Ansicht mit Präsentationsleiste, „Zeigen“, „Abdunkeln“ und
    Statuszeile
@@ -133,4 +133,5 @@ zählt als Änderung. Das Namenslabel für Marker gibt es schon.
 
 ## Stand
 
-Geplant am 2026-12-12. Umsetzung nach 0004 und 0007.
+Umgesetzt am 2026-12-12 mit allen drei Features. Datenbank-Schema 5, Export-Format 4.
+Noch nicht veröffentlicht; als Nächstes folgt 0005.

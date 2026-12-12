@@ -1,9 +1,11 @@
 import { useState, type DragEvent } from "react";
 import { addLayer, renameLayer, reorderLayers, setActiveLayer, setLayerVisible } from "../data/layers";
 import { moveObjectToLayer, setObjectVisible } from "../data/objects";
+import { setLayerPlayerVisible, setObjectPlayerVisible } from "../data/presentation";
 import type { Layer, MapObject, MapRecord } from "../data/types";
 import { isObjectVisible } from "../domain/layers";
 import { DeleteLayerDialog } from "./DeleteLayerDialog";
+import { PLAYER_SYMBOL } from "./playerSymbol";
 
 interface Props {
   map: MapRecord;
@@ -18,7 +20,8 @@ interface Props {
 type DropTarget = { id: string; position: "before" | "after" };
 
 /**
- * Seitenleisten-Baum: Ebenen → zugehörige Objekte (alphabetisch), jeweils mit Auge.
+ * Seitenleisten-Baum: Ebenen → zugehörige Objekte (alphabetisch), jeweils mit Auge und Schalter
+ * „für Spieler“ (Backlog 0003; wirkt sofort wie das Auge, ADR 0013).
  * Ebenen: umbenennen (Stift), löschen (Papierkorb), sortieren (Drag & Drop am Griff).
  * Objekte: per Drag & Drop am Griff in eine andere Ebene legen; wirkt sofort (ADR 0011).
  */
@@ -154,6 +157,11 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                   visible={layer.visible}
                   onToggle={() => setLayerVisible(layer.id, !layer.visible)}
                 />
+                <PlayerButton
+                  label={`Ebene „${layer.name}“`}
+                  visible={layer.playerVisible}
+                  onToggle={() => setLayerPlayerVisible(layer.id, !layer.playerVisible)}
+                />
                 {isRenaming ? (
                   <form
                     className="rename-form"
@@ -254,6 +262,11 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                             visible={obj.visible}
                             onToggle={() => setObjectVisible(obj.id, !obj.visible)}
                           />
+                          <PlayerButton
+                            label={`„${obj.name}“`}
+                            visible={obj.playerVisible}
+                            onToggle={() => setObjectPlayerVisible(obj.id, !obj.playerVisible)}
+                          />
                           <span className="kind-dot" style={{ background: obj.color }}>
                             {obj.kind === "marker" ? "●" : "▰"}
                           </span>
@@ -295,5 +308,22 @@ function EyeButton({ label, visible, onToggle }: { label: string; visible: boole
     >
       {visible ? "👁" : "◌"}
     </button>
+  );
+}
+
+/** Schalter „für Spieler“: Personengruppe, aus = blass und durchgestrichen. */
+function PlayerButton({ label, visible, onToggle }: { label: string; visible: boolean; onToggle: () => void }) {
+  return (
+    <button
+      className={`player-toggle${visible ? "" : " off"}`}
+      title={visible ? "Für Spieler sichtbar – klicken, um zu verbergen" : "Für Spieler verborgen – klicken, um zu zeigen"}
+      aria-label={`${label} für Spieler ${visible ? "verbergen" : "zeigen"}`}
+      aria-pressed={visible}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+      dangerouslySetInnerHTML={{ __html: PLAYER_SYMBOL }}
+    />
   );
 }

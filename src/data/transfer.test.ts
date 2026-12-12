@@ -21,7 +21,9 @@ vi.mock("./maps", async (importOriginal) => ({
 async function seedWorld() {
   const west = await seedMap({ name: "Westmark", layerNames: ["Städte", "Geheim"] });
   const ost = await seedMap({ name: "Ostreich" });
-  const hafen = makeMarker(west.map.id, west.layers[0].id, { name: "Hafen von Ost", description: "Salz." });
+  await db.layers.update(west.layers[0].id, { playerVisible: true });
+  await db.maps.update(west.map.id, { partyPosition: { x: 0.4, y: 0.6 } });
+  const hafen = makeMarker(west.map.id, west.layers[0].id, { name: "Hafen von Ost", description: "Salz.", playerVisible: true });
   const rabenfels = makeArea(west.map.id, west.layers[1].id, {
     name: "Rabenfels",
     description: "Burg.\nNahe dem Hafen.",
@@ -53,7 +55,7 @@ describe("exportAll", () => {
     const { blob, exportedAt } = await exportAll();
     const zip = await JSZip.loadAsync(blob);
     const manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
-    expect(manifest).toMatchObject({ format: FORMAT, version: 3, appVersion: APP_VERSION, exportedAt });
+    expect(manifest).toMatchObject({ format: FORMAT, version: 4, appVersion: APP_VERSION, exportedAt });
     expect(manifest.maps).toHaveLength(2);
 
     const folder = manifest.maps.find((m: { id: string }) => m.id === west.map.id).folder;
@@ -85,7 +87,7 @@ describe("readImport", () => {
     ["keine ZIP-Datei", () => new Blob(["kein zip"]), "keine gültige ZIP"],
     ["ZIP ohne Manifest", async () => { const z = new JSZip(); z.file("a.txt", "x"); return z.generateAsync({ type: "blob" }); }, "manifest.json"],
     ["fremdes Format", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: "anders", version: 1, maps: [] })); return z.generateAsync({ type: "blob" }); }, "kein Export"],
-    ["ältere Version", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: FORMAT, version: 2, maps: [{}] })); return z.generateAsync({ type: "blob" }); }, "älteren Version der App"],
+    ["ältere Version", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: FORMAT, version: 3, maps: [{}] })); return z.generateAsync({ type: "blob" }); }, "älteren Version der App"],
     ["neuere Version", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: FORMAT, version: 99, maps: [{}] })); return z.generateAsync({ type: "blob" }); }, "neuer"],
   ])("lehnt %s mit verständlicher Meldung ab", async (_name, make, message) => {
     await expect(readImport(await make())).rejects.toThrow(message);
@@ -113,6 +115,8 @@ describe("applyImport", () => {
 
     expect(sortById(await db.objects.toArray())).toEqual(sortById(before.objects));
     expect(sortById(await db.layers.toArray())).toEqual(sortById(before.layers));
+    expect((await db.maps.toArray()).map((m) => m.partyPosition)).toContainEqual({ x: 0.4, y: 0.6 });
+    expect((await db.objects.toArray()).filter((o) => o.playerVisible).map((o) => o.name)).toEqual(["Hafen von Ost"]);
     expect(await db.images.count()).toBe(4); // Bild + neu erzeugte Vorschau je Karte
   });
 

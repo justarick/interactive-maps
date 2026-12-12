@@ -11,11 +11,11 @@ import {
   type Point,
 } from "../data/types";
 import { isObjectVisible } from "../domain/layers";
+import { isVisibleToPlayers } from "../domain/presentation";
 import { fromLatLng, toLatLng } from "./coords";
 import { editedLayerToShape, shapeToLayer } from "./geometry";
 import { markerIcon } from "./markerIcon";
-
-const SELECTED_STROKE = "#c9a45c";
+import { areaStyle, createObjectLayer } from "./objectLayer";
 
 interface Props {
   map: L.Map;
@@ -31,7 +31,10 @@ interface Props {
   onGeometryChange: (change: { position: Point } | { shape: AreaShape }) => void;
 }
 
-/** Zeichnet alle sichtbaren Marker/Areas, einen offenen Entwurf und das Objekt in Bearbeitung. */
+/**
+ * Zeichnet alle sichtbaren Marker/Areas, einen offenen Entwurf und das Objekt in Bearbeitung.
+ * Was die Spieler nicht sehen, erscheint blass (Backlog 0003).
+ */
 export function ObjectsOverlay(props: Props) {
   const { map, width, height, objects, layers, draft, selectedId, editing, onSelect } = props;
 
@@ -45,35 +48,14 @@ export function ObjectsOverlay(props: Props) {
 
     const visible = objects.filter((o) => o.id !== editingId && isObjectVisible(o, layersById));
     // Areas zuerst, damit Marker darüber liegen.
-    for (const obj of visible) {
-      if (obj.kind !== "area") continue;
-      const selected = obj.id === selectedId;
-      const path = shapeToLayer(obj.shape, width, height, areaStyle(obj, selected));
-      path.bindTooltip(escapeHtml(obj.name), {
-        permanent: !!obj.showLabel,
-        direction: "center",
-        className: obj.showLabel ? "map-label" : "",
+    const ordered = [...visible.filter((o) => o.kind === "area"), ...visible.filter((o) => o.kind === "marker")];
+    for (const obj of ordered) {
+      const layer = createObjectLayer(obj, width, height, {
+        selected: obj.id === selectedId,
+        hiddenFromPlayers: !isVisibleToPlayers(obj, layersById),
       });
-      path.on("click", select(obj.id));
-      group.addLayer(path);
-    }
-    for (const obj of visible) {
-      if (obj.kind !== "marker") continue;
-      const selected = obj.id === selectedId;
-      const marker = L.marker(toLatLng(obj.position, width, height), {
-        icon: markerIcon(obj.color, obj.icon, { selected }),
-        keyboard: false,
-        zIndexOffset: selected ? 1000 : 0,
-      });
-      marker.bindTooltip(
-        escapeHtml(obj.name),
-        obj.showLabel
-          ? // Dauerhaftes Label unter der Nadelspitze (tooltipAnchor liegt über der Nadel).
-            { permanent: true, direction: "bottom", offset: [0, 32], className: "map-label" }
-          : { direction: "top" },
-      );
-      marker.on("click", select(obj.id));
-      group.addLayer(marker);
+      layer.on("click", select(obj.id));
+      group.addLayer(layer);
     }
 
     if (draft) {
@@ -172,17 +154,4 @@ function EditableObject({
   }, [editing]);
 
   return null;
-}
-
-function areaStyle(obj: Extract<MapObject, { kind: "area" }>, selected: boolean): L.PathOptions {
-  return {
-    color: selected ? SELECTED_STROKE : obj.color,
-    fillColor: obj.color,
-    fillOpacity: obj.fillOpacity,
-    weight: selected ? 3 : 2,
-  };
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }

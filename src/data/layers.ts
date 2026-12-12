@@ -13,6 +13,7 @@ export async function addLayer(mapId: string): Promise<Layer> {
     name: suggestNumberedName("Ebene", layers.map((l) => l.name)),
     order: (layers.at(-1)?.order ?? -1) + 1,
     visible: true,
+    playerVisible: false,
   };
   await db.layers.add(layer);
   await recordChange("content");

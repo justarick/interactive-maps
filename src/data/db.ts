@@ -51,6 +51,17 @@ db.version(4)
       });
   });
 
+// v5: Schalter „für Spieler“ an Ebenen und Objekten (ADR 0013). Vorhandenes ist zunächst verborgen.
+db.version(5)
+  .stores({})
+  .upgrade(async (tx) => {
+    const hide = (row: Record<string, unknown>) => {
+      if (typeof row.playerVisible !== "boolean") row.playerVisible = false;
+    };
+    await tx.table("layers").toCollection().modify(hide);
+    await tx.table("objects").toCollection().modify(hide);
+  });
+
 /** Name der einzigen Tabelle, die keine Inhalte enthält. */
 export const SETTINGS_TABLE = "settings";
 

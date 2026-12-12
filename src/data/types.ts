@@ -11,6 +11,8 @@ export interface MapRecord {
   width: number;
   height: number;
   activeLayerId: string;
+  /** Position der Spielergruppe auf dieser Karte, falls gesetzt (Backlog 0003). */
+  partyPosition?: Point;
   createdAt: number;
   updatedAt: number;
 }
@@ -27,6 +29,8 @@ export interface Layer {
   /** Sortierreihenfolge in der Seitenleiste, aufsteigend = oben. */
   order: number;
   visible: boolean;
+  /** Für die Spieler-Ansicht freigegeben (ADR 0013); neue Ebenen sind verborgen. */
+  playerVisible: boolean;
 }
 
 interface MapObjectBase {
@@ -37,6 +41,8 @@ interface MapObjectBase {
   layerId: string;
   color: string;
   visible: boolean;
+  /** Für die Spieler-Ansicht freigegeben (ADR 0013); neue Objekte sind verborgen. */
+  playerVisible: boolean;
   /** Kurzbeschreibung als Klartext, nur für den Spielleiter (ADR 0015). */
   description: string;
   /**

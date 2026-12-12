@@ -73,7 +73,8 @@ kommst du mit **← Zurück zur App** dorthin zurück, wo du warst.
 
 ```
 ┌────────────┬───────────────────────────────┬──────────────┐
-│ Seitenleiste│   Werkzeugleiste (oben)        │ Objekt-Panel │
+│ Seitenleiste│ Zeichnen (oben links),         │ Objekt-Panel │
+│             │ Präsentation (oben rechts)    │              │
 │ - Name,     │                               │ (erscheint,  │
 │   Bearbeiten│        Kartenbild             │  wenn ein    │
 │ - Daten     │                               │  Objekt aus- │
@@ -99,6 +100,7 @@ Objekte, die auf der jeweiligen Ebene liegen.
 | Reihenfolge ändern | Am Griff **⠿** ziehen und an der gewünschten Stelle loslassen |
 | Auf- und zuklappen | **▾** / **▸** vor dem Namen |
 | Ein- und ausblenden | Auge **👁** |
+| Für Spieler zeigen oder verbergen | Personengruppe neben dem Auge (siehe [Präsentation am Tisch](#präsentation-am-tisch)) |
 | Löschen | Mit der Maus über die Ebene fahren, auf **🗑** klicken (siehe unten) |
 | Objekt in eine andere Ebene legen | Am Griff **⠿** vor dem Objekt ziehen und auf der Ziel-Ebene loslassen (auf ihrem Namen oder bei ihren Objekten). Wirkt sofort, ohne **Bearbeiten**. |
 
@@ -211,6 +213,64 @@ Ein Objekt ist auf der Karte sichtbar, wenn
 Objekte, die gerade nicht sichtbar sind, erscheinen in der Seitenleiste grau
 und kursiv.
 
+## Präsentation am Tisch
+
+Mit der Spieler-Ansicht zeigst du deinen Spielern Karten auf einem zweiten
+Bildschirm, etwa einem Fernseher oder Beamer. Du bereitest in deinem Fenster
+vor und entscheidest, was die Spieler sehen.
+
+### Die Spieler-Ansicht öffnen
+
+1. Klicke in der Präsentationsleiste oben rechts über der Karte auf
+   **Spieler-Ansicht öffnen**. Es öffnet sich ein eigenes Fenster. Es bleibt
+   dunkel, bis du etwas zeigst.
+2. Zieh das Fenster auf den zweiten Bildschirm und klicke dort unten rechts auf
+   **Vollbild**. Der Button und der Mauszeiger verschwinden, wenn die Maus ein
+   paar Sekunden ruht.
+
+Ein weiterer Klick auf **Spieler-Ansicht öffnen** holt dasselbe Fenster nach
+vorn, statt ein zweites zu öffnen. Die Zeile unter der Leiste zeigt, was die
+Spieler gerade sehen: „Spieler sehen: Westmark“, „Spieler sehen: dunkel“ oder
+„Keine Spieler-Ansicht offen“.
+
+### Zeigen und Abdunkeln
+
+- **Zeigen** schickt die geöffnete Karte mit deinem aktuellen Ausschnitt an die
+  Spieler-Ansicht. Danach können die Spieler dort selbst mit Mausrad und Ziehen
+  zoomen und schwenken.
+- Öffnest du eine andere Karte, sehen die Spieler weiter die alte, bis du
+  wieder **Zeigen** klickst. So kannst du in Ruhe vorbereiten.
+- **Abdunkeln** schaltet die Spieler-Ansicht dunkel, etwa bevor du eine geheime
+  Karte öffnest.
+
+### Was die Spieler sehen
+
+Neue Ebenen und Objekte sind für die Spieler zunächst **verborgen**. Freigeben
+kannst du sie mit dem Symbol **Personengruppe** neben dem Auge in der
+Seitenleiste; durchgestrichen und blass heißt „verborgen“. Im Objekt-Panel gibt
+es dafür den Haken **Für Spieler sichtbar**.
+
+Ein Objekt sehen die Spieler, wenn **seine Ebene und das Objekt selbst**
+freigegeben sind. Deine Augen spielen dafür keine Rolle: Sie steuern nur, was
+du selbst siehst.
+
+- Die Schalter wirken **sofort**, ohne **Bearbeiten**, auch in einer offenen
+  Spieler-Ansicht. So deckst du Orte live auf, wenn die Gruppe sie entdeckt.
+- **Alles zeigen** gibt alle Ebenen und Objekte der Karte frei (mit
+  Rückfrage), **Alles verdecken** verbirgt alle.
+- Auf deiner Karte erscheinen Objekte, die die Spieler nicht sehen, blass,
+  Areas mit gestrichelter Kontur.
+- Kurzbeschreibungen sehen die Spieler nie. Namen sehen sie nur, wenn am
+  Objekt **Namen auf der Karte anzeigen** an ist.
+
+### Gruppenposition
+
+Klicke auf **Gruppe versetzen** und dann auf die Karte: Dort erscheint das
+Symbol der Gruppe, bei dir und bei den Spielern. **Esc** bricht ab,
+**Gruppe entfernen** nimmt es wieder weg. Jede Karte hat höchstens eine
+Gruppenposition. Während du ein Objekt bearbeitest, lässt sich die Gruppe
+nicht versetzen.
+
 ## Suchen
 
 | Wo | Was wird durchsucht |
@@ -277,8 +337,9 @@ der Übersicht darunter, in der Seitenleiste daneben):
 | ⚠ Noch nie exportiert | Es gibt Daten, aber noch keinen Export. |
 
 Als Änderung zählt alles, was die Darstellung der Karten verändert: Karten,
-Ebenen und Objekte (samt Kurzbeschreibung) anlegen, bearbeiten, löschen oder in eine andere Ebene verschieben sowie Objekte oder
-Ebenen ein- und ausblenden. Die Reihenfolge der Ebenen und die aktive Ebene
+Ebenen und Objekte (samt Kurzbeschreibung) anlegen, bearbeiten, löschen oder in eine andere Ebene verschieben, Objekte oder
+Ebenen ein- und ausblenden oder für Spieler freigeben sowie die
+Gruppenposition versetzen. Die Reihenfolge der Ebenen und die aktive Ebene
 zählen nicht, sie stecken aber trotzdem in jedem Export.
 
 ### Warnung beim Schließen
@@ -348,7 +409,7 @@ trotzdem: Die Ausnahme schützt nicht vor „Browserdaten löschen“.
 
 | Taste | Wirkung |
 |---|---|
-| `Esc` | Zeichnen abbrechen · Dialog schließen · Umbenennen verwerfen · Suchfeld leeren |
+| `Esc` | Zeichnen abbrechen · Gruppe versetzen abbrechen · Dialog schließen · Umbenennen verwerfen · Suchfeld leeren |
 | `Enter` | Umbenennen übernehmen · Suchtreffer öffnen |
 | `↑` / `↓` | Suchtreffer auswählen |
 | Rechtsklick auf Polygon-Ecke | Ecke entfernen (im Bearbeiten-Modus) |

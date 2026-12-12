@@ -12,6 +12,7 @@ import { DrawToolbar } from "../map/DrawToolbar";
 import { FocusController, type FocusRequest } from "../map/FocusController";
 import { MapCanvas } from "../map/MapCanvas";
 import { ObjectsOverlay } from "../map/ObjectsOverlay";
+import { PartyMarker } from "../map/PartyMarker";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { CreateObjectDialog } from "./CreateObjectDialog";
 import { LayerTree } from "./LayerTree";
@@ -20,6 +21,7 @@ import { SearchResults } from "./SearchResults";
 import { useSearchKeys } from "./useSearchKeys";
 import { ExportControls } from "./ExportControls";
 import { ObjectPanel } from "./ObjectPanel";
+import { PresentationToolbar } from "./PresentationToolbar";
 import { useObjectIndex } from "./useObjectIndex";
 
 const NO_OBJECTS: MapObject[] = [];
@@ -48,11 +50,12 @@ export function MapPage({ mapId }: { mapId: string }) {
   const selectedId = searchParams.get("obj");
   const selected = objects.find((o) => o.id === selectedId) ?? null;
 
-  // Ungespeicherte Änderungen? (Das Auge zählt nicht – es wird unabhängig gespeichert.)
+  // Ungespeicherte Änderungen? (Auge und „für Spieler“ zählen nicht – sie werden unabhängig gespeichert.)
   const dirty =
     editing !== null &&
     selected !== null &&
-    JSON.stringify({ ...editing, visible: selected.visible }) !== JSON.stringify(selected);
+    JSON.stringify({ ...editing, visible: selected.visible, playerVisible: selected.playerVisible }) !==
+      JSON.stringify(selected);
 
   // Wegnavigieren innerhalb der App bzw. Tab schließen bei ungespeicherten Änderungen abfangen.
   const blocker = useBlocker(dirty);
@@ -64,6 +67,7 @@ export function MapPage({ mapId }: { mapId: string }) {
   }, [dirty]);
 
   const layers = useMemo(() => (rawLayers ? sortLayers(rawLayers) : undefined), [rawLayers]);
+  const mapName = useCallback((id: string) => allMaps.find((m) => m.id === id)?.name, [allMaps]);
   const existingNames = useMemo(() => new Set(objects.map((o) => o.name)), [objects]);
   const otherNames = useMemo(
     () => new Set(objects.filter((o) => o.id !== selectedId).map((o) => o.name)),
@@ -187,6 +191,13 @@ export function MapPage({ mapId }: { mapId: string }) {
                   height={map.height}
                   objects={objects}
                   request={focus}
+                />
+                <PartyMarker map={leaflet} width={map.width} height={map.height} position={map.partyPosition} />
+                <PresentationToolbar
+                  map={leaflet}
+                  record={map}
+                  mapName={mapName}
+                  placingLocked={draft !== null || editing !== null}
                 />
                 <DrawToolbar
                   map={leaflet}
