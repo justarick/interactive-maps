@@ -4,7 +4,7 @@ Schlanke, lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 Jede Karte basiert auf einem Bild. Darauf platzierst du Marker und Areas auf
 selbst angelegten Ebenen und hinterlegst zu jedem Objekt eine Markdown-Notiz.
 
-Die fachliche Spezifikation steht in [SPEC.md](SPEC.md).
+Wie die App bedient wird, steht im **[Benutzerhandbuch](docs/benutzerhandbuch.md)**.
 
 ## Voraussetzungen
 
@@ -74,29 +74,14 @@ als Kopie angelegt werden soll.
 
 ## Kurzanleitung
 
-1. **Neue Karte:** In der Übersicht auf „Neue Karte“ klicken, Bild wählen,
-   Name und optional eine Welt eingeben.
-2. **Ebenen:** In der linken Seitenleiste mit ＋ anlegen. Fährst du mit der
-   Maus über eine Ebene, erscheinen ✎ (umbenennen) und 🗑 (löschen). Am Griff ⠿
-   lässt sich die Reihenfolge ändern. Ein Klick auf eine Ebene macht sie zur
-   aktiven Ebene für neue Objekte.
-3. **Marker und Areas:** Über die Werkzeugleiste oben auf der Karte setzen.
-   - Marker: einmal klicken
-   - Polygon: Punkte setzen, zum Schließen den ersten Punkt anklicken
-   - Rechteck: erste Ecke klicken, dann die gegenüberliegende Ecke
-   - Kreis: Mittelpunkt klicken, dann den Radius
-   - `Esc` bricht ab.
-4. **Bearbeiten:** Objekt anklicken, rechts öffnet sich das Panel. Über
-   „Bearbeiten“ änderst du Name, Ebenen, Farbe, Symbol, Label, Position oder
-   Form und die Notiz. „Speichern“ übernimmt alles, „Abbrechen“ verwirft alles.
-5. **Notizen verlinken:** Im Notiz-Editor `[[` tippen und ein Objekt aus einer
-   beliebigen Karte wählen. Im Lesemodus springt ein Klick auf den Link dorthin.
-   Unter jeder Notiz steht, welche anderen Notizen auf sie verweisen.
-6. **Ein- und ausblenden:** Mit dem Auge 👁 bei Ebenen und Objekten in der
-   Seitenleiste. Ein Objekt ist sichtbar, wenn mindestens eine seiner Ebenen
-   sichtbar ist und es nicht selbst ausgeblendet wurde.
-7. **Suchen:** In der Übersicht durchsuchst du alle Karten, in einer Karte nur
-   diese. `↑`/`↓` und `Enter` öffnen einen Treffer, `Esc` leert das Feld.
+1. In der Übersicht **Neue Karte** anlegen: Bild wählen, Name und optional Welt eingeben.
+2. In der linken Seitenleiste **Ebenen** anlegen (＋).
+3. Über die Werkzeugleiste oben **Marker und Areas** setzen.
+4. Ein Objekt anklicken und über **Bearbeiten** Eigenschaften und Notiz pflegen.
+   Mit `[[` verlinkst du andere Objekte.
+5. Regelmäßig **Alles exportieren**.
+
+Alles Weitere steht im [Benutzerhandbuch](docs/benutzerhandbuch.md).
 
 ## Technik
 
@@ -110,13 +95,13 @@ als Kopie angelegt werden soll.
 - [JSZip](https://stuk.github.io/jszip/) für Export/Import
 - Marker-Symbole: [Lucide](https://lucide.dev/) (ISC-Lizenz), offline mitgeliefert
 
-### Projektstruktur
+## Dokumentation
 
-```
-src/
-  data/      Datenmodell, IndexedDB-Zugriff, Export/Import
-  domain/    reine Logik (Sichtbarkeit, Ebenen löschen, Namen, Links, Suche)
-  map/       Leaflet-Karte, Zeichnen, Objekte, Symbole
-  notes/     Markdown-Anzeige, Editor, Objekt-Links
-  pages/     Seiten, Panels und Dialoge
-```
+| Dokument | Zielgruppe | Inhalt |
+|---|---|---|
+| [Benutzerhandbuch](docs/benutzerhandbuch.md) | Nutzer | Bedienung aller Funktionen, Tastenkürzel, häufige Fragen |
+| [Spezifikation](docs/SPEC.md) | Entwickler | Fachliche Anforderungen: was die App können soll |
+| [Architektur](docs/architecture.md) | Entwickler | Aufbau, Datenmodell, Datenfluss, Fallstricke |
+| [Entscheidungen (ADRs)](docs/adr/README.md) | Entwickler | Warum etwas so gelöst ist |
+| [Changelog](CHANGELOG.md) | alle | Änderungen pro Version |
+| [CLAUDE.md](CLAUDE.md) | KI-Assistenten | Konventionen und Fallstricke für die Arbeit am Code |

@@ -1,0 +1,35 @@
+# Architecture Decision Records (ADRs)
+
+Jede Datei hält **eine** Architektur- oder Produktentscheidung fest: Kontext,
+Entscheidung und Folgen. ADRs werden nicht nachträglich umgeschrieben. Ändert
+sich eine Entscheidung, entsteht ein neuer ADR, und der alte wird auf
+„Ersetzt durch …“ gesetzt.
+
+| Nr. | Entscheidung | Status |
+|---|---|---|
+| [0001](0001-browser-app-mit-indexeddb.md) | Reine Browser-App mit IndexedDB statt lokalem Server | akzeptiert |
+| [0002](0002-fester-port-4711.md) | Fester Port 4711 für Entwicklung und Betrieb | akzeptiert |
+| [0003](0003-normierte-koordinaten-crs-simple.md) | Leaflet mit `CRS.Simple` und normierten Koordinaten | akzeptiert |
+| [0004](0004-ebenen-mehrfachzugehoerigkeit.md) | Objekte auf mehreren Ebenen, ODER-Sichtbarkeit, keine Standard-Ebene | akzeptiert |
+| [0005](0005-notiz-links-als-id.md) | Notiz-Links als `[[ID\|Name]]` | akzeptiert |
+| [0006](0006-bearbeiten-modus-speichern-abbrechen.md) | Gemeinsamer Bearbeiten-Modus mit Speichern/Abbrechen statt Autosave | akzeptiert |
+| [0007](0007-export-als-zip-mit-markdown.md) | Export als ZIP mit Notizen als Markdown-Dateien | akzeptiert |
+| [0008](0008-klick-auf-marker-waehlt-aus.md) | Klick auf einen Marker wählt aus, auch bei verlinkter Karte | akzeptiert |
+
+## Vorlage
+
+```markdown
+# NNNN – Titel
+
+- **Status:** vorgeschlagen | akzeptiert | ersetzt durch NNNN
+- **Datum:** JJJJ-MM-TT
+
+## Kontext
+Welches Problem, welche Rahmenbedingungen?
+
+## Entscheidung
+Was wurde entschieden?
+
+## Folgen
+Was wird dadurch leichter, was schwerer? Welche Alternativen wurden verworfen?
+```
