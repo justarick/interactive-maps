@@ -1,0 +1,257 @@
+import { useState, type DragEvent } from "react";
+import { db, newId } from "../data/db";
+import { renameLayer, reorderLayers } from "../data/layers";
+import { setObjectVisible } from "../data/objects";
+import type { Layer, MapObject, MapRecord } from "../data/types";
+import { isObjectVisible } from "../domain/layers";
+import { suggestNumberedName } from "../domain/naming";
+import { DeleteLayerDialog } from "./DeleteLayerDialog";
+
+interface Props {
+  map: MapRecord;
+  layers: Layer[];
+  objects: MapObject[];
+  selectedId: string | null;
+  /** Während ein Objekt bearbeitet wird, sind Auswahlwechsel und Ebenen-Löschen gesperrt. */
+  selectionLocked: boolean;
+  onSelect: (id: string) => void;
+}
+
+type DropTarget = { id: string; position: "before" | "after" };
+
+/**
+ * Seitenleisten-Baum: Ebenen → zugehörige Objekte, jeweils mit Auge.
+ * Ein Objekt auf mehreren Ebenen erscheint mehrfach, hat aber nur einen Sichtbarkeitszustand.
+ * Ebenen: umbenennen (Stift), löschen (Papierkorb), sortieren (Drag & Drop am Griff).
+ */
+export function LayerTree({ map, layers, objects, selectedId, selectionLocked, onSelect }: Props) {
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const [deleting, setDeleting] = useState<Layer | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
+  const layersById = new Map(layers.map((l) => [l.id, l]));
+  const isLastLayer = layers.length <= 1;
+
+  async function addLayer() {
+    await db.layers.add({
+      id: newId(),
+      mapId: map.id,
+      name: suggestNumberedName("Ebene", layers.map((l) => l.name)),
+      order: (layers.at(-1)?.order ?? -1) + 1,
+      visible: true,
+    });
+  }
+
+  function toggleCollapsed(id: string) {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function commitRename() {
+    if (!renaming) return;
+    if (renaming.name.trim()) await renameLayer(renaming.id, renaming.name);
+    setRenaming(null);
+  }
+
+  function onDragOver(e: DragEvent, layer: Layer) {
+    if (!dragId) return;
+    e.preventDefault();
+    const rect = e.currentTarget.getBoundingClientRect();
+    const position = e.clientY < rect.top + rect.height / 2 ? "before" : "after";
+    if (dropTarget?.id !== layer.id || dropTarget.position !== position) {
+      setDropTarget({ id: layer.id, position });
+    }
+  }
+
+  async function onDrop(e: DragEvent) {
+    e.preventDefault();
+    if (dragId && dropTarget && dragId !== dropTarget.id) {
+      const ids = layers.map((l) => l.id).filter((id) => id !== dragId);
+      const at = ids.indexOf(dropTarget.id) + (dropTarget.position === "after" ? 1 : 0);
+      ids.splice(at, 0, dragId);
+      await reorderLayers(ids);
+    }
+    setDragId(null);
+    setDropTarget(null);
+  }
+
+  return (
+    <section className="layer-tree">
+      <div className="section-title">
+        <span>Ebenen</span>
+        <button onClick={addLayer} title="Ebene hinzufügen">＋</button>
+      </div>
+      <ul>
+        {layers.map((layer) => {
+          const children = objects
+            .filter((o) => o.layerIds.includes(layer.id))
+            .sort((a, b) => a.name.localeCompare(b.name, "de"));
+          const isCollapsed = collapsed.has(layer.id);
+          const isRenaming = renaming?.id === layer.id;
+          const drop = dropTarget?.id === layer.id && dragId !== layer.id ? dropTarget.position : null;
+          return (
+            <li key={layer.id}>
+              <div
+                className={[
+                  "tree-row layer-row",
+                  layer.id === map.activeLayerId ? "active" : "",
+                  dragId === layer.id ? "dragging" : "",
+                  drop ? `drop-${drop}` : "",
+                ].join(" ")}
+                onClick={() => !isRenaming && db.maps.update(map.id, { activeLayerId: layer.id })}
+                title="Klicken, um diese Ebene als aktive Ebene für neue Objekte zu wählen"
+                onDragOver={(e) => onDragOver(e, layer)}
+                onDrop={onDrop}
+              >
+                <span
+                  className="drag-handle"
+                  draggable={!isRenaming}
+                  title="Ziehen, um die Reihenfolge zu ändern"
+                  onClick={(e) => e.stopPropagation()}
+                  onDragStart={(e) => {
+                    e.dataTransfer.effectAllowed = "move";
+                    e.dataTransfer.setData("text/plain", layer.id);
+                    setDragId(layer.id);
+                  }}
+                  onDragEnd={() => {
+                    setDragId(null);
+                    setDropTarget(null);
+                  }}
+                >
+                  ⠿
+                </span>
+                <button
+                  className="tree-toggle"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleCollapsed(layer.id);
+                  }}
+                  title={isCollapsed ? "Aufklappen" : "Zuklappen"}
+                >
+                  {children.length === 0 ? "" : isCollapsed ? "▸" : "▾"}
+                </button>
+                <EyeButton
+                  visible={layer.visible}
+                  onToggle={() => db.layers.update(layer.id, { visible: !layer.visible })}
+                />
+                {isRenaming ? (
+                  <form
+                    className="rename-form"
+                    onClick={(e) => e.stopPropagation()}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void commitRename();
+                    }}
+                  >
+                    <input
+                      value={renaming.name}
+                      autoFocus
+                      onFocus={(e) => e.target.select()}
+                      onChange={(e) => setRenaming({ id: layer.id, name: e.target.value })}
+                      onKeyDown={(e) => e.key === "Escape" && setRenaming(null)}
+                    />
+                    <button type="submit" className="icon-button" title="Übernehmen" disabled={!renaming.name.trim()}>✓</button>
+                    <button type="button" className="icon-button" title="Abbrechen" onClick={() => setRenaming(null)}>✕</button>
+                  </form>
+                ) : (
+                  <>
+                    <span className="tree-label">{layer.name}</span>
+                    <span className="tree-count">{children.length}</span>
+                    <span className="row-actions">
+                      <button
+                        className="icon-button"
+                        title="Ebene umbenennen"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setRenaming({ id: layer.id, name: layer.name });
+                        }}
+                      >
+                        ✎
+                      </button>
+                      <button
+                        className="icon-button"
+                        title={
+                          isLastLayer
+                            ? "Die letzte Ebene kann nicht gelöscht werden."
+                            : selectionLocked
+                              ? "Während ein Objekt bearbeitet wird, können keine Ebenen gelöscht werden."
+                              : "Ebene löschen"
+                        }
+                        disabled={isLastLayer || selectionLocked}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleting(layer);
+                        }}
+                      >
+                        🗑
+                      </button>
+                    </span>
+                  </>
+                )}
+              </div>
+              {!isCollapsed && children.length > 0 && (
+                <ul>
+                  {children.map((obj) => {
+                    const shown = isObjectVisible(obj, layersById);
+                    return (
+                      <li key={obj.id}>
+                        <div
+                          className={[
+                            "tree-row object-row",
+                            obj.id === selectedId ? "selected" : "",
+                            shown ? "" : "dimmed",
+                            selectionLocked && obj.id !== selectedId ? "locked" : "",
+                          ].join(" ")}
+                          onClick={() => !selectionLocked && onSelect(obj.id)}
+                        >
+                          <span className="tree-toggle" />
+                          <EyeButton
+                            visible={obj.visible}
+                            onToggle={() => setObjectVisible(obj.id, !obj.visible)}
+                          />
+                          <span className="kind-dot" style={{ background: obj.color }}>
+                            {obj.kind === "marker" ? "●" : "▰"}
+                          </span>
+                          <span className="tree-label">{obj.name}</span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {deleting && (
+        <DeleteLayerDialog
+          layer={deleting}
+          layers={layers}
+          objects={objects}
+          onClose={() => setDeleting(null)}
+        />
+      )}
+    </section>
+  );
+}
+
+function EyeButton({ visible, onToggle }: { visible: boolean; onToggle: () => void }) {
+  return (
+    <button
+      className={`eye${visible ? "" : " off"}`}
+      title={visible ? "Ausblenden" : "Einblenden"}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+    >
+      {visible ? "👁" : "◌"}
+    </button>
+  );
+}

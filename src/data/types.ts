@@ -1,0 +1,75 @@
+/** Alle Positionen sind auf das Kartenbild normiert: x, y ∈ [0, 1], Ursprung oben links. */
+export type Point = { x: number; y: number };
+
+export interface MapRecord {
+  id: string;
+  name: string;
+  world: string;
+  imageId: string;
+  thumbnailId: string;
+  /** Pixelmaße des aktuellen Bildes (für Seitenverhältnis und Leaflet-Bounds). */
+  width: number;
+  height: number;
+  activeLayerId: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ImageRecord {
+  id: string;
+  blob: Blob;
+}
+
+export interface Layer {
+  id: string;
+  mapId: string;
+  name: string;
+  /** Sortierreihenfolge in der Seitenleiste, aufsteigend = oben. */
+  order: number;
+  visible: boolean;
+}
+
+interface MapObjectBase {
+  id: string;
+  mapId: string;
+  name: string;
+  /** Mindestens ein Eintrag. */
+  layerIds: string[];
+  color: string;
+  visible: boolean;
+  /** Markdown. Links auf andere Objekte als [[id]]. */
+  note: string;
+  /**
+   * Name dauerhaft auf der Karte anzeigen (sonst nur beim Hovern).
+   * Optional, weil ältere Marker das Feld noch nicht haben – fehlt es, gilt "aus".
+   */
+  showLabel?: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface Marker extends MapObjectBase {
+  kind: "marker";
+  position: Point;
+  icon: string;
+  linkedMapId?: string;
+}
+
+export type AreaShape =
+  | { type: "polygon"; points: Point[] }
+  | { type: "rectangle"; points: Point[] }
+  /** radius normiert auf die Bildbreite */
+  | { type: "circle"; center: Point; radius: number };
+
+export interface Area extends MapObjectBase {
+  kind: "area";
+  shape: AreaShape;
+  fillOpacity: number;
+}
+
+export type MapObject = Marker | Area;
+export type MapObjectKind = MapObject["kind"];
+
+export const DEFAULT_COLOR = "#808080";
+export const DEFAULT_FILL_OPACITY = 0.3;
+export const DEFAULT_ICON = "pin";
