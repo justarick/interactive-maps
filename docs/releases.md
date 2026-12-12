@@ -69,14 +69,22 @@ listet `git tag`, die Änderungen je Version das Changelog.
 - Beide Adressen sind verschiedene Origins mit eigener IndexedDB. Daten ziehen
   per Export und Import um.
 
-## Einmalige Einstellungen auf GitHub (vor `v1.0.0`)
+## Einmalige Einstellungen auf GitHub (vor `v1.0.0` erledigt)
 
 Nur der Repo-Inhaber kann sie setzen:
 
 1. **Settings → General → Danger Zone → Change visibility → Public.**
    Kostenlose Pages und Schutzregeln gibt es nur für öffentliche Repos.
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. **Settings → Branches → Add branch ruleset** (oder „Add classic branch
+   Die vorgeschlagenen Workflows („Jekyll“, „Static HTML“) nicht anlegen: Der
+   Workflow liegt schon in `.github/workflows/pages.yml`.
+3. **Settings → Environments → github-pages → Deployment branches and tags →
+   Add deployment branch or tag rule:** Ref type **Tag**, Muster `v*`. Die
+   Umgebung erlaubt sonst nur `main`, und das Deployment eines Tags scheitert
+   mit „not allowed to deploy to github-pages due to environment protection
+   rules“. Gibt es die Umgebung noch nicht, legt GitHub sie beim ersten Lauf an;
+   dann die Regel nachtragen und unter Actions **Re-run failed jobs** wählen.
+4. **Settings → Branches → Add branch ruleset** (oder „Add classic branch
    protection rule“) für `main`:
    - Pull Request vor dem Merge verlangen, **0** Freigaben (als
      Alleinentwickler nicht erfüllbar).
@@ -88,8 +96,8 @@ Nur der Repo-Inhaber kann sie setzen:
 
 ## Arbeitsweise ab 1.0
 
-([ADR 0016](adr/0016-feature-branches-mit-pr-pruefung.md)) Gilt ab dem ersten
-Commit nach `v1.0.0`; bis dahin entsteht alles direkt auf `main`.
+([ADR 0016](adr/0016-feature-branches-mit-pr-pruefung.md)) Gilt seit `v1.0.0`.
+Direkte Pushes auf `main` lehnt die Schutzregel ab.
 
 1. Jede Änderung auf einem eigenen Branch `feature/<kurzname>` von `main`.
 2. Commits wie gewohnt, Tests lokal grün.
