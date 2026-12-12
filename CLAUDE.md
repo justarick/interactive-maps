@@ -11,6 +11,7 @@ Lokale Browser-App (kein Server) für Pen-&-Paper-Karten. Alle Daten liegen in I
 - `CHANGELOG.md`: jede nennenswerte Änderung unter `[Unreleased]` eintragen.
 - `docs/testing.md`: vor dem Schreiben von Tests lesen.
 - `docs/releases.md`: vor einem Release oder einer Änderung an Schema- oder Formatversion lesen.
+- `docs/backlog/`: neue Ideen, Features und Epics dort festhalten. Vor der Umsetzung eines Eintrags ihn lesen; Status und Abschnitt „Stand“ bei jeder Unterbrechung aktualisieren.
 
 ## Konventionen
 

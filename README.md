@@ -110,5 +110,6 @@ Alles Weitere steht im [Benutzerhandbuch](docs/benutzerhandbuch.md).
 | [Entscheidungen (ADRs)](docs/adr/README.md) | Entwickler | Warum etwas so gelöst ist |
 | [Tests](docs/testing.md) | Entwickler | Befehle, Ablage und Regeln für Tests |
 | [Versionen und Releases](docs/releases.md) | Entwickler | Versionsnummern und Release-Ablauf |
+| [Backlog](docs/backlog/README.md) | Entwickler | Geplante Features, Epics und Ideen |
 | [Changelog](CHANGELOG.md) | alle | Änderungen pro Version |
 | [CLAUDE.md](CLAUDE.md) | KI-Assistenten | Konventionen und Fallstricke für die Arbeit am Code |

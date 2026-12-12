@@ -6,6 +6,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Backlog für Ideen, Features und Epics (`docs/backlog/`), mit dem geplanten
+  Feature „Datensicherung als Prozess“.
+
 ## [0.2.1] – 2026-12-12
 
 ### Geändert
