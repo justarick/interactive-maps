@@ -1,7 +1,7 @@
 # 0005 – Veröffentlichung als GitHub Page
 
 - **Art:** Epic
-- **Status:** Geplant
+- **Status:** In Arbeit
 - **Zielversion:** 1.0.0
 
 ## Problem / Ziel
@@ -130,4 +130,19 @@ Schritt, Symbole der Kartenansicht vorher, `localhost:4711` bleibt, kein
 
 ## Stand
 
-Geplant am 2026-12-12. Letzter Schritt vor 1.0.
+In Arbeit seit 2026-12-12.
+
+- [x] 1. Symbole der Kartenansicht
+- [x] 2. Mehrere Geräte
+- [x] 3. Hash-Router, `base`, Spieleransicht. Abweichung: `base: "./"`
+  (relativ) statt `/interactive-maps/`; derselbe Build läuft so lokal und auf
+  der Page. Unter einem Unterpfad per Skript geprüft.
+- [x] 4. Workflow (`.github/workflows/pages.yml`), `docs/releases.md`
+- [x] 5. `LICENSE`, README, Handbuch
+- [x] 6. Fixture-Export `e2e/fixtures/export-format-4.zip` mit
+  `e2e/fixture-export.spec.ts` (Manifest nennt App-Version 0.4.0, weil die
+  Version erst beim Release steigt; maßgeblich ist das Format 4)
+- [ ] 7. Release `v1.0.0` (macht der Repo-Inhaber, siehe `docs/releases.md`):
+  GitHub-Einstellungen, Changelog, `npm version major`, Push mit Tag. Danach
+  Status auf „Umgesetzt (1.0.0)“, `CLAUDE.md` um die Arbeitsweise ab 1.0
+  ergänzen.

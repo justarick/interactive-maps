@@ -55,7 +55,8 @@ veröffentlicht. Reihenfolge der Umsetzung:
 1. [0004 – Notizen werden Kurzbeschreibung](backlog/0004-kurzbeschreibung.md)
 2. [0007 – Genau eine Ebene pro Objekt](backlog/0007-eine-ebene-pro-objekt.md)
 3. [0003 – Präsentation am Tisch](backlog/0003-spieler-ansicht.md)
-4. [0005 – Veröffentlichung als GitHub Page](backlog/0005-github-page.md)
+4. [0008 – Aufgeräumte Kartenansicht](backlog/0008-aufgeraeumte-kartenansicht.md)
+5. [0005 – Veröffentlichung als GitHub Page](backlog/0005-github-page.md)
 
 Erst aufräumen, dann die Präsentation bauen, dann veröffentlichen. Bis 1.0
 gibt es keine Abwärtskompatibilität für Exporte

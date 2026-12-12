@@ -1,4 +1,4 @@
-import { formatAgo, type ExportStatus } from "../domain/exportState";
+import { formatStandDate, type ExportStatus } from "../domain/exportState";
 
 interface Props {
   status: ExportStatus | undefined;
@@ -48,8 +48,26 @@ function StatusLine({ status }: { status: ExportStatus }) {
         </p>
       );
     case "never":
-      return <p className="welcome-status warn">⚠ Noch nie exportiert</p>;
+      return (
+        <>
+          <p className="welcome-status warn">⚠ Noch nie exportiert</p>
+          <MultiDeviceHint />
+        </>
+      );
     default:
-      return <p className="welcome-status">Letzter Export: {formatAgo(status.at)}</p>;
+      return (
+        <>
+          <p className="welcome-status">
+            Stand auf diesem Gerät: Export vom {formatStandDate(status.at)}
+            {status.kind === "changed" && ", danach geändert"}
+          </p>
+          <MultiDeviceHint />
+        </>
+      );
   }
+}
+
+/** Erinnerung für den Betrieb auf mehreren Geräten (Backlog 0005). */
+function MultiDeviceHint() {
+  return <p className="muted small">Arbeitest du auf mehreren Geräten? Importiere zuerst deinen neuesten Export.</p>;
 }

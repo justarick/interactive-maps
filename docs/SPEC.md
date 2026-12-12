@@ -5,7 +5,8 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 ## Betrieb & Technik
 
 - Reine Browser-App, Daten in IndexedDB (Dexie), `navigator.storage.persist()` wird angefragt.
-- Start über `npm start` (Build + Auslieferung auf festem Port `4711`). Auch der Dev-Server läuft auf diesem Port, da IndexedDB an den Origin gebunden ist.
+- Auslieferung als GitHub Page unter `https://justarick.github.io/interactive-maps/` (ADR 0014), per GitHub Actions bei einem Tag `v*` nach grünen Tests (ADR 0016). Hash-Router (`#/…`), Build mit relativen Pfaden.
+- Lokal: `npm start` (Build + Auslieferung auf festem Port `4711`). Auch der Dev-Server läuft auf diesem Port, da IndexedDB an den Origin gebunden ist. Page und lokale App haben getrennte Daten.
 - Ist die Datenbank leer, zeigt die App einen deutlichen Hinweis inkl. „Importieren?“ (damit ein falscher Origin nicht wie Datenverlust aussieht).
 - Datensicherung als Prozess (siehe unten und ADR 0010): Willkommens-Dialog, Exportstatus, Warnung beim Schließen.
 - Stack: Vite + React + TypeScript, Leaflet (`CRS.Simple`) + leaflet-geoman, react-markdown + remark-gfm (nur Handbuch), Dexie, JSZip.
@@ -57,7 +58,7 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 (Backlog 0008)
 
 - Die Karte füllt das Fenster. Seitenleiste (links), Objekt-Panel (rechts), Objektleiste (oben mittig) und Präsentationsleiste (unten mittig, Statuszeile darunter) liegen darüber. Keine Zoom-Buttons; Zoomen per Mausrad, Doppelklick, + / −.
-- **Seitenleiste und Objekt-Panel** lassen sich mit « / » zu einem 32 px breiten Streifen einklappen. Hover klappt sie als Overlay auf (Verzögerung 150 ms beim Öffnen, 300 ms beim Schließen); Fokus darin oder ein laufendes Ziehen hält sie offen. „»“ bzw. „«“ im Streifen heftet sie wieder fest. Auch festgeheftet liegen sie über der Karte.
+- **Seitenleiste und Objekt-Panel** lassen sich mit einem Doppelpfeil zu einem 32 px breiten Streifen einklappen. Hover klappt sie als Overlay auf (Verzögerung 150 ms beim Öffnen, 300 ms beim Schließen); Fokus darin oder ein laufendes Ziehen hält sie offen. Der Doppelpfeil im Streifen heftet sie wieder fest. Auch festgeheftet liegen sie über der Karte.
 - Das Objekt-Panel gibt es nur mit ausgewähltem Objekt; eingeklappt zeigt der Streifen dessen Farbpunkt. Beim Bearbeiten ist es offen und nicht einklappbar.
 - **Werkzeugleisten** stehen mittig im freien Bereich zwischen festgehefteten Leisten (Hover-Overlays verschieben nichts). Jede lässt sich auf ein Symbol einklappen (Objekte: Stecknadel, Präsentation: Monitor mit Statuspunkt hell / dunkel / keiner). Die Objektleiste zeigt nur Symbole, der Zeichenhinweis steht darunter.
 - Fokus auf ein Objekt und Einpassen des Bildes halten den Rand festgehefteter Leisten frei.
@@ -65,9 +66,11 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 ## Seitenleiste
 
+- Alle Knöpfe der Kartenansicht außerhalb von Dialogen und der Fußzeile des Objekt-Panels zeigen nur ein Lucide-Symbol, die Bezeichnung steht im Tooltip (z. B. „Karte bearbeiten“: Stift). Knöpfe in Dialogen und „Bearbeiten“ / „Löschen“ / „Speichern“ / „Abbrechen“ im Panel bleiben Text.
+
 - Baum: Ebenen → zugehörige Marker/Areas, jeweils mit Augen-Icon und Schalter „für Spieler“.
 - Jedes Objekt erscheint genau einmal, unter seiner Ebene; innerhalb einer Ebene alphabetisch sortiert.
-- Objekte lassen sich am Griff ⠿ per Drag & Drop auf eine andere Ebene ziehen (Ziel: Ebenenzeile oder deren Objektbereich, beim Darüberziehen hervorgehoben). Das wirkt sofort, ohne „Bearbeiten“, und zählt als Änderung. Solange ein Objekt bearbeitet wird, ist es gesperrt.
+- Objekte lassen sich am Griff (Lucide GripVertical) per Drag & Drop auf eine andere Ebene ziehen (Ziel: Ebenenzeile oder deren Objektbereich, beim Darüberziehen hervorgehoben). Das wirkt sofort, ohne „Bearbeiten“, und zählt als Änderung. Solange ein Objekt bearbeitet wird, ist es gesperrt.
 
 ## Kurzbeschreibung
 
@@ -83,7 +86,7 @@ Spieleransicht für einen zweiten Bildschirm (Backlog 0003, ADR 0013).
 - **Präsentationsleiste** unten in der Mitte über der Karte, Knöpfe nur mit Symbol (Name im Tooltip und als `aria-label`): „Spieleransicht öffnen“ · „Hierhin springen“ · „Abdunkeln“ bzw. „Freigeben“ · „Alles zeigen“ · „Alles verdecken“ · „Gruppe versetzen“ · „Gruppe entfernen“. Alle Knöpfe gelten für die aktuell geöffnete Karte. Während ein Objekt bearbeitet oder angelegt wird, ist „Gruppe versetzen“ gesperrt.
 - **Hierhin springen** ist gesperrt, solange keine Spieleransicht offen ist und nach einem Sprung, bis der Spielleiter oder die Spieler schwenken oder zoomen (Größenänderungen zählen nicht). **Abdunkeln** und **Freigeben** teilen sich einen Platz: Sehen die Spieler eine Karte, steht dort „Abdunkeln“, sonst „Freigeben“ (gesperrt, solange keine Spieleransicht offen ist). „Freigeben“ zeigt das zuletzt Gezeigte wieder, samt Ausschnitt; wurde noch nichts gezeigt, die aktuelle Karte mit dem Ausschnitt des Spielleiters. **Alles zeigen** erscheint nur, wenn nicht alles freigegeben ist, **Alles verdecken** nur, wenn etwas freigegeben ist (Ebenen und Objekte der Karte).
 - **Statuszeile** in der Leiste: „Spieler sehen: <Karte>“ · „Spieler sehen: dunkel“ · „Keine Spieleransicht offen“. Die Spieleransicht meldet ihren Zustand per `BroadcastChannel`.
-- **Spieleransicht** (Route `/spieler`, eigenes Fenster mit festem Namen; ein zweiter Klick holt es nach vorn): ohne Willkommens-Dialog, Warnung beim Schließen, Exportstatus, Bedienelemente, Zoom-Buttons und Kurzbeschreibungen. Mausrad und Ziehen schwenken und zoomen unabhängig vom Spielleiter. Bis zum ersten „Hierhin springen“ dunkel. Button „Vollbild“ unten rechts (nur Symbol, Bezeichnung im Tooltip); Button und Mauszeiger verschwinden nach 3 s ohne Mausbewegung.
+- **Spieleransicht** (Route `#/spieler`, eigenes Fenster mit festem Namen; ein zweiter Klick holt es nach vorn): ohne Willkommens-Dialog, Warnung beim Schließen, Exportstatus, Bedienelemente, Zoom-Buttons und Kurzbeschreibungen. Mausrad und Ziehen schwenken und zoomen unabhängig vom Spielleiter. Bis zum ersten „Hierhin springen“ dunkel. Button „Vollbild“ unten rechts (nur Symbol, Bezeichnung im Tooltip); Button und Mauszeiger verschwinden nach 3 s ohne Mausbewegung.
 - **Hierhin springen** schickt Karte und sichtbaren Ausschnitt des ganzen Kartenfensters (als normiertes Rechteck, auch was unter den Leisten liegt), **Abdunkeln** den dunklen Bildschirm. Ein Kartenwechsel beim Spielleiter ändert die Spieleransicht erst mit „Hierhin springen“.
 - **Für Spieler:** Ebenen und Objekte haben einen eigenen Schalter (Personengruppe neben dem Auge, aus = blass und durchgestrichen; im Objekt-Panel im Lesemodus als „Für Spieler sichtbar“). Neue Ebenen und Objekte sind verborgen. Ein Objekt sehen die Spieler, wenn Ebene **und** Objekt freigegeben sind, unabhängig von den Augen. Die Schalter wirken sofort, ohne „Bearbeiten“ (Ausnahme von ADR 0006), auch in einer offenen Spieleransicht.
 - **Alles zeigen** (mit Rückfrage) / **Alles verdecken** (ohne) setzen die Schalter aller Ebenen und Objekte der Karte.
@@ -98,7 +101,7 @@ Spieleransicht für einen zweiten Bildschirm (Backlog 0003, ADR 0013).
 ## Export / Import
 
 - **Alles oder nichts:** „Daten exportieren“ lädt eine **ZIP mit allen Daten** herunter, Name `interactive-maps-export-JJJJ-MM-TT-HHMM.zip` (Ortszeit). Inhalt: Kartenbilder und je Karte eine `map.json` mit Ebenen und Objekten samt Kurzbeschreibung. Das Manifest nennt Formatversion (4) und App-Version.
-- **Import ersetzt alle Daten.** Bei vorhandenen Daten Bestätigung („Alle vorhandenen Daten werden durch den Export vom … ersetzt. Nicht exportierte Änderungen gehen verloren.“, mit Inhalt und App-Version), bei leerer App ohne Rückfrage. Vor 1.0 lassen sich nur Exporte im aktuellen Format importieren; ältere Formate lehnt die App mit einer Meldung ab (ADR 0012).
+- **Import ersetzt alle Daten.** Bei vorhandenen Daten Bestätigung („Alle vorhandenen Daten werden durch den Export vom … ersetzt. Nicht exportierte Änderungen gehen verloren.“, mit Inhalt und App-Version), bei leerer App ohne Rückfrage. Ist der Export älter als der Stand dieses Geräts (sein `exportedAt` liegt vor letztem Export bzw. letzter Änderung), zeigt der Dialog rot „Dieser Export (vom …) ist älter als der Stand auf diesem Gerät (vom …). Neuere Arbeit geht verloren.“ und der Knopf heißt „Trotzdem importieren“. Vor 1.0 lassen sich nur Exporte im aktuellen Format importieren; ältere Formate lehnt die App mit einer Meldung ab (ADR 0012).
 
 ## Datensicherung
 
@@ -107,7 +110,7 @@ Spieleransicht für einen zweiten Bildschirm (Backlog 0003, ADR 0013).
 - Nach einem Import gilt der Stand als exportiert, mit dem Zeitpunkt des eingespielten Exports.
 - **Overlay bei Export und Import:** sperrt jede Interaktion, solange der Vorgang läuft, und zeigt eine Fortschrittsanzeige mit dem Datensatz, der gerade verarbeitet wird (z. B. „Westmark · Kartenbild“). Beim Import erscheint es beim Lesen der Datei und beim Speichern; dazwischen steht gegebenenfalls die Rückfrage. Es bleibt mindestens 0,5 s sichtbar.
 - **Warnung beim Schließen** (Standardtext des Browsers), sobald irgendeine Tabelle der App außer den Einstellungen Daten enthält.
-- **Willkommens-Dialog** beim Start: wenn kein anderer Tab der App offen ist; Neuladen eines begrüßten Tabs zeigt ihn nicht erneut. Text erklärt die App, dass die Daten nur im Browser liegen und dass am Ende jeder Sitzung exportiert werden soll. Wechselnde Zeile: „Letzter Export: vor …“ · „⚠ Noch nie exportiert“ · „Keine Daten vorhanden. Neu hier oder Daten verloren? Dann importiere deinen letzten Export.“ Aktionen: „Mehr im Handbuch“ (→ Kapitel Datensicherung), „Importieren“, „Loslegen“.
+- **Willkommens-Dialog** beim Start: wenn kein anderer Tab der App offen ist; Neuladen eines begrüßten Tabs zeigt ihn nicht erneut. Text erklärt die App, dass die Daten nur im Browser liegen und dass am Ende jeder Sitzung exportiert werden soll. Wechselnde Zeile: „Stand auf diesem Gerät: Export vom 12.12., 21:40“ (bei späteren Änderungen mit „, danach geändert“) · „⚠ Noch nie exportiert“ · „Keine Daten vorhanden. Neu hier oder Daten verloren? Dann importiere deinen letzten Export.“ Mit Daten folgt fest: „Arbeitest du auf mehreren Geräten? Importiere zuerst deinen neuesten Export.“ Aktionen: „Mehr im Handbuch“ (→ Kapitel Datensicherung), „Importieren“, „Loslegen“.
 
 ## Handbuch
 

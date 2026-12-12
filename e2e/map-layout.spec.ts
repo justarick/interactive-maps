@@ -156,3 +156,25 @@ test("Übersicht und Handbuch: Knöpfe zeigen nur ein Symbol, die Bezeichnung st
   await expect(back).toHaveText("");
   await expect(back).toHaveAttribute("title", "Zurück zur App");
 });
+
+test("Kartenansicht: Knöpfe in Seitenleiste, Ebenenbaum und Panel-Kopf zeigen nur ein Symbol", async ({ page }) => {
+  await createMap(page, { name: "Westmark" });
+  await addMarker(page, { name: "Rabenfels" });
+  const names = [
+    "Karte bearbeiten",
+    "Daten exportieren",
+    "Ebene hinzufügen",
+    "Ebene „Ebene 1“ umbenennen",
+    "Ebene „Ebene 1“ löschen",
+    "Ebene „Ebene 1“ ausblenden",
+    "Ebene „Ebene 1“ zuklappen",
+    "Seitenleiste einklappen",
+    "Objekt-Panel einklappen",
+    "Panel schließen",
+  ];
+  for (const name of names) {
+    const b = page.getByRole("button", { name, exact: true });
+    await expect(b).toHaveText("");
+    await expect(b).toHaveAttribute("title", /\S/); // Bezeichnung im Tooltip
+  }
+});

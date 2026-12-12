@@ -5,6 +5,8 @@ import { DEFAULT_COLOR, type Layer, type MapObject, type MapRecord } from "../da
 import { ICONS, getIcon } from "../map/icons";
 import { pinSvg } from "../map/markerIcon";
 import { LayerSelect } from "./LayerSelect";
+import { X } from "lucide-static";
+import { SvgIcon } from "../map/SvgIcon";
 
 interface Props {
   /** Gespeicherter Zustand. */
@@ -46,7 +48,7 @@ function ReadView({ object, layers, maps, onStartEdit, onDelete, onClose }: Prop
           {object.kind === "marker" ? "●" : "▰"}
         </span>
         <h2>{object.name}</h2>
-        <button className="icon-button" onClick={onClose} title="Schließen" aria-label="Panel schließen">✕</button>
+        <button className="icon-button" onClick={onClose} title="Panel schließen" aria-label="Panel schließen"><SvgIcon svg={X} /></button>
       </header>
 
       <div className="panel-meta">

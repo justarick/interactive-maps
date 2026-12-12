@@ -17,18 +17,18 @@ test("Handbuch aus der Übersicht; „Zurück zur App“ stellt die Suche wieder
   await expect(page.getByRole("button", { name: "Zurück zur App" })).toBeInViewport();
 
   await page.getByRole("button", { name: "Zurück zur App" }).click();
-  await expect(page).toHaveURL(/\/\?q=raben/);
+  await expect(page).toHaveURL(/#\/\?q=raben/);
   await expect(page.getByLabel("Suche", { exact: true })).toHaveValue("raben");
 });
 
 test("Direkt aufgerufenes Handbuch führt zur Übersicht zurück", async ({ page }) => {
-  await page.goto("/handbuch");
+  await page.goto("/#/handbuch");
   await page.getByRole("button", { name: "Zurück zur App" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/(#\/)?$/); // Startseite, mit oder ohne „#/“
 });
 
 test("Der Text des Handbuchs steht in der Mitte des Fensters", async ({ page }) => {
-  await page.goto("/handbuch");
+  await page.goto("/#/handbuch");
   const viewport = page.viewportSize()!;
   const text = (await page.locator("article").boundingBox())!;
   expect(text.x + text.width / 2).toBeCloseTo(viewport.width / 2, -1);

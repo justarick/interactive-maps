@@ -10,7 +10,7 @@ test("Leere Übersicht erklärt, warum keine Karten da sein könnten", async ({ 
 
 test("Karte umbenennen und Bild austauschen, Warnung bei anderem Seitenverhältnis", async ({ page }) => {
   await createMap(page, { name: "Westmark" });
-  await sidebar(page).getByRole("button", { name: "Bearbeiten" }).click();
+  await sidebar(page).getByRole("button", { name: "Karte bearbeiten" }).click();
   const dialog = page.getByRole("dialog", { name: "Karte bearbeiten" });
   await dialog.getByLabel("Name", { exact: true }).fill("Westmark 2");
   await dialog.getByLabel("Welt").fill("Aventurien");
@@ -48,14 +48,14 @@ test("Karte löschen nennt Marker anderer Karten, die sie als verlinkte Karte ha
 
   await page.goto("/");
   await page.getByRole("link", { name: /Ostreich/ }).click();
-  await sidebar(page).getByRole("button", { name: "Bearbeiten" }).click();
+  await sidebar(page).getByRole("button", { name: "Karte bearbeiten" }).click();
   await page.getByRole("dialog", { name: "Karte bearbeiten" }).getByRole("button", { name: "Karte löschen" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Karte löschen" });
   await expect(confirm).toContainText("1 Marker verweist");
   await expect(confirm).not.toContainText("Notiz");
   await confirm.getByRole("button", { name: "Löschen" }).click();
 
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/(#\/)?$/); // Startseite, mit oder ohne „#/“
   await expect(page.locator(".map-grid > *")).toHaveCount(1);
   expect((await readStore<{ name: string }>(page, "objects")).map((o) => o.name)).toEqual(["Rabenfels"]);
 });

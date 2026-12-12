@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countsAsChange, exportFileName, exportStatus, formatAgo } from "./exportState";
+import { countsAsChange, exportFileName, exportStatus, formatAgo, deviceStandAt, formatStandDate, isExportOlderThanDevice } from "./exportState";
 
 describe("countsAsChange", () => {
   it("zählt, was die Darstellung verändert: Inhalte und Sichtbarkeit", () => {
@@ -57,5 +57,36 @@ describe("exportFileName", () => {
   it("enthält Datum und Uhrzeit in Ortszeit, zweistellig aufgefüllt", () => {
     expect(exportFileName(new Date(2026, 0, 5, 9, 7))).toBe("interactive-maps-export-2026-01-05-0907.zip");
     expect(exportFileName(new Date(2026, 11, 12, 14, 30))).toBe("interactive-maps-export-2026-12-12-1430.zip");
+  });
+});
+
+describe("Stand dieses Geräts (Backlog 0005)", () => {
+  const exported = "2026-12-10T20:00:00.000Z";
+  const changed = "2026-12-11T20:00:00.000Z";
+
+  it("ist der spätere von letztem Export und letzter Änderung", () => {
+    expect(deviceStandAt({ hasData: true })).toBeUndefined();
+    expect(deviceStandAt({ hasData: true, lastExportAt: exported })).toBe(exported);
+    expect(deviceStandAt({ hasData: true, lastExportAt: exported, lastChangeAt: changed })).toBe(changed);
+    expect(deviceStandAt({ hasData: true, lastExportAt: changed, lastChangeAt: exported })).toBe(changed);
+  });
+
+  it("ein Export ist älter, wenn er vor dem Stand dieses Geräts liegt", () => {
+    const state = { hasData: true, lastExportAt: exported, lastChangeAt: changed };
+    expect(isExportOlderThanDevice("2026-12-11T10:00:00.000Z", state)).toBe(true);
+    expect(isExportOlderThanDevice(changed, state)).toBe(false);
+    expect(isExportOlderThanDevice("2026-12-12T10:00:00.000Z", state)).toBe(false);
+  });
+
+  it("derselbe Export noch einmal ist nicht älter", () => {
+    expect(isExportOlderThanDevice(exported, { hasData: true, lastExportAt: exported })).toBe(false);
+  });
+
+  it("ohne Stand (nie exportiert, nie geändert) gibt es keine Warnung", () => {
+    expect(isExportOlderThanDevice(exported, { hasData: true })).toBe(false);
+  });
+
+  it("formatiert kurz mit Tag, Monat und Uhrzeit", () => {
+    expect(formatStandDate(new Date(2026, 11, 12, 21, 40).toISOString())).toBe("12.12., 21:40");
   });
 });

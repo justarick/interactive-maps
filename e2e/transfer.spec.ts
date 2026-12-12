@@ -128,3 +128,17 @@ test("In der Übersicht stehen die Hinweise zum Export unter dem Button", async 
   expect(status.y).toBeGreaterThanOrEqual(button.y + button.height);
   expect(status.x + status.width / 2).toBeCloseTo(button.x + button.width / 2, -1);
 });
+
+test("Import eines älteren Exports warnt: neuere Arbeit auf diesem Gerät ginge verloren", async ({ page }, testInfo) => {
+  await createMap(page, { name: "Westmark" });
+  const older = await exportData(page, (name) => testInfo.outputPath(name));
+  await createMap(page, { name: "Ostreich" }); // Änderung nach dem Export
+  await page.goto("/");
+
+  await chooseImportFile(page, page.getByRole("button", { name: "Importieren" }).first(), older);
+  const confirm = page.getByRole("alertdialog", { name: "Alle Daten ersetzen?" });
+  await expect(confirm.locator(".error")).toContainText("ist älter als der Stand auf diesem Gerät");
+  await expect(confirm.locator(".error")).toContainText("Neuere Arbeit geht verloren.");
+  await confirm.getByRole("button", { name: "Trotzdem importieren" }).click();
+  await expect(page.getByRole("dialog", { name: "Import abgeschlossen" })).toContainText("1 Karte importiert.");
+});

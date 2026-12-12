@@ -34,6 +34,12 @@ export function openPlayerWindow(): void {
   // Leere Adresse: Ein vorhandenes Fenster mit diesem Namen wird nur zurückgegeben, nicht neu geladen.
   const win = window.open("", PLAYER_WINDOW_NAME);
   if (!win) return;
-  if (win.location.href === "about:blank") win.location.href = PLAYER_PATH;
+  // Hash-Router (ADR 0014): gleiche Seite der App, nur mit „#/spieler“.
+  if (win.location.href === "about:blank") win.location.href = playerUrl();
   win.focus();
+}
+
+/** Adresse der Spieleransicht, passend zur aktuellen Adresse der App (auch unter einem Unterpfad). */
+export function playerUrl(): string {
+  return new URL(`#${PLAYER_PATH}`, window.location.href).href;
 }

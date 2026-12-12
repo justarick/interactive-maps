@@ -4,6 +4,8 @@ import { moveObjectToLayer, setObjectVisible } from "../data/objects";
 import { setLayerPlayerVisible, setObjectPlayerVisible } from "../data/presentation";
 import type { Layer, MapObject, MapRecord } from "../data/types";
 import { isObjectVisible } from "../domain/layers";
+import { Check, ChevronDown, ChevronRight, Eye, EyeOff, GripVertical, Pencil, Plus, Trash2, X } from "lucide-static";
+import { SvgIcon } from "../map/SvgIcon";
 import { DeleteLayerDialog } from "./DeleteLayerDialog";
 import { PLAYER_SYMBOL } from "./playerSymbol";
 
@@ -93,7 +95,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
     <section className="layer-tree">
       <div className="section-title">
         <span>Ebenen</span>
-        <button onClick={() => addLayer(map.id)} title="Ebene hinzufügen" aria-label="Ebene hinzufügen">＋</button>
+        <button onClick={() => addLayer(map.id)} title="Ebene hinzufügen" aria-label="Ebene hinzufügen"><SvgIcon svg={Plus} /></button>
       </div>
       <ul>
         {layers.map((layer) => {
@@ -139,7 +141,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                     setDropTarget(null);
                   }}
                 >
-                  ⠿
+                  <SvgIcon svg={GripVertical} />
                 </span>
                 <button
                   className="tree-toggle"
@@ -150,7 +152,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                   title={isCollapsed ? "Aufklappen" : "Zuklappen"}
                   aria-label={`Ebene „${layer.name}“ ${isCollapsed ? "aufklappen" : "zuklappen"}`}
                 >
-                  {children.length === 0 ? "" : isCollapsed ? "▸" : "▾"}
+                  {children.length === 0 ? null : <SvgIcon svg={isCollapsed ? ChevronRight : ChevronDown} />}
                 </button>
                 <EyeButton
                   label={`Ebene „${layer.name}“`}
@@ -179,8 +181,8 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                       onChange={(e) => setRenaming({ id: layer.id, name: e.target.value })}
                       onKeyDown={(e) => e.key === "Escape" && setRenaming(null)}
                     />
-                    <button type="submit" className="icon-button" title="Übernehmen" aria-label="Umbenennen übernehmen" disabled={!renaming.name.trim()}>✓</button>
-                    <button type="button" className="icon-button" title="Abbrechen" aria-label="Umbenennen abbrechen" onClick={() => setRenaming(null)}>✕</button>
+                    <button type="submit" className="icon-button" title="Übernehmen" aria-label="Umbenennen übernehmen" disabled={!renaming.name.trim()}><SvgIcon svg={Check} /></button>
+                    <button type="button" className="icon-button" title="Abbrechen" aria-label="Umbenennen abbrechen" onClick={() => setRenaming(null)}><SvgIcon svg={X} /></button>
                   </form>
                 ) : (
                   <>
@@ -196,7 +198,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                           setRenaming({ id: layer.id, name: layer.name });
                         }}
                       >
-                        ✎
+                        <SvgIcon svg={Pencil} />
                       </button>
                       <button
                         className="icon-button"
@@ -214,7 +216,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                           setDeleting(layer);
                         }}
                       >
-                        🗑
+                        <SvgIcon svg={Trash2} />
                       </button>
                     </span>
                   </>
@@ -255,7 +257,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                               setDropLayerId(null);
                             }}
                           >
-                            ⠿
+                            <SvgIcon svg={GripVertical} />
                           </span>
                           <EyeButton
                             label={`„${obj.name}“`}
@@ -298,7 +300,7 @@ function EyeButton({ label, visible, onToggle }: { label: string; visible: boole
   return (
     <button
       className={`eye${visible ? "" : " off"}`}
-      title={visible ? "Ausblenden" : "Einblenden"}
+      title={`${label} ${visible ? "ausblenden" : "einblenden"}`}
       aria-label={`${label} ${visible ? "ausblenden" : "einblenden"}`}
       aria-pressed={visible}
       onClick={(e) => {
@@ -306,7 +308,7 @@ function EyeButton({ label, visible, onToggle }: { label: string; visible: boole
         onToggle();
       }}
     >
-      {visible ? "👁" : "◌"}
+      <SvgIcon svg={visible ? Eye : EyeOff} />
     </button>
   );
 }
@@ -316,7 +318,7 @@ function PlayerButton({ label, visible, onToggle }: { label: string; visible: bo
   return (
     <button
       className={`player-toggle${visible ? "" : " off"}`}
-      title={visible ? "Für Spieler sichtbar – klicken, um zu verbergen" : "Für Spieler verborgen – klicken, um zu zeigen"}
+      title={`${label} für Spieler ${visible ? "verbergen" : "zeigen"}`}
       aria-label={`${label} für Spieler ${visible ? "verbergen" : "zeigen"}`}
       aria-pressed={visible}
       onClick={(e) => {

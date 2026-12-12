@@ -64,6 +64,21 @@ Wichtige Regeln:
   Neue Tabellen zählen damit automatisch für „Daten vorhanden“ und werden beim
   Import geleert.
 
+## Routing und Auslieferung
+
+([ADR 0014](adr/0014-github-pages-mit-hash-router.md)) `createHashRouter`:
+Adressen sehen aus wie `…/#/map/<id>`. GitHub Pages braucht so keinen
+Fallback, ein Neuladen funktioniert auf jeder Seite und unter dem Unterpfad
+`/interactive-maps/`. Vite baut mit `base: "./"`, derselbe Build läuft auch
+lokal auf Port 4711. Sprünge im Handbuch sind ein zweiter `#` hinter der Route
+(`#/handbuch#datensicherung`), der Router liefert ihn als `location.hash`.
+Die Spieleransicht öffnet `playerUrl()` (`presentation/channel.ts`) relativ
+zur aktuellen Adresse.
+
+Der Workflow `.github/workflows/pages.yml` prüft Pull Requests und
+veröffentlicht bei einem Tag `v*` ([ADR 0016](adr/0016-feature-branches-mit-pr-pruefung.md),
+Ablauf in [releases.md](releases.md)).
+
 ## Exportstatus
 
 ([ADR 0010](adr/0010-datensicherung-als-prozess.md))
@@ -80,6 +95,10 @@ Wichtige Regeln:
   `useTransfer` rechnet das auf die Anzeige um (Import: Lesen 0–30 %,
   Speichern 30–100 %) und zeigt `TransferOverlay`: ein Portal über allem, das
   `#root` per `inert` sperrt, mindestens 500 ms lang.
+- Mehrere Geräte (Backlog 0005): `deviceStandAt` ist der spätere Zeitpunkt
+  aus `lastExportAt` und `lastChangeAt`. `isExportOlderThanDevice` vergleicht
+  ihn mit `exportedAt` eines Exports, die Warnung im Import-Dialog hängt daran.
+  Der Willkommens-Dialog zeigt den Stand mit `formatStandDate`.
 - `useExportStatus` liest beides plus `hasAppData()` per `useLiveQuery` und
   leitet mit `exportStatus` den angezeigten Zustand ab. Weil Dexie Live-Queries
   auch über Tabs hinweg aktualisiert, stimmt der Status in allen offenen Tabs.
@@ -103,7 +122,7 @@ und rendert es mit react-markdown. Überschriften bekommen Anker wie bei GitHub
 
 (Backlog 0003, [ADR 0013](adr/0013-spieler-ansicht.md))
 
-- `PlayerPage` hängt an der Route `/spieler` **neben** `AppShell`: kein
+- `PlayerPage` hängt an der Route `#/spieler` **neben** `AppShell`: kein
   Willkommens-Dialog, keine Warnung beim Schließen. `openPlayerWindow` öffnet
   sie mit festem Fensternamen; ist das Fenster schon offen, wird es nur nach
   vorn geholt, nicht neu geladen.
@@ -203,7 +222,7 @@ die Bearbeitung als *dirty*. Dann
 
 - fragt „Abbrechen“ nach,
 - blockiert `useBlocker` Navigation innerhalb der App (deshalb nutzt die App
-  `createBrowserRouter` statt `<BrowserRouter>`),
+  den Data-Router `createHashRouter` statt `<HashRouter>`),
 - warnt `beforeunload` beim Schließen des Tabs.
 
 ## Kurzbeschreibung

@@ -39,6 +39,29 @@ export function exportStatus({ hasData, lastExportAt, lastChangeAt }: ExportStat
   return { kind: "exported", at: lastExportAt };
 }
 
+/**
+ * Stand dieses Geräts (Backlog 0005): der spätere Zeitpunkt aus letztem Export bzw. eingespieltem
+ * Export und letzter zählender Änderung. ISO-Zeitpunkte lassen sich als Text vergleichen.
+ */
+export function deviceStandAt({ lastExportAt, lastChangeAt }: ExportState): string | undefined {
+  if (!lastExportAt) return lastChangeAt;
+  if (!lastChangeAt) return lastExportAt;
+  return lastChangeAt > lastExportAt ? lastChangeAt : lastExportAt;
+}
+
+/** Würde der Import dieses Exports neuere Arbeit auf diesem Gerät überschreiben? */
+export function isExportOlderThanDevice(exportedAt: string, state: ExportState): boolean {
+  const stand = deviceStandAt(state);
+  return stand !== undefined && exportedAt < stand;
+}
+
+/** Kurzes Datum für Hinweise: „12.12., 21:40“ (Ortszeit). */
+export function formatStandDate(at: string): string {
+  const d = new Date(at);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}., ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 /** „gerade eben“, „vor 5 Min.“, „vor 2 Std.“, „vor 1 Tag“, „vor 3 Tagen“. */
 export function formatAgo(at: string | Date, now: Date = new Date()): string {
   const minutes = Math.floor((now.getTime() - new Date(at).getTime()) / 60_000);

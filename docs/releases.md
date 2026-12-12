@@ -33,13 +33,71 @@ wechseln ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)).
 2. Im `CHANGELOG.md` den Abschnitt `[Unreleased]` in
    `[x.y.z] – JJJJ-MM-TT` umbenennen und einen neuen, leeren
    `[Unreleased]`-Abschnitt darüber anlegen. Committen.
-3. Version erhöhen, Commit und Git-Tag anlegen lassen:
+3. Version erhöhen, Commit und Git-Tag anlegen lassen (auf `main`):
    ```sh
    npm version minor -m "Version %s"   # oder patch / major
    ```
    Das setzt `package.json` und `package-lock.json` auf die neue Version,
    committet und erzeugt den Tag `vx.y.z`.
-4. Falls ein Remote existiert: `git push --follow-tags`.
+4. Pushen, samt Tag:
+   ```sh
+   git push --follow-tags
+   ```
+5. Der Tag startet auf GitHub den Workflow **„Tests und Pages“**
+   (`.github/workflows/pages.yml`): erst die Tests, dann das Deployment. Unter
+   **Actions** im Repo sehen, ob beide Jobs grün sind.
+6. Die Page aufrufen: <https://justarick.github.io/interactive-maps/>. Die
+   Übersicht zeigt im Footer die neue Version.
+
+Schlägt ein Test fehl, wird nichts veröffentlicht; die Page zeigt weiter die
+vorige Version. Fehler beheben und eine neue PATCH-Version taggen. Den Workflow
+lässt sich unter Actions → „Tests und Pages“ → **Run workflow** auch von Hand
+starten (z. B. nach einem Ausfall bei GitHub); er veröffentlicht dann den
+gewählten Stand.
 
 Welche Version gerade installiert ist, zeigt die Übersicht. Alle Releases
 listet `git tag`, die Änderungen je Version das Changelog.
+
+## Auslieferung
+
+- **GitHub Pages:** <https://justarick.github.io/interactive-maps/>, die
+  Standardadresse für Nutzer ([ADR 0014](adr/0014-github-pages-mit-hash-router.md)).
+- **Lokal:** `npm start` unter <http://localhost:4711>, für Entwicklung und
+  ohne Internet ([ADR 0002](adr/0002-fester-port-4711.md)).
+- Derselbe Build läuft an beiden Stellen: Vite baut mit relativen Pfaden
+  (`base: "./"`), der Hash-Router braucht keine echten Unterpfade.
+- Beide Adressen sind verschiedene Origins mit eigener IndexedDB. Daten ziehen
+  per Export und Import um.
+
+## Einmalige Einstellungen auf GitHub (vor `v1.0.0`)
+
+Nur der Repo-Inhaber kann sie setzen:
+
+1. **Settings → General → Danger Zone → Change visibility → Public.**
+   Kostenlose Pages und Schutzregeln gibt es nur für öffentliche Repos.
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+3. **Settings → Branches → Add branch ruleset** (oder „Add classic branch
+   protection rule“) für `main`:
+   - Pull Request vor dem Merge verlangen, **0** Freigaben (als
+     Alleinentwickler nicht erfüllbar).
+   - Statusprüfung verlangen: **Tests** (der Job aus dem Workflow; er erscheint
+     in der Auswahl, nachdem er einmal gelaufen ist).
+   - Branch muss vor dem Merge aktuell sein.
+   - Direktes Pushen und Force-Push verbieten.
+   - Squash-Merge erlauben (Settings → General → Pull Requests).
+
+## Arbeitsweise ab 1.0
+
+([ADR 0016](adr/0016-feature-branches-mit-pr-pruefung.md)) Gilt ab dem ersten
+Commit nach `v1.0.0`; bis dahin entsteht alles direkt auf `main`.
+
+1. Jede Änderung auf einem eigenen Branch `feature/<kurzname>` von `main`.
+2. Commits wie gewohnt, Tests lokal grün.
+3. Branch pushen (`git push -u origin feature/<kurzname>`).
+4. Auf GitHub einen Pull Request nach `main` öffnen. Der Job **Tests** prüft
+   das Merge-Ergebnis.
+5. Ist er grün: **Squash and merge**. Danach den Branch löschen.
+6. Releases nur von `main` (siehe oben).
+
+Laufen zwei Feature-Branches parallel, kollidieren ihre Einträge unter
+`[Unreleased]` im Changelog. Beim zweiten Merge beide Einträge behalten.

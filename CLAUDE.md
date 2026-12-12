@@ -38,4 +38,4 @@ Nach jeder Änderung `npm run typecheck`, `npm run test:run` und `npm run test:e
 - Fehler zuerst mit einem Test nachstellen, der rot wird, dann beheben.
 - Neue Logik in `src/domain/` bekommt Unit-Tests, neue Schreibfunktionen in `src/data/` Integrationstests, neue sichtbare Abläufe einen E2E-Test in `e2e/`.
 - Neue Symbol-Buttons und Dialoge bekommen ein `aria-label`: Die E2E-Tests finden Elemente über Rolle und Beschriftung.
-- Vor 1.0 bleiben alte Exporte nicht importierbar (ADR 0012): Bei einem Formatwechsel `FORMAT_VERSION` erhöhen und alte Formate mit klarer Meldung ablehnen. Ab 1.0 den dann angelegten Fixture-Export nie ersetzen oder neu erzeugen: Er stellt sicher, dass alte Exporte importierbar bleiben.
+- Vor 1.0 bleiben alte Exporte nicht importierbar (ADR 0012): Bei einem Formatwechsel `FORMAT_VERSION` erhöhen und alte Formate mit klarer Meldung ablehnen. Den Fixture-Export `e2e/fixtures/export-format-4.zip` (Format von 1.0) nie ersetzen oder neu erzeugen: Er stellt sicher, dass alte Exporte importierbar bleiben.

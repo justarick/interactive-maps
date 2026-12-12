@@ -1,8 +1,9 @@
 # Benutzerhandbuch
 
 Dieses Handbuch beschreibt, wie du mit Interactive Maps Karten für deine
-Spielwelten verwaltest. Wie du die App installierst und startest, steht in der
-[README](../README.md).
+Spielwelten verwaltest und sie am Tisch zeigst. Die App läuft direkt im Browser
+unter <https://justarick.github.io/interactive-maps/>, ohne Installation. Wie du
+sie stattdessen lokal startest, steht in der [README](../README.md).
 
 - [Grundbegriffe](#grundbegriffe)
 - [Der Willkommens-Dialog](#der-willkommens-dialog)
@@ -14,6 +15,7 @@ Spielwelten verwaltest. Wie du die App installierst und startest, steht in der
 - [Objekte ansehen und bearbeiten](#objekte-ansehen-und-bearbeiten)
 - [Kurzbeschreibungen](#kurzbeschreibungen)
 - [Ein- und Ausblenden](#ein--und-ausblenden)
+- [Präsentation am Tisch](#präsentation-am-tisch)
 - [Suchen](#suchen)
 - [Karte bearbeiten, Bild austauschen, Karte löschen](#karte-bearbeiten-bild-austauschen-karte-löschen)
 - [Datensicherung](#datensicherung)
@@ -37,8 +39,10 @@ Jedes Objekt liegt auf **genau einer** Ebene.
 
 Wenn du mit der App anfängst, begrüßt sie dich mit einem kurzen Dialog: was die
 App macht, wo deine Daten liegen und dass du sie am Ende jeder Sitzung
-exportieren solltest. Eine Zeile darunter zeigt den aktuellen Stand, z. B.
-„Letzter Export: vor 3 Tagen“ oder „⚠ Noch nie exportiert“.
+exportieren solltest. Eine Zeile darunter zeigt den Stand auf diesem Gerät, z. B.
+„Stand auf diesem Gerät: Export vom 12.12., 21:40“ oder „⚠ Noch nie exportiert“.
+Darunter erinnert die App: „Arbeitest du auf mehreren Geräten? Importiere zuerst
+deinen neuesten Export.“ Mehr dazu unter [Mehrere Geräte](#mehrere-geräte).
 
 - **Mehr im Handbuch** öffnet das Kapitel [Datensicherung](#datensicherung).
 - **Importieren** spielt einen Export ein, z. B. nach einem Datenverlust.
@@ -97,10 +101,10 @@ Werkzeugleisten liegen darüber.
 
 | Was | So geht's |
 |---|---|
-| Seitenleiste einklappen | **«** oben rechts in der Seitenleiste. Übrig bleibt ein schmaler Streifen am linken Rand. |
-| Objekt-Panel einklappen | **»** oben links im Panel. Der Streifen am rechten Rand zeigt den Farbpunkt des ausgewählten Objekts. |
+| Seitenleiste einklappen | Doppelpfeil nach links oben rechts in der Seitenleiste. Übrig bleibt ein schmaler Streifen am linken Rand. |
+| Objekt-Panel einklappen | Doppelpfeil nach rechts oben links im Panel. Der Streifen am rechten Rand zeigt den Farbpunkt des ausgewählten Objekts. |
 | Kurz hineinschauen | Mit der Maus über den Streifen fahren: Die Leiste klappt über der Karte auf und beim Verlassen wieder zu. Solange du darin tippst (z. B. in der Suche), bleibt sie offen. |
-| Wieder festheften | **»** bzw. **«** im Streifen |
+| Wieder festheften | Doppelpfeil im Streifen |
 | Werkzeugleiste einklappen | Pfeil am rechten Ende der Leiste. Übrig bleibt ein einzelnes Symbol, ein Klick darauf klappt sie wieder auf. |
 
 Die App merkt sich in diesem Browser, was eingeklappt ist, für alle Karten.
@@ -113,15 +117,15 @@ Objekte, die auf der jeweiligen Ebene liegen.
 
 | Aktion | So geht's |
 |---|---|
-| Ebene anlegen | **＋** neben „Ebenen“. Neue Ebenen heißen „Ebene 2“, „Ebene 3“ usw. |
+| Ebene anlegen | Plus neben „Ebenen“. Neue Ebenen heißen „Ebene 2“, „Ebene 3“ usw. |
 | Aktive Ebene wählen | Auf die Ebene klicken. Sie ist dann golden markiert. Neue Objekte werden standardmäßig auf die aktive Ebene gelegt. |
-| Umbenennen | Mit der Maus über die Ebene fahren, auf **✎** klicken. **Enter** übernimmt, **Esc** verwirft. |
-| Reihenfolge ändern | Am Griff **⠿** ziehen und an der gewünschten Stelle loslassen |
-| Auf- und zuklappen | **▾** / **▸** vor dem Namen |
-| Ein- und ausblenden | Auge **👁** |
+| Umbenennen | Mit der Maus über die Ebene fahren, auf den Stift klicken. **Enter** übernimmt, **Esc** verwirft. |
+| Reihenfolge ändern | Am Griff (sechs Punkte) ziehen und an der gewünschten Stelle loslassen |
+| Auf- und zuklappen | Pfeil vor dem Namen |
+| Ein- und ausblenden | Auge (durchgestrichen = ausgeblendet) |
 | Für Spieler zeigen oder verbergen | Personengruppe neben dem Auge (siehe [Präsentation am Tisch](#präsentation-am-tisch)) |
-| Löschen | Mit der Maus über die Ebene fahren, auf **🗑** klicken (siehe unten) |
-| Objekt in eine andere Ebene legen | Am Griff **⠿** vor dem Objekt ziehen und auf der Ziel-Ebene loslassen (auf ihrem Namen oder bei ihren Objekten). Wirkt sofort, ohne **Bearbeiten**. |
+| Löschen | Mit der Maus über die Ebene fahren, auf den Papierkorb klicken (siehe unten) |
+| Objekt in eine andere Ebene legen | Am Griff (sechs Punkte) vor dem Objekt ziehen und auf der Ziel-Ebene loslassen (auf ihrem Namen oder bei ihren Objekten). Wirkt sofort, ohne **Bearbeiten**. |
 
 Innerhalb einer Ebene stehen die Objekte alphabetisch. Während du ein Objekt
 bearbeitest, lassen sich keine Objekte in eine andere Ebene ziehen; die Ebene
@@ -222,7 +226,7 @@ nach unten scrollen.
 
 ## Ein- und Ausblenden
 
-Mit dem Auge **👁** in der Seitenleiste blendest du Ebenen und einzelne Objekte
+Mit dem Auge in der Seitenleiste blendest du Ebenen und einzelne Objekte
 ein und aus. Die Einstellung bleibt gespeichert.
 
 Ein Objekt ist auf der Karte sichtbar, wenn
@@ -400,7 +404,9 @@ sie nicht. Verlass dich deshalb auf den Export, nicht auf die Warnung.
    eine Export-ZIP wählen.
 2. **Ein Import ersetzt alle Daten.** Gibt es schon Daten, fragt die App vorher
    nach und nennt Datum und Inhalt des Exports. Alles, was du seit diesem
-   Export geändert hast, geht verloren.
+   Export geändert hast, geht verloren. Ist der Export **älter** als der Stand
+   auf diesem Gerät, warnt die App rot und der Knopf heißt **Trotzdem
+   importieren**.
 3. Während des Imports ist die App gesperrt, ein Fenster zeigt Fortschritt und
    aktuellen Datensatz.
 4. Danach zeigt die Statusanzeige „Exportiert“ mit dem Zeitpunkt des
@@ -409,6 +415,31 @@ sie nicht. Verlass dich deshalb auf den Export, nicht auf die Warnung.
 Bis zur Version 1.0 ändert sich das Format der Exporte noch. Exporte aus
 älteren Versionen der App, etwa mit Notizen als `.md`-Dateien, lassen sich
 dann nicht mehr importieren. Die App lehnt sie mit einer Meldung ab.
+
+### Mehrere Geräte
+
+Deine Daten liegen in einem Browser auf einem Gerät. Arbeitest du an mehreren
+Rechnern, trägst du den Stand per Export und Import hinüber:
+
+1. Am Ende der Sitzung auf Gerät A **Daten exportieren** und die ZIP-Datei in
+   einen gemeinsamen Ordner legen, z. B. in OneDrive.
+2. Auf Gerät B **zuerst** den neuesten Export **importieren**, dann arbeiten.
+3. Am Ende wieder exportieren.
+
+Vergisst du Schritt 2, arbeitest du auf einem alten Stand weiter. Spielst du
+später einen älteren Export ein als den Stand auf dem Gerät, warnt die App
+vorher.
+
+### Umzug von der lokalen App zur Page
+
+Die Page (<https://justarick.github.io/interactive-maps/>) und eine lokal
+gestartete App (<http://localhost:4711>) haben **getrennte Daten**: Jede
+Adresse hat ihre eigene Browser-Datenbank. Einmalig umziehen:
+
+1. In der lokalen App **Daten exportieren**.
+2. Die Page öffnen und im Willkommens-Dialog **Importieren**.
+3. Ab dann nur noch mit der Page arbeiten (oder nur noch lokal, aber nicht
+   abwechselnd ohne Export und Import).
 
 ### Exporte gut aufbewahren
 
@@ -459,9 +490,11 @@ trotzdem: Die Ausnahme schützt nicht vor „Browserdaten löschen“.
 ## Häufige Fragen
 
 **Die App ist leer, obwohl ich schon Karten angelegt hatte.**
-Die Daten sind an Adresse und Browser gebunden. Öffne die App genau unter
-`http://localhost:4711` im selben Browser wie zuvor. `127.0.0.1:4711` zählt als
-andere Adresse. Ist sie nach jedem Neustart leer, löscht der Browser beim
+Die Daten sind an Adresse und Browser gebunden. Öffne die App genau unter der
+Adresse und im Browser wie zuvor: <https://justarick.github.io/interactive-maps/>
+oder, wenn du sie lokal startest, `http://localhost:4711` (`127.0.0.1:4711` zählt
+als andere Adresse). Page und lokale App haben getrennte Daten, siehe [Umzug von
+der lokalen App zur Page](#umzug-von-der-lokalen-app-zur-page). Ist sie nach jedem Neustart leer, löscht der Browser beim
 Beenden seine Daten, siehe [Wenn der Browser beim Beenden Daten
 löscht](#wenn-der-browser-beim-beenden-daten-löscht). Deine Inhalte holst du
 mit **Importieren** aus deinem letzten Export zurück.
@@ -470,7 +503,7 @@ mit **Importieren** aus deinem letzten Export zurück.
 Weil deine Daten nur im Browser liegen. Die Nachfrage erinnert dich ans
 Exportieren, siehe [Warnung beim Schließen](#warnung-beim-schließen).
 
-**`npm start` meldet, dass der Port belegt ist.**
+**`npm start` meldet, dass der Port belegt ist.** (nur bei lokalem Start)
 Die App läuft vermutlich schon in einem anderen Terminal. Beende sie dort mit
 `Strg + C` oder nutze die laufende Instanz. Der Port ist bewusst fest
 eingestellt, damit deine Daten immer unter derselben Adresse liegen.

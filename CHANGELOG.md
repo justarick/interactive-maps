@@ -8,6 +8,14 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ### Hinzugefügt
 
+- **Veröffentlichung als GitHub Page** unter
+  <https://justarick.github.io/interactive-maps/>, per GitHub Actions bei
+  einem Release nach grünen Tests. Pull Requests werden ebenfalls geprüft.
+- **Mehrere Geräte:** Der Willkommens-Dialog nennt den Stand auf diesem Gerät
+  und erinnert daran, zuerst den neuesten Export zu importieren. Der Import
+  eines Exports, der älter ist als dieser Stand, warnt vorher.
+- MIT-Lizenz und README für Nutzer.
+
 - **Präsentation am Tisch:** eine Spieleransicht als eigenes Fenster für
   einen zweiten Bildschirm, gesteuert über die neue Präsentationsleiste oben
   über der Karte: „Spieleransicht öffnen“, „Hierhin springen“ (Karte mit
@@ -26,6 +34,10 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ### Geändert
 
+- Adressen der App enthalten jetzt ein `#` (z. B. `#/map/…`, `#/spieler`),
+  damit sie auch auf GitHub Pages nach dem Neuladen funktionieren. Alte
+  Lesezeichen auf Unterseiten führen zur Übersicht.
+
 - Export-Format 4 und Datenbank-Schema 5 für die Präsentation. Vorhandene
   Ebenen und Objekte sind nach der Migration für Spieler verborgen.
 - **Aufgeräumte Kartenansicht:** Die Karte füllt das Fenster. Seitenleiste
@@ -34,8 +46,9 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
   Präsentationsleiste (ebenfalls nur Symbole, Statuszeile darunter) unten in der
   Mitte; beide lassen sich einklappen. Der Browser merkt sich, was
   eingeklappt ist.
-- Knöpfe in Übersicht, Handbuch, Spieleransicht und den Werkzeugleisten zeigen
-  nur noch ein Symbol; die Bezeichnung steht im Tooltip.
+- Knöpfe in Übersicht, Handbuch, Spieleransicht, Werkzeugleisten, Seitenleiste,
+  Ebenenbaum und Kopf des Objekt-Panels zeigen nur noch ein Symbol; die
+  Bezeichnung steht im Tooltip. Knöpfe in Dialogen bleiben Text.
 - „Freigeben“ als Gegenknopf zu „Abdunkeln“: zeigt den Spielern wieder, was
   sie zuletzt gesehen haben. „Hierhin springen“ ist gesperrt, solange es
   nichts bewirkt; „Alles zeigen“ / „Alles verdecken“ erscheinen je nach Zustand.

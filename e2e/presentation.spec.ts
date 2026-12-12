@@ -12,6 +12,7 @@ async function openPlayerView(page: Page) {
   await presentationButton(page, "Spieleransicht öffnen").click();
   const player = await popup;
   await expect(player.getByRole("main", { name: "Spieleransicht" })).toBeVisible();
+  expect(player.url()).toMatch(/#\/spieler$/); // Hash-Router (ADR 0014)
   return player;
 }
 

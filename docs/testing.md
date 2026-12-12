@@ -53,7 +53,8 @@ Vor jedem Commit: `npm run typecheck`, `npm run test:run`, `npm run test:e2e`.
 - **Neues Export-Format (`FORMAT_VERSION`):** Vor 1.0 werden ältere
   Formate abgelehnt ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)); ein
   Unit-Test prüft die Meldung. E2E-Tests erzeugen ihre Exporte selbst mit
-  „Daten exportieren“. Ab 1.0 kommt ein dauerhafter Beispiel-Export im Format
-  von 1.0 nach `e2e/fixtures/`, der sich immer importieren lassen muss.
-  Erzeugt wird er am besten mit der echten App (vorübergehender
-  Playwright-Test, der Karten anlegt und „Daten exportieren“ speichert).
+  „Daten exportieren“. Der dauerhafte Beispiel-Export im Format von 1.0 ist
+  `e2e/fixtures/export-format-4.zip`; `e2e/fixture-export.spec.ts` prüft, dass er
+  sich vollständig importieren lässt. Er wurde einmalig mit der echten App
+  erzeugt (vorübergehender Playwright-Test). **Nie ersetzen oder neu
+  erzeugen.** Ändert sich das Format, muss die App ihn weiter lesen können.

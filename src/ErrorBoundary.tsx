@@ -34,7 +34,7 @@ function ErrorNotice({ error, onRetry }: { error: Error; onRetry?: () => void })
         <pre className="error">{error.message}</pre>
         {onRetry && <button onClick={onRetry}>Erneut versuchen</button>}{" "}
         <button onClick={() => location.reload()}>Seite neu laden</button>{" "}
-        <button onClick={() => (location.href = "/")}>Zur Übersicht</button>
+        <button onClick={() => location.assign(location.pathname)}>Zur Übersicht</button>
       </div>
     </div>
   );

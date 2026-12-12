@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider, useParams } from "react-router-dom";
+import { createHashRouter, RouterProvider, useParams } from "react-router-dom";
 import "leaflet/dist/leaflet.css";
 import "./styles.css";
 import { requestPersistentStorage } from "./data/db";
@@ -23,7 +23,9 @@ function MapRoute() {
 // Data-Router (statt <BrowserRouter>), damit useBlocker für ungespeicherte Änderungen verfügbar ist.
 // AppShell umschließt alle Seiten (Willkommens-Dialog, Warnung beim Schließen) außer der
 // Spieleransicht (ADR 0013).
-const router = createBrowserRouter([
+// Hash-Router (ADR 0014): GitHub Pages kennt keinen Fallback für Single-Page-Apps; mit „#/…“
+// funktioniert ein Neuladen auf jeder Seite, auch unter einem Unterpfad.
+const router = createHashRouter([
   {
     element: <AppShell />,
     errorElement: <RouteError />,

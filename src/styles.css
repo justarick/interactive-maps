@@ -230,6 +230,8 @@ button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
 .svg-icon { display: inline-grid; place-items: center; line-height: 0; }
 button.icon-only { display: inline-grid; place-items: center; padding: 0.35rem 0.5rem; }
 button.icon-only.icon-button { padding: 0 0.2rem; }
+.layer-tree .svg-icon svg, .side-strip .svg-icon svg, .pin-toggle .svg-icon svg, .panel-header .svg-icon svg { width: 15px; height: 15px; }
+.drag-handle .svg-icon svg { width: 14px; height: 14px; }
 .svg-icon svg { width: 18px; height: 18px; }
 .map-canvas.placing-marker { cursor: crosshair; }
 .map-marker-icon { background: none; border: none; }

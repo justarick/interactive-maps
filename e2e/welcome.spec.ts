@@ -55,15 +55,16 @@ test("Zeigt den Exportstand", async ({ context, page }) => {
 
   next = await context.newPage();
   await next.goto("/");
-  await expect(welcome(next)).toContainText("Letzter Export: gerade eben");
+  await expect(welcome(next)).toContainText("Stand auf diesem Gerät: Export vom");
+  await expect(welcome(next)).toContainText("Arbeitest du auf mehreren Geräten? Importiere zuerst deinen neuesten Export.");
 });
 
 test("„Mehr im Handbuch“ öffnet das Kapitel Datensicherung, „Zurück zur App“ führt zurück", async ({ page }) => {
   await page.goto("/");
   await welcome(page).getByRole("button", { name: "Mehr im Handbuch" }).click();
-  await expect(page).toHaveURL(/\/handbuch#datensicherung$/);
+  await expect(page).toHaveURL(/#\/handbuch#datensicherung$/);
   await expect(page.getByRole("heading", { name: "Datensicherung", exact: true })).toBeInViewport();
   await page.getByRole("button", { name: "Zurück zur App" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/(#\/)?$/); // Startseite, mit oder ohne „#/“
   await expect(page.getByRole("heading", { name: "Karten" })).toBeVisible();
 });

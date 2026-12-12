@@ -1,4 +1,6 @@
+import { ChevronsLeft, ChevronsRight } from "lucide-static";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { SvgIcon } from "../map/SvgIcon";
 
 const OPEN_DELAY = 150;
 const CLOSE_DELAY = 300;
@@ -45,7 +47,7 @@ export function SidePanel({ side, name, pinned, onPinnedChange, forceOpen = fals
   };
 
   const open = pinned || forceOpen || hovered || focused || dragging;
-  const [collapseSymbol, expandSymbol] = side === "left" ? ["«", "»"] : ["»", "«"];
+  const [collapseSymbol, expandSymbol] = side === "left" ? [ChevronsLeft, ChevronsRight] : [ChevronsRight, ChevronsLeft];
 
   return (
     <div
@@ -68,7 +70,7 @@ export function SidePanel({ side, name, pinned, onPinnedChange, forceOpen = fals
             aria-label={`${name} aufklappen`}
             onClick={() => onPinnedChange(true)}
           >
-            {expandSymbol}
+            <SvgIcon svg={expandSymbol} />
           </button>
           {strip}
         </div>
@@ -85,7 +87,7 @@ export function SidePanel({ side, name, pinned, onPinnedChange, forceOpen = fals
               onPinnedChange(false);
             }}
           >
-            {collapseSymbol}
+            <SvgIcon svg={collapseSymbol} />
           </button>
         )}
         {children}

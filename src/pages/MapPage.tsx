@@ -20,6 +20,8 @@ import { MapSettingsDialog } from "./MapSettingsDialog";
 import { SearchResults } from "./SearchResults";
 import { useSearchKeys } from "./useSearchKeys";
 import { ExportControls } from "./ExportControls";
+import { Pencil } from "lucide-static";
+import { IconButton } from "./IconButton";
 import { ObjectPanel } from "./ObjectPanel";
 import { PresentationToolbar } from "./PresentationToolbar";
 import { OBJECT_PANEL_WIDTH, SIDEBAR_WIDTH, SidePanel, STRIP_WIDTH } from "./SidePanel";
@@ -133,14 +135,14 @@ export function MapPage({ mapId }: { mapId: string }) {
           <Link to="/">← Übersicht</Link>
           <div className="map-title-row">
             <h2>{map.name}</h2>
-            <button
-              className="small-button"
+            <IconButton
+              icon={Pencil}
+              label="Karte bearbeiten"
+              className="icon-button"
+              hint={editing ? "Erst die Bearbeitung des Objekts abschließen." : "Name, Welt und Bild ändern oder die Karte löschen"}
               onClick={() => setShowSettings(true)}
               disabled={editing !== null}
-              title={editing ? "Erst die Bearbeitung des Objekts abschließen." : "Name, Welt und Bild der Karte bearbeiten oder Karte löschen"}
-            >
-              Bearbeiten
-            </button>
+            />
           </div>
           <ExportControls />
           {map.world && <span className="tag">{map.world}</span>}
