@@ -14,7 +14,7 @@ describe("createObject", () => {
       color: DEFAULT_COLOR,
       visible: true,
       showLabel: false,
-      note: "",
+      description: "",
       icon: "pin",
       position: { x: 0.2, y: 0.3 },
     });

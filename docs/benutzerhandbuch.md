@@ -12,7 +12,7 @@ Spielwelten verwaltest. Wie du die App installierst und startest, steht in der
 - [Ebenen](#ebenen)
 - [Marker und Areas anlegen](#marker-und-areas-anlegen)
 - [Objekte ansehen und bearbeiten](#objekte-ansehen-und-bearbeiten)
-- [Notizen schreiben](#notizen-schreiben)
+- [Kurzbeschreibungen](#kurzbeschreibungen)
 - [Ein- und Ausblenden](#ein--und-ausblenden)
 - [Suchen](#suchen)
 - [Karte bearbeiten, Bild austauschen, Karte löschen](#karte-bearbeiten-bild-austauschen-karte-löschen)
@@ -29,7 +29,7 @@ Spielwelten verwaltest. Wie du die App installierst und startest, steht in der
 | **Marker** | Ein Punkt auf der Karte mit Symbol |
 | **Area** | Eine Fläche: Polygon, Rechteck oder Kreis |
 | **Objekt** | Oberbegriff für Marker und Areas |
-| **Notiz** | Ein Text in Markdown zu einem Objekt |
+| **Kurzbeschreibung** | Ein kurzer Text zu einem Objekt, nur für dich als Spielleiter |
 
 Ein Objekt kann auf **mehreren Ebenen** gleichzeitig liegen, mindestens auf einer.
 
@@ -142,9 +142,9 @@ Ein Klick auf ein Objekt, auf der Karte oder in der Seitenleiste, öffnet rechts
 das **Objekt-Panel**. Ein Klick in der Seitenleiste fliegt die Karte zusätzlich
 zum Objekt.
 
-Das Panel zeigt im **Lesemodus** den Namen, die Ebenen, die gerenderte Notiz und
-die Liste **Erwähnt in** (welche anderen Notizen hierher verlinken). Hat ein
-Marker eine verlinkte Karte, erscheint der Button **Karte öffnen**.
+Das Panel zeigt im **Lesemodus** den Namen, die Ebenen und die
+Kurzbeschreibung. Hat ein Marker eine verlinkte Karte, erscheint der Button
+**Karte öffnen**.
 
 ### Bearbeiten
 
@@ -159,7 +159,7 @@ Ein Klick auf **Bearbeiten** öffnet alle Einstellungen:
 | Symbol (über 50 Symbole: Burg, Taverne, Höhle, Schatz …) | ✓ | |
 | Verlinkte Karte | ✓ | |
 | Deckkraft der Füllung | | ✓ |
-| Notiz | ✓ | ✓ |
+| Kurzbeschreibung | ✓ | ✓ |
 
 **Position und Form** änderst du direkt auf der Karte, solange der
 Bearbeiten-Modus aktiv ist:
@@ -179,43 +179,21 @@ nichts Neues zeichnen und keine Ebenen löschen.
 
 ### Löschen
 
-**Löschen** im Lesemodus entfernt das Objekt samt Notiz. Verlinken andere
-Notizen auf das Objekt, nennt der Dialog sie. Diese Links werden danach als
-tote Links angezeigt.
+**Löschen** im Lesemodus entfernt das Objekt samt Kurzbeschreibung.
 
-## Notizen schreiben
+## Kurzbeschreibungen
 
-Notizen schreibst du im Bearbeiten-Modus im Feld **Notiz (Markdown)**. Beim
-Marker liegt das Feld weiter unten, dafür im Panel nach unten scrollen.
+Die Kurzbeschreibung schreibst du im Bearbeiten-Modus im Feld
+**Kurzbeschreibung**. Beim Marker liegt das Feld weiter unten, dafür im Panel
+nach unten scrollen.
 
-### Markdown-Grundlagen
-
-| Eingabe | Ergebnis |
-|---|---|
-| `# Überschrift`, `## Unterüberschrift` | Überschriften |
-| `**fett**`, `*kursiv*` | **fett**, *kursiv* |
-| `- Punkt` | Aufzählung |
-| `1. Punkt` | nummerierte Liste |
-| `- [ ] offen`, `- [x] erledigt` | Checkliste |
-| `> Zitat` | Zitat, z. B. für Vorlesetexte |
-| `\| A \| B \|` + `\|---\|---\|` | Tabelle |
-| `` `Code` `` | Code |
-| `[Text](https://…)` | Link auf eine Webseite |
-
-### Andere Objekte verlinken
-
-1. Im Notiz-Editor **`[[`** tippen.
-2. Weitertippen, um die Vorschläge zu filtern. Vorgeschlagen werden Marker und
-   Areas **aller** Karten, mit Typ und Kartenname.
-3. Mit **Enter** oder per Klick auswählen.
-
-Der Link erscheint im Editor als goldener Chip mit dem Namen des Ziels. Im
-Lesemodus springt ein Klick auf den Link zum Ziel. Liegt das Ziel auf einer
-anderen Karte, wechselt die App dorthin.
-
-- **Umbenennen** eines Objekts bricht keine Links. Es wird immer der aktuelle Name angezeigt.
-- **Tote Links** (das Ziel wurde gelöscht) erscheinen rot und durchgestrichen.
-- Unter jeder Notiz listet **Erwähnt in** alle Notizen, die auf dieses Objekt verlinken.
+- Sie ist **Klartext**: Zeilenumbrüche bleiben erhalten, Markdown wird nicht
+  umgesetzt.
+- Sie ist **nur für dich**. Sie erscheint nur im Objekt-Panel, nie beim
+  Darüberfahren mit der Maus.
+- Eine Längengrenze gibt es nicht, aber der Name ist Programm: Ausführliches
+  wie Geschichte, Bewohner oder Abenteuerhaken gehört in deine Notizen, etwa in
+  Obsidian.
 
 ## Ein- und Ausblenden
 
@@ -238,15 +216,15 @@ und kursiv.
 
 | Wo | Was wird durchsucht |
 |---|---|
-| **Übersicht** | Alle Karten: Namen und Notizen aller Marker und Areas sowie Kartennamen und Welten. Ist ein Welt-Filter gesetzt, nur diese Welt. |
-| **Kartenansicht** (Seitenleiste) | Nur die Marker und Areas dieser Karte |
+| **Übersicht** | Alle Karten: Namen aller Marker und Areas sowie Kartennamen und Welten. Ist ein Welt-Filter gesetzt, nur diese Welt. |
+| **Kartenansicht** (Seitenleiste) | Nur die Namen der Marker und Areas dieser Karte |
 
 - Groß- und Kleinschreibung spielen keine Rolle.
-- Bei mehreren Wörtern müssen **alle** vorkommen, z. B. findet `burg korvinen`
-  nur Objekte, in denen beide Wörter stehen.
-- Verlinkte Namen in Notizen werden mitgefunden.
-- Treffer im Namen stehen vor Treffern, die nur in der Notiz vorkommen. Ein
-  Textausschnitt zeigt die Fundstelle, die Suchbegriffe sind hervorgehoben.
+- Kurzbeschreibungen werden nicht durchsucht.
+- Bei mehreren Wörtern müssen **alle** vorkommen, z. B. findet `hafen ost`
+  nur Objekte, in deren Namen beide Wörter stehen.
+- Namen, die mit dem Suchbegriff beginnen, stehen vorn. Die Suchbegriffe sind
+  hervorgehoben.
 - **↑ / ↓** wählt einen Treffer, **Enter** öffnet ihn (ohne Auswahl den
   ersten), **Esc** leert das Suchfeld.
 - In der Kartenansicht ersetzt die Trefferliste den Ebenen-Baum, solange
@@ -265,12 +243,9 @@ und kursiv.
   Position **relativ zum Bild**. Eine höher aufgelöste Version derselben Karte
   passt daher ohne Nacharbeit. Weicht das **Seitenverhältnis** ab, warnt der
   Dialog, weil Objekte dann gegenüber dem Bildinhalt verrutschen.
-- **Karte löschen:** Löscht die Karte mit Bild, Ebenen, Objekten und Notizen.
-  Der Dialog nennt
-  - Notizen auf **anderen** Karten, die auf Objekte dieser Karte verlinken.
-    Sie werden zu toten Links.
-  - Marker anderer Karten, die diese Karte als „verlinkte Karte“ eingetragen
-    haben. Diese Verknüpfung wird entfernt.
+- **Karte löschen:** Löscht die Karte mit Bild, Ebenen und Objekten. Der
+  Dialog nennt Marker anderer Karten, die diese Karte als „verlinkte Karte“
+  eingetragen haben. Diese Verknüpfung wird entfernt.
 
 ## Datensicherung
 
@@ -286,12 +261,12 @@ lädt eine ZIP-Datei mit allen Karten herunter, z. B.
 dafür, dass kein Export einen älteren überschreibt. Einzelne Karten lassen sich
 nicht exportieren, ein Export enthält immer alles.
 
-Die ZIP-Datei enthält die Kartenbilder im Original, die Karten- und
-Objektdaten sowie jede Notiz als eigene `.md`-Datei, die du mit jedem
-Texteditor lesen kannst.
+Die ZIP-Datei enthält die Kartenbilder im Original und je Karte eine Datei
+`map.json` mit Ebenen und Objekten samt Kurzbeschreibungen. Sie ist Text, du
+kannst sie mit jedem Texteditor lesen.
 
 Während des Exports ist die App gesperrt. Ein Fenster zeigt den Fortschritt und
-den Datensatz, der gerade exportiert wird, z. B. „Westmark · Notiz „Rabenfels““.
+den Datensatz, der gerade exportiert wird, z. B. „Westmark · Kartenbild“.
 
 Bei dem Button zeigt die **Statusanzeige**, ob deine Daten exportiert sind (in
 der Übersicht darunter, in der Seitenleiste daneben):
@@ -303,7 +278,7 @@ der Übersicht darunter, in der Seitenleiste daneben):
 | ⚠ Noch nie exportiert | Es gibt Daten, aber noch keinen Export. |
 
 Als Änderung zählt alles, was die Darstellung der Karten verändert: Karten,
-Ebenen, Objekte und Notizen anlegen, bearbeiten oder löschen sowie Objekte oder
+Ebenen und Objekte (samt Kurzbeschreibung) anlegen, bearbeiten oder löschen sowie Objekte oder
 Ebenen ein- und ausblenden. Die Reihenfolge der Ebenen und die aktive Ebene
 zählen nicht, sie stecken aber trotzdem in jedem Export.
 
@@ -330,8 +305,9 @@ sie nicht. Verlass dich deshalb auf den Export, nicht auf die Warnung.
 4. Danach zeigt die Statusanzeige „Exportiert“ mit dem Zeitpunkt des
    eingespielten Exports.
 
-Auch ältere Exporte und Exporte einzelner Karten aus früheren Versionen lassen
-sich importieren. Sie ersetzen dann ebenfalls alle Daten.
+Bis zur Version 1.0 ändert sich das Format der Exporte noch. Exporte aus
+älteren Versionen der App, etwa mit Notizen als `.md`-Dateien, lassen sich
+dann nicht mehr importieren. Die App lehnt sie mit einer Meldung ab.
 
 ### Exporte gut aufbewahren
 
@@ -374,9 +350,8 @@ trotzdem: Die Ausnahme schützt nicht vor „Browserdaten löschen“.
 | Taste | Wirkung |
 |---|---|
 | `Esc` | Zeichnen abbrechen · Dialog schließen · Umbenennen verwerfen · Suchfeld leeren |
-| `Enter` | Umbenennen übernehmen · Suchtreffer öffnen · Vorschlag im Notiz-Editor übernehmen |
-| `↑` / `↓` | Suchtreffer bzw. Vorschläge im Notiz-Editor auswählen |
-| `[[` | Im Notiz-Editor: Objekt verlinken |
+| `Enter` | Umbenennen übernehmen · Suchtreffer öffnen |
+| `↑` / `↓` | Suchtreffer auswählen |
 | Rechtsklick auf Polygon-Ecke | Ecke entfernen (im Bearbeiten-Modus) |
 
 ## Häufige Fragen
@@ -398,7 +373,7 @@ Die App läuft vermutlich schon in einem anderen Terminal. Beende sie dort mit
 `Strg + C` oder nutze die laufende Instanz. Der Port ist bewusst fest
 eingestellt, damit deine Daten immer unter derselben Adresse liegen.
 
-**Ich finde das Notizfeld beim Marker nicht.**
+**Ich finde das Feld für die Kurzbeschreibung beim Marker nicht.**
 Es liegt unter der Symbolauswahl. Scrolle im Panel nach unten.
 
 **Kann ich etwas rückgängig machen?**

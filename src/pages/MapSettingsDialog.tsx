@@ -10,8 +10,7 @@ import {
   type PreparedImage,
 } from "../data/maps";
 import type { MapRecord } from "../data/types";
-import { parseLinks } from "../domain/links";
-import type { ObjectIndex } from "../notes/objectIndex";
+import type { ObjectIndex } from "./useObjectIndex";
 import { CollapsibleList } from "./CollapsibleList";
 
 interface Props {
@@ -136,11 +135,6 @@ function DeleteMapConfirm({
 }) {
   const [busy, setBusy] = useState(false);
   const own = index.objects.filter((o) => o.mapId === map.id);
-  const ownIds = new Set(own.map((o) => o.id));
-  // Notizen anderer Karten, die auf Objekte dieser Karte verlinken.
-  const linkingNotes = index.objects.filter(
-    (o) => o.mapId !== map.id && parseLinks(o.note).some((l) => ownIds.has(l.id)),
-  );
   // Marker anderer Karten, die diese Karte als "verlinkte Karte" haben.
   const linkingMarkers = index.objects.filter(
     (o) => o.kind === "marker" && o.linkedMapId === map.id,
@@ -153,26 +147,8 @@ function DeleteMapConfirm({
         <h2>Karte „{map.name}“ löschen?</h2>
         <p>
           Die Karte wird mit Bild, allen Ebenen und{" "}
-          {own.length === 1 ? "1 Objekt" : `${own.length} Objekten`} samt Notizen endgültig
-          gelöscht.
+          {own.length === 1 ? "1 Objekt" : `${own.length} Objekten`} endgültig gelöscht.
         </p>
-        {linkingNotes.length > 0 && (
-          <>
-            <p>
-              {linkingNotes.length === 1
-                ? "1 Notiz auf anderen Karten verlinkt"
-                : `${linkingNotes.length} Notizen auf anderen Karten verlinken`}{" "}
-              auf Objekte dieser Karte. Diese Links werden danach als tote Links angezeigt.
-            </p>
-            <CollapsibleList
-              summary="Betroffene Notizen anzeigen"
-              items={linkingNotes.map((o) => ({
-                key: o.id,
-                content: <>{o.name} <span className="muted">· {mapName(o.mapId)}</span></>,
-              }))}
-            />
-          </>
-        )}
         {linkingMarkers.length > 0 && (
           <>
             <p>

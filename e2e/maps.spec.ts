@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { expect, test } from "./test";
-import { addMarker, closePanel, createMap, editObject, IMAGE_SQUARE, readStore, save, sidebar, typeNote } from "./helpers";
+import { addMarker, closePanel, createMap, IMAGE_SQUARE, panel, readStore, save, sidebar } from "./helpers";
 
 test("Leere Übersicht erklärt, warum keine Karten da sein könnten", async ({ page }) => {
   await page.goto("/");
@@ -24,13 +24,25 @@ test("Karte umbenennen und Bild austauschen, Warnung bei anderem Seitenverhältn
   expect(await readStore(page, "images")).toHaveLength(2);
 });
 
-test("Karte löschen nennt verlinkende Notizen anderer Karten", async ({ page }) => {
+test("Marker mit verlinkter Karte öffnet diese Karte", async ({ page }) => {
+  await createMap(page, { name: "Rabenfels innen" });
+  await createMap(page, { name: "Westmark" });
+  await addMarker(page, { name: "Rabenfels" });
+  await panel(page).getByRole("button", { name: "Bearbeiten" }).click();
+  await panel(page).getByLabel("Verlinkte Karte").selectOption({ label: "Rabenfels innen" });
+  await save(page);
+
+  await panel(page).getByRole("link", { name: /Karte öffnen: Rabenfels innen/ }).click();
+  await expect(sidebar(page).getByRole("heading", { name: "Rabenfels innen" })).toBeVisible();
+});
+
+test("Karte löschen nennt Marker anderer Karten, die sie als verlinkte Karte haben", async ({ page }) => {
   await createMap(page, { name: "Ostreich" });
   await addMarker(page, { name: "Grenzposten" });
   await createMap(page, { name: "Westmark" });
   await addMarker(page, { name: "Rabenfels" });
-  await editObject(page, "Rabenfels");
-  await typeNote(page, [{ link: "Grenz" }]);
+  await panel(page).getByRole("button", { name: "Bearbeiten" }).click();
+  await panel(page).getByLabel("Verlinkte Karte").selectOption({ label: "Ostreich" });
   await save(page);
   await closePanel(page);
 
@@ -39,7 +51,8 @@ test("Karte löschen nennt verlinkende Notizen anderer Karten", async ({ page })
   await sidebar(page).getByRole("button", { name: "Bearbeiten" }).click();
   await page.getByRole("dialog", { name: "Karte bearbeiten" }).getByRole("button", { name: "Karte löschen" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Karte löschen" });
-  await expect(confirm).toContainText("1 Notiz auf anderen Karten verlinkt");
+  await expect(confirm).toContainText("1 Marker verweist");
+  await expect(confirm).not.toContainText("Notiz");
   await confirm.getByRole("button", { name: "Löschen" }).click();
 
   await expect(page).toHaveURL(/\/$/);

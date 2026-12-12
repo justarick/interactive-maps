@@ -1,6 +1,6 @@
 # 0015 – Kurzbeschreibung statt Markdown-Notizen mit Links
 
-- **Status:** akzeptiert (umgesetzt mit [Backlog 0004](../backlog/0004-kurzbeschreibung.md))
+- **Status:** akzeptiert (umgesetzt mit [Backlog 0004](../backlog/0004-kurzbeschreibung.md), Schema 3, Format 2)
 - **Datum:** 2026-12-12
 - **Ersetzt:** [ADR 0005](0005-notiz-links-als-id.md); [ADR 0007](0007-export-als-zip-mit-markdown.md) teilweise (Notizen als `.md`-Dateien im Export)
 

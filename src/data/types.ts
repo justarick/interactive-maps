@@ -37,8 +37,8 @@ interface MapObjectBase {
   layerIds: string[];
   color: string;
   visible: boolean;
-  /** Markdown. Links auf andere Objekte als [[id]]. */
-  note: string;
+  /** Kurzbeschreibung als Klartext, nur für den Spielleiter (ADR 0015). */
+  description: string;
   /**
    * Name dauerhaft auf der Karte anzeigen (sonst nur beim Hovern).
    * Optional, weil ältere Marker das Feld noch nicht haben – fehlt es, gilt "aus".

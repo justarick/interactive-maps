@@ -17,7 +17,7 @@ export function ExportControls({ stacked = false }: { stacked?: boolean }) {
       <button
         onClick={transfer.runExport}
         disabled={transfer.busy || status.kind === "empty"}
-        title="Alle Karten mit Bildern und Notizen als ZIP-Datei herunterladen"
+        title="Alle Karten mit Bildern, Ebenen und Objekten als ZIP-Datei herunterladen"
       >
         Daten exportieren
       </button>

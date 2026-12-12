@@ -1,5 +1,5 @@
 import { expect, test } from "./test";
-import { addMarker, createMap, editObject, panel, save, sidebar, typeNote } from "./helpers";
+import { addMarker, createMap, editObject, fillDescription, panel, save, sidebar } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await createMap(page, { name: "Ostreich", world: "Myranor" });
@@ -7,15 +7,19 @@ test.beforeEach(async ({ page }) => {
   await createMap(page, { name: "Westmark", world: "Aventurien" });
   await addMarker(page, { name: "Rabenfels" });
   await editObject(page, "Rabenfels");
-  await typeNote(page, ["Alte Burg der Korvinen."]);
+  await fillDescription(page, "Alte Burg der Korvinen.");
   await save(page);
 });
 
-test("Suche in der Karte findet nur Objekte dieser Karte", async ({ page }) => {
+test("Suche in der Karte findet nur Namen von Objekten dieser Karte", async ({ page }) => {
   const search = sidebar(page).getByLabel("Suche in dieser Karte");
-  await search.fill("korvinen");
+  await search.fill("raben");
   await expect(sidebar(page).locator(".search-hit")).toHaveCount(1);
-  await expect(sidebar(page).locator(".search-hit mark")).toHaveText("Korvinen");
+  await expect(sidebar(page).locator(".search-hit mark")).toHaveText("Raben");
+
+  // Die Kurzbeschreibung wird nicht durchsucht.
+  await search.fill("korvinen");
+  await expect(sidebar(page)).toContainText("Keine Treffer.");
 
   await search.fill("grenzposten");
   await expect(sidebar(page)).toContainText("Keine Treffer.");

@@ -1,6 +1,6 @@
 # 0005 – Notiz-Links als `[[ID|Name]]`
 
-- **Status:** ersetzt durch [0015](0015-kurzbeschreibung-statt-notizen.md) (gilt im Code, bis Backlog 0004 umgesetzt ist)
+- **Status:** ersetzt durch [0015](0015-kurzbeschreibung-statt-notizen.md)
 - **Datum:** 2026-12-12
 
 ## Kontext

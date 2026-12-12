@@ -5,7 +5,7 @@ import {
   closePanel,
   createMap,
   editObject,
-  noteEditor,
+  descriptionField,
   panel,
   readStore,
   save,
@@ -13,7 +13,7 @@ import {
   treeObject,
 } from "./helpers";
 
-type Obj = { name: string; kind: string; icon?: string; color: string; showLabel?: boolean; position?: { x: number; y: number }; shape?: { type: string; points: { x: number }[] }; note: string; visible: boolean };
+type Obj = { name: string; kind: string; icon?: string; color: string; showLabel?: boolean; position?: { x: number; y: number }; shape?: { type: string; points: { x: number }[] }; description: string; visible: boolean };
 
 test.beforeEach(async ({ page }) => {
   await createMap(page, { name: "Westmark" });
@@ -85,20 +85,23 @@ test("Wegnavigieren mit ungespeicherten Änderungen wird abgefangen", async ({ p
   await expect(panel(page).getByLabel("Name", { exact: true })).toHaveValue("Geändert");
 });
 
-test("Notiz-Editor beim Marker ist erreichbar (Regression: 2 px hoch)", async ({ page }) => {
+test("Kurzbeschreibung: Klartext mit Zeilenumbrüchen, Feld bleibt bedienbar (Regression: 2 px hoch)", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 700 });
   await addMarker(page, { name: "Rabenfels" });
   await panel(page).getByRole("button", { name: "Bearbeiten" }).click();
 
-  const editor = noteEditor(page);
-  await editor.scrollIntoViewIfNeeded();
-  expect((await panel(page).locator(".cm-editor").boundingBox())!.height).toBeGreaterThan(150);
-  // Klick auf sichtbare Koordinaten, wie ein Mensch es tun würde
-  const box = (await editor.boundingBox())!;
-  await page.mouse.click(box.x + 20, box.y + 10);
-  await page.keyboard.type("Hallo Notiz");
+  const field = descriptionField(page);
+  await field.scrollIntoViewIfNeeded();
+  expect((await field.boundingBox())!.height).toBeGreaterThan(60);
+  await field.fill("**Alte Burg**\nZweite Zeile");
   await save(page);
-  expect((await readStore<Obj>(page, "objects"))[0].note).toBe("Hallo Notiz");
+
+  expect((await readStore<Obj>(page, "objects"))[0].description).toBe("**Alte Burg**\nZweite Zeile");
+  // Kein Markdown: Die Sternchen bleiben stehen, die Zeilen bleiben getrennt.
+  const text = panel(page).getByLabel("Kurzbeschreibung");
+  await expect(text).toHaveText("**Alte Burg**\nZweite Zeile");
+  expect((await text.boundingBox())!.height).toBeGreaterThan(30);
+  await expect(panel(page).locator("strong")).toHaveCount(0);
 });
 
 test("Auge am Objekt und an der Ebene blenden auf der Karte aus", async ({ page }) => {

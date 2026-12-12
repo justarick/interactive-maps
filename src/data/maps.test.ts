@@ -47,7 +47,6 @@ describe("deleteMap", () => {
     const zielObjekt = makeMarker(west.map.id, [west.layers[0].id]);
     const verweis = makeMarker(ost.map.id, [ost.layers[0].id], {
       linkedMapId: west.map.id,
-      note: `[[${zielObjekt.id}|Ziel]]`,
     });
     await db.objects.bulkAdd([zielObjekt, verweis]);
 
@@ -59,6 +58,5 @@ describe("deleteMap", () => {
     expect(await db.images.count()).toBe(2); // nur noch die Bilder von Ostreich
     const rest = (await db.objects.get(verweis.id))!;
     expect(rest.kind === "marker" && rest.linkedMapId).toBeFalsy();
-    expect(rest.note).toContain(zielObjekt.id); // Notiz-Link bleibt (wird als toter Link angezeigt)
   });
 });

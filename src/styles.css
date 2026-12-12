@@ -14,7 +14,7 @@
 html, body, #root { height: 100%; margin: 0; }
 a { color: var(--accent); }
 
-button, input, select {
+button, input, select, textarea {
   font: inherit;
   color: var(--text);
   background: var(--panel);
@@ -327,27 +327,8 @@ button.danger:hover:not(:disabled) { border-color: #e07a6a; }
 .markdown th { background: #1f2126; }
 .markdown hr { border: none; border-top: 1px solid var(--border); margin: 1.2em 0; }
 .markdown img { max-width: 100%; }
-.object-link {
-  color: var(--accent);
-  text-decoration: none;
-  border-bottom: 1px dashed var(--accent);
-}
-.object-link:hover { background: rgb(201 164 92 / 0.15); }
-.object-link.dead { color: #e07a6a; border-bottom: none; text-decoration: line-through; cursor: help; }
-.backlinks { margin-top: 1.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
-.backlinks h3 { margin: 0 0 0.4rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-.backlinks ul { margin: 0; padding-left: 1.1rem; }
-.note-editor { border: 1px solid var(--border); border-radius: 4px; overflow: hidden; font-size: 0.92rem; }
-.note-editor .cm-editor { background: #1b1d21; }
-.note-editor .cm-editor.cm-focused { outline: 1px solid var(--accent); }
-.cm-object-link {
-  color: var(--accent);
-  background: rgb(201 164 92 / 0.15);
-  border-radius: 3px;
-  padding: 0 0.3em;
-}
-.cm-object-link.dead { color: #e07a6a; text-decoration: line-through; background: rgb(224 122 106 / 0.12); }
-.note-label { margin-bottom: -0.5rem; }
+.description { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.description-input { resize: vertical; min-height: 6rem; font: inherit; }
 
 /* Einklappbare Liste */
 .collapsible-list { border: 1px solid var(--border); border-radius: 4px; padding: 0.3rem 0.6rem; }

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import JSZip from "jszip";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test";
-import { addMarker, createMap, editObject, EXPORT_V1, readStore, save, sidebar, typeNote } from "./helpers";
+import { addMarker, createMap, editObject, fillDescription, readStore, save, sidebar } from "./helpers";
 
 /** Klickt „Daten exportieren“ und speichert die ZIP im Ausgabeordner des Tests. */
 async function exportData(page: Page, saveTo: (name: string) => string) {
@@ -25,7 +25,7 @@ test("Export enthält alle Karten; Import in einen leeren Browser über den Will
   await addMarker(page, { name: "Rabenfels" });
   await addMarker(page, { dx: 100, name: "Hafen" });
   await editObject(page, "Rabenfels");
-  await typeNote(page, ["# Burg\n\nNahe ", { link: "Haf" }]);
+  await fillDescription(page, "Burg\nNahe dem Hafen");
   await save(page);
 
   // Export aus der Kartenansicht enthält trotzdem alle Karten.
@@ -44,9 +44,12 @@ test("Export enthält alle Karten; Import in einen leeren Browser über den Will
   await fresh.getByRole("button", { name: "Schließen" }).click();
   await expect(fresh.getByRole("status")).toContainText("✓ Exportiert");
 
-  const notes = async (p: Page) =>
-    (await readStore<{ id: string; note: string }>(p, "objects")).sort((a, b) => a.id.localeCompare(b.id)).map((o) => [o.id, o.note]);
-  expect(await notes(fresh)).toEqual(await notes(page));
+  const descriptions = async (p: Page) =>
+    (await readStore<{ id: string; description: string }>(p, "objects"))
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .map((o) => [o.id, o.description]);
+  expect(await descriptions(fresh)).toEqual(await descriptions(page));
+  expect((await descriptions(fresh)).map(([, d]) => d)).toContain("Burg\nNahe dem Hafen");
 });
 
 test("Kartenansicht hat keinen Export einzelner Karten mehr", async ({ page }) => {
@@ -55,20 +58,23 @@ test("Kartenansicht hat keinen Export einzelner Karten mehr", async ({ page }) =
   await expect(sidebar(page).getByRole("button", { name: "Exportieren", exact: true })).toHaveCount(0);
 });
 
-test("Import mit vorhandenen Daten fragt nach und ersetzt dann alles", async ({ page }) => {
+test("Import mit vorhandenen Daten fragt nach und ersetzt dann alles", async ({ page }, testInfo) => {
+  await createMap(page, { name: "Burg Rabenfels" });
+  await createMap(page, { name: "Westmark" });
+  const exported = await exportData(page, (name) => testInfo.outputPath(name));
   await createMap(page, { name: "Lokale Karte" });
   await page.goto("/");
 
   // Abbrechen lässt alles unverändert.
-  await chooseImportFile(page, page.getByRole("button", { name: "Importieren" }).first(), EXPORT_V1);
+  await chooseImportFile(page, page.getByRole("button", { name: "Importieren" }).first(), exported);
   let confirm = page.getByRole("alertdialog", { name: "Alle Daten ersetzen?" });
   await expect(confirm).toContainText("Alle vorhandenen Daten werden durch den Export vom");
   await expect(confirm).toContainText("Inhalt: 2 Karten");
   await confirm.getByRole("button", { name: "Abbrechen" }).click();
-  expect((await readStore<{ name: string }>(page, "maps")).map((m) => m.name)).toEqual(["Lokale Karte"]);
+  expect((await readStore<{ name: string }>(page, "maps")).map((m) => m.name)).toContain("Lokale Karte");
 
   // Bestätigen ersetzt alles.
-  await chooseImportFile(page, page.getByRole("button", { name: "Importieren" }).first(), EXPORT_V1);
+  await chooseImportFile(page, page.getByRole("button", { name: "Importieren" }).first(), exported);
   confirm = page.getByRole("alertdialog", { name: "Alle Daten ersetzen?" });
   await confirm.getByRole("button", { name: "Importieren" }).click();
   await expect(page.getByRole("dialog", { name: "Import abgeschlossen" })).toContainText("2 Karten importiert.");

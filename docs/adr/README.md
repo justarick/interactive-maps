@@ -21,7 +21,7 @@ sich eine Entscheidung, entsteht ein neuer ADR, und der alte wird auf
 | [0012](0012-formatstabilitaet-ab-1-0.md) | Formatstabilität erst ab 1.0 | akzeptiert |
 | [0013](0013-spieler-ansicht.md) | Spieler-Ansicht über BroadcastChannel, Spieler-Schalter ohne „Bearbeiten“ | akzeptiert, Umsetzung offen |
 | [0014](0014-github-pages-mit-hash-router.md) | Auslieferung über GitHub Pages mit Hash-Router | akzeptiert, Umsetzung offen |
-| [0015](0015-kurzbeschreibung-statt-notizen.md) | Kurzbeschreibung statt Markdown-Notizen mit Links | akzeptiert, Umsetzung offen |
+| [0015](0015-kurzbeschreibung-statt-notizen.md) | Kurzbeschreibung statt Markdown-Notizen mit Links | akzeptiert |
 
 ## Vorlage
 

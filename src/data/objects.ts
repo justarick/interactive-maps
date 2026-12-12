@@ -31,7 +31,7 @@ export async function createObject(
     layerIds,
     color: DEFAULT_COLOR,
     visible: true,
-    note: "",
+    description: "",
     showLabel: false,
     createdAt: now,
     updatedAt: now,

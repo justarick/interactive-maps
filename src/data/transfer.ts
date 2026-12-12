@@ -8,15 +8,15 @@ import { APP_VERSION } from "../version";
 /**
  * Export/Import als ZIP:
  *   manifest.json                       Format, Formatversion, App-Version, Karten
- *   maps/<slug>/map.json                Karte, Ebenen, Objekte (Notizen als Dateiverweis)
+ *   maps/<slug>/map.json                Karte, Ebenen, Objekte samt Kurzbeschreibung
  *   maps/<slug>/image.<ext>             Kartenbild im Original
- *   maps/<slug>/notes/<slug>.md         eine Markdown-Datei pro Objekt
  * Vorschaubilder werden beim Import neu erzeugt.
  *
  * Exportiert wird immer alles, ein Import ersetzt alle Daten (ADR 0010).
+ * Vor 1.0 lassen sich nur Exporte im aktuellen Format importieren (ADR 0012).
  */
 export const FORMAT = "interactive-maps";
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 
 interface Manifest {
   format: typeof FORMAT;
@@ -27,12 +27,10 @@ interface Manifest {
   maps: { id: string; name: string; folder: string }[];
 }
 
-type ExportedObject = Omit<MapObject, "note"> & { noteFile?: string };
-
 interface MapFile {
   map: Omit<MapRecord, "imageId" | "thumbnailId"> & { imageFile: string; imageType: string };
   layers: Layer[];
-  objects: ExportedObject[];
+  objects: MapObject[];
 }
 
 // ---------------------------------------------------------------- Fortschritt
@@ -47,9 +45,8 @@ export type OnProgress = (progress: TransferProgress) => void;
 
 const noProgress: OnProgress = () => {};
 
-/** Beschriftung eines Datensatzes, z. B. „Westmark · Notiz „Rabenfels““. */
+/** Beschriftung eines Datensatzes, z. B. „Westmark · Kartenbild“. */
 export const recordLabel = (mapName: string, part: string) => `${mapName} · ${part}`;
-const noteLabel = (mapName: string, objectName: string) => recordLabel(mapName, `Notiz „${objectName}“`);
 
 // ---------------------------------------------------------------- Export
 
@@ -116,19 +113,11 @@ export async function exportAll(onProgress: OnProgress = noProgress): Promise<Ex
     zip.file(`${folder}/${imageFile}`, image.blob);
     labels.set(`${folder}/${imageFile}`, recordLabel(map.name, "Kartenbild"));
 
-    const exportedObjects: ExportedObject[] = objects.map(({ note, ...rest }) => {
-      if (!note.trim()) return rest;
-      const noteFile = `notes/${slugify(rest.name)}-${shortId(rest.id)}.md`;
-      zip.file(`${folder}/${noteFile}`, note);
-      labels.set(`${folder}/${noteFile}`, noteLabel(map.name, rest.name));
-      return { ...rest, noteFile };
-    });
-
     const { imageId: _i, thumbnailId: _t, ...mapData } = map;
     const file: MapFile = {
       map: { ...mapData, imageFile, imageType },
       layers,
-      objects: exportedObjects,
+      objects,
     };
     zip.file(`${folder}/map.json`, JSON.stringify(file, null, 2));
     labels.set(`${folder}/map.json`, recordLabel(map.name, "Ebenen und Objekte"));
@@ -196,6 +185,12 @@ export async function readImport(file: Blob, onProgress: OnProgress = noProgress
   if (typeof manifest.version !== "number" || manifest.version > FORMAT_VERSION) {
     fail(`Das Export-Format (Version ${manifest.version}) ist neuer als diese App (Version ${FORMAT_VERSION}).`);
   }
+  if (manifest.version < FORMAT_VERSION) {
+    fail(
+      `Der Export stammt von einer älteren Version der App (Format ${manifest.version}) und lässt sich nicht mehr importieren. ` +
+        `Diese App liest nur Format ${FORMAT_VERSION}.`,
+    );
+  }
   if (!Array.isArray(manifest.maps) || manifest.maps.length === 0) fail("Der Export enthält keine Karten.");
 
   const maps: ImportedMap[] = [];
@@ -215,14 +210,10 @@ export async function readImport(file: Blob, onProgress: OnProgress = noProgress
     if (!imageEntry) fail(`Das Kartenbild ${folder}/${data.map.imageFile} fehlt.`);
     report(0.2, recordLabel(name, "Kartenbild"));
     const image = new Blob([await imageEntry.async("arraybuffer")], { type: data.map.imageType });
-
-    const objects: MapObject[] = [];
-    for (const [i, { noteFile, ...obj }] of data.objects.entries()) {
-      const noteEntry = noteFile ? zip.file(`${folder}/${noteFile}`) : null;
-      if (noteEntry) report(0.4 + (0.6 * i) / data.objects.length, noteLabel(name, obj.name));
-      const note = noteEntry ? await noteEntry.async("string") : "";
-      objects.push({ ...obj, note } as MapObject);
-    }
+    const objects = data.objects.map((o) => ({
+      ...o,
+      description: typeof o.description === "string" ? o.description : "",
+    }));
 
     const { imageFile: _f, imageType: _t, ...mapData } = data.map;
     const map: MapRecord = { ...mapData, imageId: "", thumbnailId: "" };

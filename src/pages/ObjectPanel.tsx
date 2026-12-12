@@ -3,10 +3,6 @@ import { Link } from "react-router-dom";
 import { DEFAULT_COLOR, type Layer, type MapObject, type MapRecord } from "../data/types";
 import { ICONS, getIcon } from "../map/icons";
 import { pinSvg } from "../map/markerIcon";
-import { findBacklinks } from "../domain/links";
-import { NoteEditor } from "../notes/NoteEditor";
-import { NoteView } from "../notes/NoteView";
-import type { ObjectIndex } from "../notes/objectIndex";
 import { LayerCheckboxes } from "./LayerCheckboxes";
 
 interface Props {
@@ -19,9 +15,6 @@ interface Props {
   maps: MapRecord[];
   /** Namen anderer Objekte dieser Karte (für den Duplikat-Hinweis). */
   otherNames: Set<string>;
-  /** Kartenübergreifender Objekt-Index für Links und Rückverweise. */
-  index: ObjectIndex;
-  onOpenObject: (id: string) => void;
   onStartEdit: () => void;
   onChange: (next: MapObject) => void;
   onSave: () => Promise<void>;
@@ -38,10 +31,7 @@ export function ObjectPanel(props: Props) {
   );
 }
 
-function ReadView({ object, layers, maps, index, onOpenObject, onStartEdit, onDelete, onClose }: Props) {
-  const backlinks = findBacklinks(index.objects, object.id).sort((a, b) =>
-    a.name.localeCompare(b.name, "de"),
-  );
+function ReadView({ object, layers, maps, onStartEdit, onDelete, onClose }: Props) {
   const objLayers = layers.filter((l) => object.layerIds.includes(l.id));
   const linkedMap =
     object.kind === "marker" && object.linkedMapId
@@ -72,30 +62,9 @@ function ReadView({ object, layers, maps, index, onOpenObject, onStartEdit, onDe
       )}
 
       <div className="panel-body">
-        <NoteView markdown={object.note} index={index} onOpenObject={onOpenObject} />
-        {backlinks.length > 0 && (
-          <section className="backlinks">
-            <h3>Erwähnt in</h3>
-            <ul>
-              {backlinks.map((b) => {
-                const otherMap = b.mapId !== object.mapId ? index.mapsById.get(b.mapId) : undefined;
-                return (
-                  <li key={b.id}>
-                    <a
-                      href="#"
-                      className="object-link"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onOpenObject(b.id);
-                      }}
-                    >
-                      {b.name}
-                    </a>
-                    {otherMap && <span className="muted"> · {otherMap.name}</span>}
-                  </li>
-                );
-              })}
-            </ul>
+        {object.description.trim() && (
+          <section className="description" aria-label="Kurzbeschreibung">
+            {object.description}
           </section>
         )}
       </div>
@@ -114,7 +83,6 @@ function EditView({
   layers,
   maps,
   otherNames,
-  index,
   onChange,
   onSave,
   onCancel,
@@ -254,15 +222,16 @@ function EditView({
             </p>
           </>
         )}
-        <label className="note-label">
-          Notiz (Markdown)
+        <label>
+          Kurzbeschreibung
+          <textarea
+            className="description-input"
+            rows={5}
+            value={editing.description}
+            onChange={(e) => onChange({ ...editing, description: e.target.value })}
+            placeholder="Nur für dich sichtbar. Ausführliches gehört nach Obsidian."
+          />
         </label>
-        <NoteEditor
-          value={editing.note}
-          onChange={(note) => onChange({ ...editing, note })}
-          index={index}
-          selfId={editing.id}
-        />
         {error && <p className="error">{error}</p>}
       </div>
 

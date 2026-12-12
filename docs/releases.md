@@ -23,7 +23,9 @@ Hebt ein Release Schema oder Format an, steht das im Changelog.
 | MINOR | neuer Funktion | Undo/Redo |
 | PATCH | Fehlerbehebung | Editor-Höhe korrigiert |
 
-Solange die Version mit `0.` beginnt, gilt die App als im Aufbau.
+Solange die Version mit `0.` beginnt, gilt die App als im Aufbau. Bis 1.0
+dürfen Schema und Export-Format auch in einer MINOR-Version inkompatibel
+wechseln ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)).
 
 ## Ablauf eines Releases
 

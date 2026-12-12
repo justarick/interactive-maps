@@ -5,13 +5,13 @@ import { db } from "../data/db";
 import { useImageUrl } from "../data/useBlobUrl";
 import type { MapRecord } from "../data/types";
 import { search, type SearchHit } from "../domain/search";
-import { useObjectIndex } from "../notes/objectIndex";
 import { ExportControls } from "./ExportControls";
 import type { HandbookState } from "./HandbookPage";
 import { ImportDialogs } from "./ImportDialog";
 import { NewMapDialog } from "./NewMapDialog";
 import { SearchResults } from "./SearchResults";
 import { useSearchKeys } from "./useSearchKeys";
+import { useObjectIndex } from "./useObjectIndex";
 import { useTransfer } from "./useTransfer";
 import { APP_VERSION } from "../version";
 
@@ -50,7 +50,7 @@ export function OverviewPage() {
     return search(
       query,
       index.objects.filter((o) => mapIds.has(o.mapId)),
-      { maps: inWorld, nameOf: (id) => index.byId.get(id)?.name },
+      { maps: inWorld },
     );
   }, [maps, index, query, world]);
 

@@ -5,11 +5,10 @@ import { expect, type Locator, type Page } from "@playwright/test";
 export const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
 export const IMAGE_WIDE = path.join(FIXTURES, "karte-1600x1000.png");
 export const IMAGE_SQUARE = path.join(FIXTURES, "karte-900x900.png");
-export const EXPORT_V1 = path.join(FIXTURES, "export-v1.zip");
 
 export const sidebar = (page: Page) => page.getByRole("complementary", { name: "Seitenleiste" });
 export const panel = (page: Page) => page.getByRole("complementary", { name: "Objekt-Panel" });
-export const noteEditor = (page: Page) => panel(page).locator(".cm-content");
+export const descriptionField = (page: Page) => panel(page).getByLabel("Kurzbeschreibung");
 export const tool = (page: Page, name: "Marker" | "Polygon" | "Rechteck" | "Kreis") =>
   page.getByRole("toolbar", { name: "Zeichenwerkzeuge" }).getByRole("button", { name });
 
@@ -89,24 +88,9 @@ export async function editObject(page: Page, name: string) {
   await panel(page).getByRole("button", { name: "Bearbeiten" }).click();
 }
 
-/** Tippt in den Notiz-Editor; `{ link: "Rab" }` wählt per [[-Autovervollständigung ein Objekt. */
-export async function typeNote(page: Page, parts: (string | { link: string })[]) {
-  const editor = noteEditor(page);
-  await editor.scrollIntoViewIfNeeded();
-  await editor.click();
-  for (const part of parts) {
-    if (typeof part === "string") {
-      await page.keyboard.type(part);
-    } else {
-      await page.keyboard.type(`[[${part.link}`);
-      const tooltip = page.locator(".cm-tooltip-autocomplete");
-      await expect(tooltip.locator('li[aria-selected="true"]')).toContainText(part.link);
-      // CodeMirror ignoriert Auswahl-Tasten in den ersten 75 ms nach dem Öffnen (interactionDelay).
-      await page.waitForTimeout(100);
-      await page.keyboard.press("Enter");
-      await expect(tooltip).toBeHidden();
-    }
-  }
+/** Füllt im Bearbeiten-Modus die Kurzbeschreibung. */
+export async function fillDescription(page: Page, text: string) {
+  await descriptionField(page).fill(text);
 }
 
 export async function save(page: Page) {

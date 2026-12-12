@@ -10,7 +10,7 @@ Datei pro Eintrag, damit jede Idee bis zur Spezifikation reifen kann.
 | [0001](0001-datensicherung-als-prozess.md) | Datensicherung als Prozess | Feature | Umgesetzt (0.3.0) |
 | [0002](0002-wiki.md) | Wiki statt Notizen | Epic | Verworfen |
 | [0003](0003-spieler-ansicht.md) | Präsentation am Tisch | Epic | Geplant (1.0.0) |
-| [0004](0004-kurzbeschreibung.md) | Notizen werden Kurzbeschreibung | Feature | Geplant (1.0.0) |
+| [0004](0004-kurzbeschreibung.md) | Notizen werden Kurzbeschreibung | Feature | Umgesetzt (noch nicht veröffentlicht) |
 | [0005](0005-github-page.md) | Veröffentlichung als GitHub Page | Epic | Geplant (1.0.0) |
 | [0006](0006-kampagnen-recap.md) | Kampagnen-Recap | Epic | Idee |
 | [0007](0007-eine-ebene-pro-objekt.md) | Genau eine Ebene pro Objekt | Feature | Geplant (1.0.0) |

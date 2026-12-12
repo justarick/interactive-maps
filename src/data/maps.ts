@@ -114,7 +114,6 @@ export async function updateMap(
 /**
  * Löscht eine Karte mit Bild, Ebenen und Objekten.
  * Marker anderer Karten, die auf diese Karte verweisen, verlieren die Verknüpfung.
- * Notiz-Links aus anderen Karten bleiben stehen und werden als tote Links angezeigt.
  */
 export async function deleteMap(map: MapRecord): Promise<void> {
   await db.transaction("rw", [db.maps, db.images, db.layers, db.objects], async () => {

@@ -1,7 +1,7 @@
 # 0004 – Notizen werden Kurzbeschreibung
 
 - **Art:** Feature
-- **Status:** Geplant
+- **Status:** Umgesetzt (noch nicht veröffentlicht)
 - **Zielversion:** 1.0.0
 
 ## Problem / Ziel
@@ -70,4 +70,14 @@ Feldname `description`.
 
 ## Stand
 
-Geplant am 2026-12-12. Erster Schritt auf dem Weg zu 1.0.
+Umgesetzt am 2026-12-12, steht im Changelog unter `[Unreleased]`. Beim
+nächsten Release den Status auf „Umgesetzt (Version)“ setzen.
+
+- Datenbank-Schema 3 (Migration in `src/data/db.ts`, Umwandlung in
+  `src/domain/legacyNotes.ts`), Export-Format 2.
+- `src/notes/` und `src/domain/links.ts` entfernt; der Objekt-Index liegt
+  jetzt in `src/pages/useObjectIndex.ts`.
+- CodeMirror-Pakete deinstalliert.
+- `e2e/fixtures/export-v1.zip` und `e2e/links.spec.ts` entfernt; der Test
+  „Marker mit verlinkter Karte öffnet diese Karte“ steht jetzt in
+  `e2e/maps.spec.ts`.

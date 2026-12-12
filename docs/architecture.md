@@ -26,26 +26,25 @@ Benutzeraktion ──► src/data/* (schreibt in IndexedDB)
 | Ordner | Zuständigkeit | Abhängigkeiten |
 |---|---|---|
 | `src/data/` | Datenmodell (`types.ts`), Datenbank (`db.ts`), Schreiboperationen pro Bereich (`maps.ts`, `layers.ts`, `objects.ts`), Export/Import (`transfer.ts`) | `domain/` |
-| `src/domain/` | **Reine Funktionen** ohne React, Leaflet oder Datenbank: Sichtbarkeit und Ebenen-Löschplan (`layers.ts`), Namensvorschläge (`naming.ts`), Notiz-Links (`links.ts`), Suche (`search.ts`) | nur `data/types.ts` |
+| `src/domain/` | **Reine Funktionen** ohne React, Leaflet oder Datenbank: Sichtbarkeit und Ebenen-Löschplan (`layers.ts`), Namensvorschläge (`naming.ts`), Suche (`search.ts`), Umwandlung alter Notizen für die Migration (`legacyNotes.ts`) | nur `data/types.ts` |
 | `src/map/` | Alles mit Leaflet: Karte (`MapCanvas`), Objekte zeichnen und bearbeiten (`ObjectsOverlay`), Zeichenwerkzeuge (`DrawToolbar`), zu einem Objekt fliegen (`FocusController`), Koordinaten, Geometrie, Symbole | `data/`, `domain/` |
-| `src/notes/` | Markdown-Anzeige (`NoteView`), Editor (`NoteEditor`), remark-Plugin für Links, kartenübergreifender Objekt-Index (`objectIndex.ts`) | `data/`, `domain/` |
-| `src/pages/` | Seiten (`OverviewPage`, `MapPage`), Panels, Dialoge, Hooks für die Oberfläche | alles |
+| `src/pages/` | Seiten (`OverviewPage`, `MapPage`), Panels, Dialoge, Hooks für die Oberfläche, kartenübergreifender Objekt-Index (`useObjectIndex.ts`) | alles |
 | `src/test/` | Setup und Testdaten-Bausteine für Vitest | `data/` |
-| `e2e/` | Browser-Tests (Playwright), Hilfsfunktionen, Testbilder und Beispiel-Export | – |
+| `e2e/` | Browser-Tests (Playwright), Hilfsfunktionen, Testbilder | – |
 
 Neue Fachlogik gehört bevorzugt nach `domain/`, weil sie sich dort ohne Browser
 testen lässt.
 
 ## Datenmodell
 
-Die Dexie-Datenbank `interactive-maps` (Schema-Version 2, siehe `src/data/db.ts`) hat fünf Tabellen:
+Die Dexie-Datenbank `interactive-maps` (Schema-Version 3, siehe `src/data/db.ts`) hat fünf Tabellen:
 
 | Tabelle | Inhalt | Indizes |
 |---|---|---|
 | `maps` | `MapRecord`: Name, Welt, Bildmaße, Verweise auf Bild und Vorschaubild, aktive Ebene | `id`, `world`, `updatedAt` |
 | `images` | `{ id, blob }`: Kartenbilder und Vorschaubilder, getrennt, damit Kartenlisten leicht bleiben | `id` |
 | `layers` | `Layer`: Name, Reihenfolge (`order`), Sichtbarkeit | `id`, `mapId` |
-| `objects` | `Marker \| Area` (Feld `kind`), mit `layerIds[]`, Farbe, Sichtbarkeit, Markdown-Notiz | `id`, `mapId`, `kind`, `*layerIds` (Multi-Entry) |
+| `objects` | `Marker \| Area` (Feld `kind`), mit `layerIds[]`, Farbe, Sichtbarkeit, Kurzbeschreibung (`description`, Klartext) | `id`, `mapId`, `kind`, `*layerIds` (Multi-Entry) |
 | `settings` | `{ key, value }`: Einstellungen der App, z. B. `lastExportAt`, `lastChangeAt`. Keine Inhalte, wird nicht exportiert | `key` |
 
 Wichtige Regeln:
@@ -101,14 +100,14 @@ und rendert es mit react-markdown. Überschriften bekommen Anker wie bei GitHub
 ## Kartenseite (`MapPage`)
 
 `MapPage` koordiniert alles auf einer Karte. Die Route rendert sie mit
-`key={mapId}`, sodass ein Kartenwechsel (z. B. über einen Notiz-Link) eine
+`key={mapId}`, sodass ein Kartenwechsel (z. B. über eine verlinkte Karte) eine
 frische Instanz erzeugt.
 
 ### Zustand
 
 | Zustand | Wo | Bedeutung |
 |---|---|---|
-| ausgewähltes Objekt | URL-Parameter `?obj=<id>` | Deep-Links aus Suche und Notiz-Links öffnen direkt das richtige Objekt |
+| ausgewähltes Objekt | URL-Parameter `?obj=<id>` | Treffer der globalen Suche öffnen direkt das richtige Objekt |
 | `draft` | React-State | frisch gezeichnete Geometrie, die auf Name und Ebenen im `CreateObjectDialog` wartet |
 | `editing` | React-State | vollständige, ungespeicherte Kopie des bearbeiteten Objekts ([ADR 0006](adr/0006-bearbeiten-modus-speichern-abbrechen.md)) |
 | `focus` | React-State `{ id, nonce }` | Auftrag an den `FocusController`, zu einem Objekt zu fliegen; `nonce` erlaubt wiederholtes Fokussieren |
@@ -153,33 +152,31 @@ die Bearbeitung als *dirty*. Dann
   `createBrowserRouter` statt `<BrowserRouter>`),
 - warnt `beforeunload` beim Schließen des Tabs.
 
-## Notizen und Links
+## Kurzbeschreibung
 
-Links werden als `[[ID|Name]]` gespeichert
-([ADR 0005](adr/0005-notiz-links-als-id.md)). Beteiligte Bausteine:
-
-- `domain/links.ts`: Muster (`LINK_PATTERN`), Parsen, Rückverweise,
-  Aktualisieren der Rückfall-Namen beim Speichern.
-- `notes/objectIndex.ts`: `useObjectIndex()` liefert alle Objekte und Karten
-  aller Karten als Maps für schnelle Auflösung.
-- `notes/remarkObjectLinks.ts`: remark-Plugin, wandelt Links in Text-Knoten in
-  `#obj:<id>`-Links um. Code bleibt unberührt.
-- `notes/NoteView.tsx`: rendert Objekt-Links mit aktuellem Namen und tote Links.
-- `notes/NoteEditor.tsx`: CodeMirror mit Autovervollständigung nach `[[` und
-  Chips anstelle der rohen IDs (`Decoration.replace` + `atomicRanges`).
+Jedes Objekt hat ein Feld `description` mit Klartext
+([ADR 0015](adr/0015-kurzbeschreibung-statt-notizen.md)). Das Objekt-Panel
+zeigt es mit `white-space: pre-wrap` an und bearbeitet es in einem
+`<textarea>`. Links zwischen Objekten gibt es nicht mehr. Die Migration auf
+Schema 3 ersetzt alte Notiz-Links durch ihren Namen
+(`domain/legacyNotes.ts`).
 
 ## Suche
 
-`domain/search.ts` durchsucht Namen und Notizen. Notizen werden dafür in
-Klartext umgewandelt, Links durch aktuelle Namen ersetzt. Alle Suchbegriffe
-müssen vorkommen, Namens-Treffer werden höher gewichtet. Die Übersicht
+`domain/search.ts` durchsucht nur Objektnamen, keine Kurzbeschreibungen. Alle
+Suchbegriffe müssen vorkommen; exakte Treffer und Treffer am Namensanfang
+stehen vorn. Die Übersicht
 durchsucht zusätzlich Kartennamen und Welten. `useSearchKeys` liefert die
 Tastatursteuerung.
 
 ## Export und Import
 
 `data/transfer.ts`, Formatbeschreibung in
-[ADR 0007](adr/0007-export-als-zip-mit-markdown.md). Ablauf beim Import:
+[ADR 0007](adr/0007-export-als-zip-mit-markdown.md); seit Format 2 steht die
+Kurzbeschreibung in `map.json`, `.md`-Dateien gibt es nicht mehr
+([ADR 0015](adr/0015-kurzbeschreibung-statt-notizen.md)). Vor 1.0 liest
+`readImport` nur das aktuelle Format ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)).
+Ablauf beim Import:
 
 Exportiert wird immer alles (`exportAll`), ein Import ersetzt alle Daten
 ([ADR 0010](adr/0010-datensicherung-als-prozess.md)).

@@ -34,9 +34,9 @@ export function SearchResults({ hits, mapName, note, onOpen, activeIndex }: Prop
                   {extra && <> · {extra}</>}
                 </span>
               </span>
-              {hit.snippet && (
+              {hit.world && (
                 <span className="search-hit-snippet">
-                  <Highlighted text={hit.snippet} terms={hit.terms} />
+                  <Highlighted text={hit.world} terms={hit.terms} />
                 </span>
               )}
             </button>

@@ -12,7 +12,7 @@ import { MapPage } from "./pages/MapPage";
 
 void requestPersistentStorage();
 
-/** Eigener Key pro Karte: Beim Wechsel über einen Notiz-Link startet die Seite frisch. */
+/** Eigener Key pro Karte: Beim Wechsel über einen Suchtreffer oder eine verlinkte Karte startet die Seite frisch. */
 function MapRoute() {
   const { mapId = "" } = useParams();
   return <MapPage key={mapId} mapId={mapId} />;

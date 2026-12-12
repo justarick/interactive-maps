@@ -5,7 +5,7 @@
 
 /** Art einer gespeicherten Änderung. */
 export type ChangeKind =
-  /** Karten, Ebenen, Objekte, Notizen anlegen, bearbeiten oder löschen */
+  /** Karten, Ebenen, Objekte anlegen, bearbeiten oder löschen */
   | "content"
   /** Auge eines Objekts oder einer Ebene */
   | "visibility"

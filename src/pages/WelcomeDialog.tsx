@@ -15,7 +15,7 @@ export function WelcomeDialog({ status, onHandbook, onImport, onClose }: Props) 
         <h2>Willkommen bei Interactive Maps</h2>
         <p>
           Hier verwaltest du Karten für deine Spielwelten: Bild hochladen, Marker und Areas auf
-          Ebenen setzen, Notizen schreiben und verlinken.
+          Ebenen setzen und mit Kurzbeschreibungen versehen.
         </p>
         <p>
           <strong>Wichtig: Deine Daten liegen nur in diesem Browser.</strong> Löscht der Browser

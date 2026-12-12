@@ -1,20 +1,17 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useBlocker, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useBlocker, useSearchParams } from "react-router-dom";
 import { db } from "../data/db";
 import { createObject, deleteObject, DEFAULT_NAMES, saveObject, type Draft } from "../data/objects";
 import { useImageUrl } from "../data/useBlobUrl";
 import type { AreaShape, MapObject, Point } from "../data/types";
 import { isObjectVisible, sortLayers } from "../domain/layers";
 import { search, type SearchHit } from "../domain/search";
-import { findBacklinks, refreshLinkNames } from "../domain/links";
 import { suggestName } from "../domain/naming";
 import { DrawToolbar } from "../map/DrawToolbar";
 import { FocusController, type FocusRequest } from "../map/FocusController";
 import { MapCanvas } from "../map/MapCanvas";
 import { ObjectsOverlay } from "../map/ObjectsOverlay";
-import { useObjectIndex, type ObjectIndex } from "../notes/objectIndex";
-import { CollapsibleList } from "./CollapsibleList";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { CreateObjectDialog } from "./CreateObjectDialog";
 import { LayerTree } from "./LayerTree";
@@ -23,11 +20,11 @@ import { SearchResults } from "./SearchResults";
 import { useSearchKeys } from "./useSearchKeys";
 import { ExportControls } from "./ExportControls";
 import { ObjectPanel } from "./ObjectPanel";
+import { useObjectIndex } from "./useObjectIndex";
 
 const NO_OBJECTS: MapObject[] = [];
 
 export function MapPage({ mapId }: { mapId: string }) {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const index = useObjectIndex();
   const map = useLiveQuery(() => db.maps.get(mapId), [mapId], null);
@@ -42,7 +39,7 @@ export function MapPage({ mapId }: { mapId: string }) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [query, setQuery] = useState("");
-  // Beim Öffnen mit ?obj=… direkt auf das Objekt fokussieren (z. B. aus Suche oder Notiz-Link).
+  // Beim Öffnen mit ?obj=… direkt auf das Objekt fokussieren (z. B. aus der Suche in der Übersicht).
   const [focus, setFocus] = useState<FocusRequest | null>(() => {
     const id = searchParams.get("obj");
     return id ? { id, nonce: 0 } : null;
@@ -85,21 +82,8 @@ export function MapPage({ mapId }: { mapId: string }) {
     },
     [setSelected],
   );
-  /** Notiz-Link oder Rückverweis: ggf. Kartenwechsel, dann Fokus + Panel. */
-  const openObject = useCallback(
-    (id: string) => {
-      const target = index.byId.get(id);
-      if (!target) return;
-      if (target.mapId === mapId) selectAndFocus(id);
-      else navigate(`/map/${target.mapId}?obj=${id}`);
-    },
-    [index, mapId, navigate, selectAndFocus],
-  );
   // Suche nur über die Objekte dieser Karte.
-  const hits = useMemo(
-    () => search(query, objects, { nameOf: (id) => index.byId.get(id)?.name }),
-    [query, objects, index],
-  );
+  const hits = useMemo(() => search(query, objects), [query, objects]);
   const openHit = (hit: SearchHit) => {
     if (!editing) selectAndFocus(hit.id);
   };
@@ -225,17 +209,10 @@ export function MapPage({ mapId }: { mapId: string }) {
           layers={layers}
           maps={allMaps}
           otherNames={otherNames}
-          index={index}
-          onOpenObject={openObject}
           onStartEdit={() => setEditing(selected)}
           onChange={setEditing}
           onSave={async () => {
-            if (editing) {
-              const note = refreshLinkNames(editing.note, (id) =>
-                id === editing.id ? editing.name : index.byId.get(id)?.name,
-              );
-              await saveObject({ ...editing, note });
-            }
+            if (editing) await saveObject(editing);
             setEditing(null);
           }}
           onCancel={() => (dirty ? setConfirmDiscard(true) : setEditing(null))}
@@ -273,10 +250,8 @@ export function MapPage({ mapId }: { mapId: string }) {
           }}
         >
           <p>
-            {confirmDelete.kind === "marker" ? "Der Marker" : "Die Area"} wird samt Notiz endgültig
-            gelöscht.
+            {confirmDelete.kind === "marker" ? "Der Marker" : "Die Area"} wird endgültig gelöscht.
           </p>
-          <DeleteBacklinks target={confirmDelete} index={index} />
         </ConfirmDialog>
       )}
 
@@ -311,33 +286,5 @@ export function MapPage({ mapId }: { mapId: string }) {
         </ConfirmDialog>
       )}
     </div>
-  );
-}
-
-/** Notizen, die auf ein zu löschendes Objekt verlinken (danach tote Links). */
-function DeleteBacklinks({ target, index }: { target: MapObject; index: ObjectIndex }) {
-  const backlinks = findBacklinks(index.objects, target.id);
-  if (backlinks.length === 0) return null;
-  return (
-    <>
-      <p>
-        {backlinks.length === 1
-          ? "1 Notiz verlinkt auf dieses Objekt."
-          : `${backlinks.length} Notizen verlinken auf dieses Objekt.`}{" "}
-        Diese Links werden danach als tote Links angezeigt.
-      </p>
-      <CollapsibleList
-        summary="Betroffene Notizen anzeigen"
-        items={backlinks.map((b) => ({
-          key: b.id,
-          content: (
-            <>
-              {b.name}
-              <span className="muted"> · {index.mapsById.get(b.mapId)?.name ?? "?"}</span>
-            </>
-          ),
-        }))}
-      />
-    </>
   );
 }

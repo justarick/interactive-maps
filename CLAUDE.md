@@ -29,7 +29,7 @@ Lokale Browser-App (kein Server) für Pen-&-Paper-Karten. Alle Daten liegen in I
 - Geoman läuft im Opt-in-Modus: Jeder Layer, der mit Geoman arbeiten soll, auch die Karte selbst, braucht `pmIgnore: false`.
 - Kind-Effekte laufen vor Eltern-Effekten. Was die Karten-Kinder brauchen (z. B. einen Bildausschnitt), setzt `MapCanvas` direkt beim Erzeugen der Karte.
 - Ein Schema-Wechsel braucht `db.version(n)` mit Migration und eine Prüfung von `FORMAT_VERSION` in `src/data/transfer.ts`.
-- Formularfelder im Objekt-Panel nicht schrumpfen lassen (`flex-shrink: 0`), sonst fällt der Notiz-Editor auf 0 px Höhe zusammen.
+- Formularfelder im Objekt-Panel nicht schrumpfen lassen (`flex-shrink: 0`), sonst fällt das Feld der Kurzbeschreibung auf 0 px Höhe zusammen.
 
 ## Prüfen
 
@@ -38,4 +38,4 @@ Nach jeder Änderung `npm run typecheck`, `npm run test:run` und `npm run test:e
 - Fehler zuerst mit einem Test nachstellen, der rot wird, dann beheben.
 - Neue Logik in `src/domain/` bekommt Unit-Tests, neue Schreibfunktionen in `src/data/` Integrationstests, neue sichtbare Abläufe einen E2E-Test in `e2e/`.
 - Neue Symbol-Buttons und Dialoge bekommen ein `aria-label`: Die E2E-Tests finden Elemente über Rolle und Beschriftung.
-- Vor 1.0 bleiben alte Exporte nicht importierbar (ADR 0012): Bei einem Formatwechsel `FORMAT_VERSION` erhöhen, alte Formate mit klarer Meldung ablehnen, `e2e/fixtures/export-v1.zip` samt Tests entfernen. Ab 1.0 den dann angelegten Fixture-Export nie ersetzen oder neu erzeugen: Er stellt sicher, dass alte Exporte importierbar bleiben.
+- Vor 1.0 bleiben alte Exporte nicht importierbar (ADR 0012): Bei einem Formatwechsel `FORMAT_VERSION` erhöhen und alte Formate mit klarer Meldung ablehnen. Ab 1.0 den dann angelegten Fixture-Export nie ersetzen oder neu erzeugen: Er stellt sicher, dass alte Exporte importierbar bleiben.

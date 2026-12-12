@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
+import { noteToDescription } from "../domain/legacyNotes";
 import type { ImageRecord, Layer, MapObject, MapRecord, Setting } from "./types";
 
 export const db = new Dexie("interactive-maps") as Dexie & {
@@ -20,6 +21,19 @@ db.version(1).stores({
 db.version(2).stores({
   settings: "key",
 });
+
+// v3: Kurzbeschreibung statt Markdown-Notiz (ADR 0015). Links werden durch ihren Namen ersetzt.
+db.version(3)
+  .stores({})
+  .upgrade((tx) =>
+    tx
+      .table("objects")
+      .toCollection()
+      .modify((obj: Record<string, unknown>) => {
+        obj.description = noteToDescription(typeof obj.note === "string" ? obj.note : "");
+        delete obj.note;
+      }),
+  );
 
 /** Name der einzigen Tabelle, die keine Inhalte enthält. */
 export const SETTINGS_TABLE = "settings";

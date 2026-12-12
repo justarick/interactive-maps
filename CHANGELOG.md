@@ -6,6 +6,23 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+### Geändert
+
+- Notizen werden zur **Kurzbeschreibung**: Klartext mit Zeilenumbrüchen, nur im
+  Objekt-Panel sichtbar, bearbeitet in einem einfachen Textfeld. Vorhandene
+  Notizen werden übernommen, Links darin durch den Namen ersetzt.
+- Die Suche (Übersicht und Karte) findet Objekte nur noch über den Namen.
+  Karten findet die Übersicht weiter über Name und Welt.
+- Export-Format 2: Die Kurzbeschreibung steht in `map.json`, `.md`-Dateien
+  entfallen. Datenbank-Schema 3.
+
+### Entfernt
+
+- Markdown-Notizen, Links zwischen Objekten (`[[…]]`), tote Links und „Erwähnt in“.
+- Hinweise auf verlinkende Notizen in den Lösch-Dialogen.
+- Import von Exporten im Format 1. Vor 1.0 lässt sich nur das aktuelle Format
+  importieren (ADR 0012).
+
 ## [0.4.0] – 2026-12-12
 
 ### Hinzugefügt
