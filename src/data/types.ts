@@ -73,3 +73,9 @@ export type MapObjectKind = MapObject["kind"];
 export const DEFAULT_COLOR = "#808080";
 export const DEFAULT_FILL_OPACITY = 0.3;
 export const DEFAULT_ICON = "pin";
+
+/** Einstellung der App (Schlüssel/Wert); zählt nicht zu den Inhalten und wird nicht exportiert. */
+export interface Setting {
+  key: string;
+  value: unknown;
+}

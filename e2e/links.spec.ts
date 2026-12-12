@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { addMarker, createMap, editObject, panel, save, sidebar, treeObject, typeNote } from "./helpers";
 
 test("Notiz-Links: Autovervollständigung, Umbenennen, Rückverweise, toter Link", async ({ page }) => {

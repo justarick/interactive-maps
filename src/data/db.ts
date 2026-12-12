@@ -1,11 +1,12 @@
 import Dexie, { type EntityTable } from "dexie";
-import type { ImageRecord, Layer, MapObject, MapRecord } from "./types";
+import type { ImageRecord, Layer, MapObject, MapRecord, Setting } from "./types";
 
 export const db = new Dexie("interactive-maps") as Dexie & {
   maps: EntityTable<MapRecord, "id">;
   images: EntityTable<ImageRecord, "id">;
   layers: EntityTable<Layer, "id">;
   objects: EntityTable<MapObject, "id">;
+  settings: EntityTable<Setting, "key">;
 };
 
 db.version(1).stores({
@@ -14,6 +15,20 @@ db.version(1).stores({
   layers: "id, mapId",
   objects: "id, mapId, kind, *layerIds",
 });
+
+// v2: Einstellungen der App (z. B. Zeitpunkt des letzten Exports). Keine Datenmigration nötig.
+db.version(2).stores({
+  settings: "key",
+});
+
+/** Name der einzigen Tabelle, die keine Inhalte enthält. */
+export const SETTINGS_TABLE = "settings";
+
+/**
+ * Tabellen mit Inhalten der App: alle außer den Einstellungen, also auch künftige Tabellen.
+ * Grundlage für „Daten vorhanden“ (Warnung beim Schließen) und für den Import.
+ */
+export const dataTables = () => db.tables.filter((t) => t.name !== SETTINGS_TABLE);
 
 export const newId = () => crypto.randomUUID();
 

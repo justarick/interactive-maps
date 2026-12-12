@@ -1,8 +1,8 @@
 import JSZip from "jszip";
-import { db, newId } from "./db";
+import { dataTables, db, newId } from "./db";
+import { resetAfterImport } from "./exportState";
 import { prepareImage } from "./maps";
 import type { Layer, MapObject, MapRecord } from "./types";
-import { LINK_PATTERN } from "../domain/links";
 import { APP_VERSION } from "../version";
 
 /**
@@ -12,6 +12,8 @@ import { APP_VERSION } from "../version";
  *   maps/<slug>/image.<ext>             Kartenbild im Original
  *   maps/<slug>/notes/<slug>.md         eine Markdown-Datei pro Objekt
  * Vorschaubilder werden beim Import neu erzeugt.
+ *
+ * Exportiert wird immer alles, ein Import ersetzt alle Daten (ADR 0010).
  */
 export const FORMAT = "interactive-maps";
 export const FORMAT_VERSION = 1;
@@ -58,8 +60,14 @@ export function slugify(name: string): string {
 
 const shortId = (id: string) => id.slice(0, 8);
 
-/** Erzeugt eine ZIP-Datei mit den angegebenen Karten. */
-export async function exportMaps(mapIds: string[]): Promise<Blob> {
+export interface ExportResult {
+  blob: Blob;
+  /** Zeitpunkt aus dem Manifest (ISO) */
+  exportedAt: string;
+}
+
+/** Erzeugt eine ZIP-Datei mit allen Daten der App. */
+export async function exportAll(): Promise<ExportResult> {
   const zip = new JSZip();
   const manifest: Manifest = {
     format: FORMAT,
@@ -69,9 +77,8 @@ export async function exportMaps(mapIds: string[]): Promise<Blob> {
     maps: [],
   };
 
-  for (const mapId of mapIds) {
-    const map = await db.maps.get(mapId);
-    if (!map) continue;
+  for (const map of await db.maps.toArray()) {
+    const mapId = map.id;
     const [image, layers, objects] = await Promise.all([
       db.images.get(map.imageId),
       db.layers.where({ mapId }).sortBy("order"),
@@ -102,12 +109,8 @@ export async function exportMaps(mapIds: string[]): Promise<Blob> {
   }
 
   zip.file("manifest.json", JSON.stringify(manifest, null, 2));
-  return zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
-}
-
-export function exportFileName(label: string): string {
-  const date = new Date().toISOString().slice(0, 10);
-  return `${slugify(label)}-${date}.zip`;
+  const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+  return { blob, exportedAt: manifest.exportedAt };
 }
 
 export function downloadBlob(blob: Blob, fileName: string) {
@@ -128,8 +131,6 @@ export interface ImportedMap {
   image: Blob;
   layers: Layer[];
   objects: MapObject[];
-  /** Gibt es bereits eine Karte mit dieser ID? */
-  existing: MapRecord | undefined;
 }
 
 export interface ImportPackage {
@@ -137,8 +138,6 @@ export interface ImportPackage {
   appVersion?: string;
   maps: ImportedMap[];
 }
-
-export type ImportDecision = "overwrite" | "copy";
 
 class ImportError extends Error {}
 
@@ -184,7 +183,7 @@ export async function readImport(file: Blob): Promise<ImportPackage> {
 
     const { imageFile: _f, imageType: _t, ...mapData } = data.map;
     const map: MapRecord = { ...mapData, imageId: "", thumbnailId: "" };
-    maps.push({ map, image, layers: data.layers, objects, existing: await db.maps.get(map.id) });
+    maps.push({ map, image, layers: data.layers, objects });
   }
   return { exportedAt: manifest.exportedAt, appVersion: manifest.appVersion, maps };
 }
@@ -214,97 +213,40 @@ function validateMapFile(data: MapFile, folder: string) {
 }
 
 export interface ImportResult {
-  imported: number;
-  overwritten: number;
-  copied: number;
+  maps: number;
 }
 
 /**
- * Speichert die importierten Karten.
- * - overwrite: die vorhandene Karte (inkl. Ebenen, Objekte, Bilder) wird ersetzt, IDs bleiben.
- * - copy: alle IDs werden neu vergeben; Notiz-Links und "verlinkte Karte" innerhalb des
- *   Imports werden auf die neuen IDs umgeschrieben.
- * Karten ohne Kollision werden unverändert übernommen.
+ * Ersetzt alle Daten der App durch den Inhalt des Exports, in einer Transaktion.
+ * Danach gilt der Stand als exportiert (Zeitpunkt des eingespielten Exports).
  */
-export async function applyImport(
-  pkg: ImportPackage,
-  decisions: Record<string, ImportDecision>,
-): Promise<ImportResult> {
-  // ID-Zuordnung für Kopien (alt → neu), über alle Karten des Imports hinweg.
-  const idMap = new Map<string, string>();
-  const copying = pkg.maps.filter((m) => m.existing && decisions[m.map.id] === "copy");
-  for (const m of copying) {
-    idMap.set(m.map.id, newId());
-    for (const l of m.layers) idMap.set(l.id, newId());
-    for (const o of m.objects) idMap.set(o.id, newId());
-  }
-  const remap = (id: string) => idMap.get(id) ?? id;
-  const remapNote = (note: string) =>
-    note.replace(LINK_PATTERN, (whole, id: string, name?: string) =>
-      idMap.has(id) ? `[[${idMap.get(id)}${name !== undefined ? `|${name}` : ""}]]` : whole,
-    );
-
+export async function applyImport(pkg: ImportPackage): Promise<ImportResult> {
   // Bilder vorbereiten (Maße + Vorschau) außerhalb der Transaktion.
   const prepared = await Promise.all(pkg.maps.map((m) => prepareImage(m.image)));
-  const result: ImportResult = { imported: 0, overwritten: 0, copied: 0 };
 
-  await db.transaction("rw", [db.maps, db.images, db.layers, db.objects], async () => {
+  await db.transaction("rw", [...dataTables(), db.settings], async () => {
+    await Promise.all(dataTables().map((t) => t.clear()));
     for (const [i, entry] of pkg.maps.entries()) {
-      const decision = entry.existing ? decisions[entry.map.id] ?? "copy" : undefined;
-      const copy = decision === "copy";
-
-      if (decision === "overwrite" && entry.existing) {
-        const old = entry.existing;
-        await db.objects.where({ mapId: old.id }).delete();
-        await db.layers.where({ mapId: old.id }).delete();
-        await db.images.bulkDelete([old.imageId, old.thumbnailId]);
-        await db.maps.delete(old.id);
-      }
-
       const image = prepared[i];
-      const imageId = newId();
-      const thumbnailId = newId();
-      const mapId = copy ? remap(entry.map.id) : entry.map.id;
-      const layers = entry.layers.map((l) => ({ ...l, id: copy ? remap(l.id) : l.id, mapId }));
-      const objects = entry.objects.map((o): MapObject => {
-        const base = {
-          ...o,
-          id: copy ? remap(o.id) : o.id,
-          mapId,
-          layerIds: o.layerIds.map((id) => (copy ? remap(id) : id)),
-          note: remapNote(o.note),
-        };
-        return base.kind === "marker" && base.linkedMapId
-          ? { ...base, linkedMapId: remap(base.linkedMapId) }
-          : base;
-      });
       const map: MapRecord = {
         ...entry.map,
-        id: mapId,
-        name: copy ? `${entry.map.name} (Kopie)` : entry.map.name,
-        imageId,
-        thumbnailId,
+        imageId: newId(),
+        thumbnailId: newId(),
         width: image.width,
         height: image.height,
-        activeLayerId: copy ? remap(entry.map.activeLayerId) : entry.map.activeLayerId,
-        updatedAt: Date.now(),
       };
-      if (!layers.some((l) => l.id === map.activeLayerId)) map.activeLayerId = layers[0].id;
-
-      await db.images.bulkPut([
-        { id: imageId, blob: image.file },
-        { id: thumbnailId, blob: image.thumbnail },
+      if (!entry.layers.some((l) => l.id === map.activeLayerId)) map.activeLayerId = entry.layers[0].id;
+      await db.images.bulkAdd([
+        { id: map.imageId, blob: image.file },
+        { id: map.thumbnailId, blob: image.thumbnail },
       ]);
-      await db.layers.bulkPut(layers);
-      await db.objects.bulkPut(objects);
-      await db.maps.put(map);
-
-      if (decision === "overwrite") result.overwritten++;
-      else if (copy) result.copied++;
-      else result.imported++;
+      await db.layers.bulkAdd(entry.layers.map((l) => ({ ...l, mapId: map.id })));
+      await db.objects.bulkAdd(entry.objects.map((o) => ({ ...o, mapId: map.id })));
+      await db.maps.add(map);
     }
+    await resetAfterImport(pkg.exportedAt || new Date().toISOString());
   });
-  return result;
+  return { maps: pkg.maps.length };
 }
 
 export function isImportError(err: unknown): err is ImportError {

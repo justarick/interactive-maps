@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { addMarker, closePanel, createMap, editObject, IMAGE_SQUARE, readStore, save, sidebar, typeNote } from "./helpers";
 
 test("Leere Übersicht erklärt, warum keine Karten da sein könnten", async ({ page }) => {
@@ -51,7 +51,8 @@ test("Übersicht zeigt die App-Version im Footer ganz unten", async ({ page }) =
   const { version } = JSON.parse(fs.readFileSync("package.json", "utf8")) as { version: string };
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
-  await expect(footer).toHaveText(`Interactive Maps ${version}`);
+  await expect(footer).toContainText(`Interactive Maps ${version}`);
+  await expect(footer.getByRole("link", { name: "Handbuch" })).toBeVisible();
 
   // Wenig Inhalt: Footer schließt mit dem unteren Fensterrand ab.
   const viewport = page.viewportSize()!;

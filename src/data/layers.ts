@@ -1,11 +1,40 @@
-import { db } from "./db";
+import { db, newId } from "./db";
+import { recordChange } from "./exportState";
 import type { Layer } from "./types";
 import { planLayerDeletion, resolveActiveLayerId, type LayerDeletion } from "../domain/layers";
+import { suggestNumberedName } from "../domain/naming";
+
+/** Hängt eine neue Ebene „Ebene n“ unten an. */
+export async function addLayer(mapId: string): Promise<Layer> {
+  const layers = await db.layers.where({ mapId }).sortBy("order");
+  const layer: Layer = {
+    id: newId(),
+    mapId,
+    name: suggestNumberedName("Ebene", layers.map((l) => l.name)),
+    order: (layers.at(-1)?.order ?? -1) + 1,
+    visible: true,
+  };
+  await db.layers.add(layer);
+  await recordChange("content");
+  return layer;
+}
 
 export async function renameLayer(id: string, name: string): Promise<void> {
   const trimmed = name.trim();
   if (!trimmed) throw new Error("Eine Ebene braucht einen Namen.");
   await db.layers.update(id, { name: trimmed });
+  await recordChange("content");
+}
+
+export async function setLayerVisible(id: string, visible: boolean): Promise<void> {
+  await db.layers.update(id, { visible });
+  await recordChange("visibility");
+}
+
+/** Wählt die Ebene, auf der neue Objekte vorausgewählt werden. */
+export async function setActiveLayer(mapId: string, layerId: string): Promise<void> {
+  await db.maps.update(mapId, { activeLayerId: layerId });
+  await recordChange("activeLayer");
 }
 
 /** Speichert eine neue Reihenfolge (Index = order). */
@@ -13,6 +42,7 @@ export async function reorderLayers(orderedIds: string[]): Promise<void> {
   await db.transaction("rw", db.layers, async () => {
     await Promise.all(orderedIds.map((id, order) => db.layers.update(id, { order })));
   });
+  await recordChange("layerOrder");
 }
 
 /**
@@ -43,4 +73,5 @@ export async function deleteLayer(layer: Layer, how: LayerDeletion): Promise<voi
       });
     }
   });
+  await recordChange("content");
 }

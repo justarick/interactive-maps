@@ -5,6 +5,7 @@ Spielwelten verwaltest. Wie du die App installierst und startest, steht in der
 [README](../README.md).
 
 - [Grundbegriffe](#grundbegriffe)
+- [Der Willkommens-Dialog](#der-willkommens-dialog)
 - [Die Übersicht](#die-übersicht)
 - [Eine Karte anlegen](#eine-karte-anlegen)
 - [Die Kartenansicht](#die-kartenansicht)
@@ -15,7 +16,7 @@ Spielwelten verwaltest. Wie du die App installierst und startest, steht in der
 - [Ein- und Ausblenden](#ein--und-ausblenden)
 - [Suchen](#suchen)
 - [Karte bearbeiten, Bild austauschen, Karte löschen](#karte-bearbeiten-bild-austauschen-karte-löschen)
-- [Sichern: Export und Import](#sichern-export-und-import)
+- [Datensicherung](#datensicherung)
 - [Tastenkürzel](#tastenkürzel)
 - [Häufige Fragen](#häufige-fragen)
 
@@ -32,15 +33,34 @@ Spielwelten verwaltest. Wie du die App installierst und startest, steht in der
 
 Ein Objekt kann auf **mehreren Ebenen** gleichzeitig liegen, mindestens auf einer.
 
+## Der Willkommens-Dialog
+
+Wenn du mit der App anfängst, begrüßt sie dich mit einem kurzen Dialog: was die
+App macht, wo deine Daten liegen und dass du sie am Ende jeder Sitzung
+exportieren solltest. Eine Zeile darunter zeigt den aktuellen Stand, z. B.
+„Letzter Export: vor 3 Tagen“ oder „⚠ Noch nie exportiert“.
+
+- **Mehr im Handbuch** öffnet das Kapitel [Datensicherung](#datensicherung).
+- **Importieren** spielt einen Export ein, z. B. nach einem Datenverlust.
+- **Loslegen** schließt den Dialog.
+
+Der Dialog erscheint, wenn noch kein anderer Tab der App offen ist, also nach
+jedem Browserstart. Neuladen der Seite oder ein weiterer Tab zeigen ihn nicht
+erneut.
+
 ## Die Übersicht
 
 Die Startseite zeigt alle Karten als Kacheln mit Vorschaubild.
 
 - **Welt-Filter** (Auswahlfeld oben): zeigt nur Karten einer Welt.
 - **Suchfeld:** durchsucht alle Karten, siehe [Suchen](#suchen).
-- **Neue Karte**, **Alles exportieren**, **Importieren**: siehe die folgenden Abschnitte.
+- **Neue Karte:** siehe den folgenden Abschnitt.
+- **Daten exportieren** mit Statusanzeige und **Importieren**: siehe
+  [Datensicherung](#datensicherung).
 
-Ein Klick auf eine Kachel öffnet die Karte. Die Version der App steht im Footer ganz unten rechts.
+Ein Klick auf eine Kachel öffnet die Karte. Im Footer ganz unten stehen links
+der Link zu diesem **Handbuch** und rechts die Version der App. Aus dem Handbuch
+kommst du mit **← Zurück zur App** dorthin zurück, wo du warst.
 
 ## Eine Karte anlegen
 
@@ -56,8 +76,9 @@ Ein Klick auf eine Kachel öffnet die Karte. Die Version der App steht im Footer
 │ Seitenleiste│   Werkzeugleiste (oben)        │ Objekt-Panel │
 │ - Name,     │                               │ (erscheint,  │
 │   Bearbeiten│        Kartenbild             │  wenn ein    │
-│   Exportieren│                              │  Objekt aus- │
-│ - Suche     │                               │  gewählt ist)│
+│ - Daten     │                               │  Objekt aus- │
+│   exportieren│                              │  gewählt ist)│
+│ - Suche     │                               │              │
 │ - Ebenen    │                               │              │
 └────────────┴───────────────────────────────┴──────────────┘
 ```
@@ -251,35 +272,96 @@ und kursiv.
   - Marker anderer Karten, die diese Karte als „verlinkte Karte“ eingetragen
     haben. Diese Verknüpfung wird entfernt.
 
-## Sichern: Export und Import
+## Datensicherung
 
-> **Wichtig:** Deine Daten liegen nur im Browser. Wenn du die Browserdaten
-> löschst, sind auch die Karten weg. Exportiere deshalb regelmäßig.
+> **Wichtig:** Deine Daten liegen nur in diesem Browser. Löscht der Browser
+> seine Daten, etwa beim Beenden oder über „Browserdaten löschen“, sind auch
+> deine Inhalte weg. **Exportiere deshalb am Ende jeder Sitzung alle Daten.**
 
 ### Exportieren
 
-- **Alles exportieren** (Übersicht) lädt eine ZIP-Datei mit allen Karten herunter,
-  z. B. `interactive-maps-alles-2026-12-12.zip`.
-- **Exportieren** (neben dem Kartennamen) lädt nur diese Karte herunter.
+**Daten exportieren** (in der Übersicht und in der Seitenleiste jeder Karte)
+lädt eine ZIP-Datei mit allen Karten herunter, z. B.
+`interactive-maps-export-2026-12-12-1430.zip`. Datum und Uhrzeit im Namen sorgen
+dafür, dass kein Export einen älteren überschreibt. Einzelne Karten lassen sich
+nicht exportieren, ein Export enthält immer alles.
 
 Die ZIP-Datei enthält die Kartenbilder im Original, die Karten- und
 Objektdaten sowie jede Notiz als eigene `.md`-Datei, die du mit jedem
 Texteditor lesen kannst.
 
+Neben dem Button zeigt die **Statusanzeige**, ob deine Daten exportiert sind:
+
+| Anzeige | Bedeutung |
+|---|---|
+| ✓ Exportiert vor 2 Std. | Seit dem letzten Export hat sich nichts geändert. |
+| ⚠ Nicht exportierte Änderungen | Seit dem letzten Export hast du etwas geändert. |
+| ⚠ Noch nie exportiert | Es gibt Daten, aber noch keinen Export. |
+
+Als Änderung zählt alles, was die Darstellung der Karten verändert: Karten,
+Ebenen, Objekte und Notizen anlegen, bearbeiten oder löschen sowie Objekte oder
+Ebenen ein- und ausblenden. Die Reihenfolge der Ebenen und die aktive Ebene
+zählen nicht, sie stecken aber trotzdem in jedem Export.
+
+### Warnung beim Schließen
+
+Solange die App Daten enthält, fragt der Browser beim Schließen des Tabs oder
+des Browsers nach, ob du die Seite wirklich verlassen willst. Den Text dieser
+Nachfrage bestimmt der Browser, die App kann ihn nicht ändern. Hast du seit dem
+letzten Export etwas geändert, brich ab und exportiere zuerst.
+
+Die Nachfrage ist nur ein Stolperstein: Hast du auf der Seite noch nichts
+angeklickt, beim Herunterfahren des Rechners oder bei einem Absturz erscheint
+sie nicht. Verlass dich deshalb auf den Export, nicht auf die Warnung.
+
 ### Importieren
 
-1. In der Übersicht auf **Importieren** klicken und eine Export-ZIP wählen.
-2. Der Dialog zeigt Datum und App-Version des Exports und die enthaltenen
-   Karten mit Anzahl der Ebenen und Objekte.
-3. Gibt es eine Karte bereits, wählst du pro Karte oder über **Für alle**:
-   - **Überschreiben:** Die vorhandene Karte wird vollständig ersetzt.
-     Änderungen, die du seit dem Export gemacht hast, gehen verloren.
-   - **Als Kopie anlegen** (vorausgewählt): Die Karte wird zusätzlich angelegt,
-     mit dem Zusatz „(Kopie)“ im Namen.
-4. **Importieren**.
+1. In der Übersicht oder im Willkommens-Dialog auf **Importieren** klicken und
+   eine Export-ZIP wählen.
+2. **Ein Import ersetzt alle Daten.** Gibt es schon Daten, fragt die App vorher
+   nach und nennt Datum und Inhalt des Exports. Alles, was du seit diesem
+   Export geändert hast, geht verloren.
+3. Danach zeigt die Statusanzeige „Exportiert“ mit dem Zeitpunkt des
+   eingespielten Exports.
 
-Werden mehrere Karten zusammen als Kopie importiert, zeigen Links zwischen
-ihnen auf die jeweiligen Kopien.
+Auch ältere Exporte und Exporte einzelner Karten aus früheren Versionen lassen
+sich importieren. Sie ersetzen dann ebenfalls alle Daten.
+
+### Exporte gut aufbewahren
+
+- **Speicherort wählen:** Stelle im Browser ein, dass er bei jedem Download
+  fragt, wo die Datei gespeichert werden soll:
+  - **Firefox:** Einstellungen → Allgemein → Dateien und Anwendungen →
+    „Jedes Mal nachfragen, wo Dateien gespeichert werden sollen“.
+  - **Edge:** Einstellungen → Downloads → „Vor dem Download fragen, wo die
+    einzelnen Dateien gespeichert werden sollen“.
+  - **Chrome:** Einstellungen → Downloads → „Vor dem Download von Dateien nach
+    dem Speicherort fragen“.
+- **Eigener Ordner:** Lege die Exporte in einem festen Ordner ab, z. B. in deinem
+  OneDrive. Dann liegt eine Kopie auch in der Cloud, und du kommst von anderen
+  Rechnern an die Daten.
+- **Aufräumen:** Jeder Export ist eine eigene Datei. Lösche ab und zu alte
+  Exporte von Hand und behalte z. B. die letzten zehn.
+
+### Wenn der Browser beim Beenden Daten löscht
+
+Manche Browser sind so eingestellt, dass sie beim Beenden alle Website-Daten
+löschen. Dann ist die App nach jedem Neustart leer. Du kannst die App von dieser
+Regel ausnehmen:
+
+- **Firefox:** Einstellungen → Datenschutz & Sicherheit → Cookies und
+  Website-Daten → **Ausnahmen verwalten …** → `http://localhost:4711` eintragen →
+  **Erlauben** → Änderungen speichern.
+- **Edge:** Einstellungen → Datenschutz, Suche und Dienste → „Wählen Sie aus,
+  was bei jedem Schließen des Browsers gelöscht werden soll“ → bei „Cookies und
+  andere Websitedaten“ unter **Nicht löschen** `http://localhost:4711` hinzufügen.
+- **Chrome:** Einstellungen → Datenschutz und Sicherheit → Drittanbieter-Cookies
+  → „Websites, die immer Cookies verwenden dürfen“ → `http://localhost:4711`
+  hinzufügen.
+
+Prüfe danach: eine Testkarte anlegen, den Browser ganz schließen, neu starten
+und die App öffnen. Die Karte muss noch da sein. Exportieren solltest du
+trotzdem: Die Ausnahme schützt nicht vor „Browserdaten löschen“.
 
 ## Tastenkürzel
 
@@ -296,7 +378,14 @@ ihnen auf die jeweiligen Kopien.
 **Die App ist leer, obwohl ich schon Karten angelegt hatte.**
 Die Daten sind an Adresse und Browser gebunden. Öffne die App genau unter
 `http://localhost:4711` im selben Browser wie zuvor. `127.0.0.1:4711` zählt als
-andere Adresse. Hilft das nicht, spiele deinen letzten Export ein.
+andere Adresse. Ist sie nach jedem Neustart leer, löscht der Browser beim
+Beenden seine Daten, siehe [Wenn der Browser beim Beenden Daten
+löscht](#wenn-der-browser-beim-beenden-daten-löscht). Deine Inhalte holst du
+mit **Importieren** aus deinem letzten Export zurück.
+
+**Warum fragt der Browser beim Schließen, ob ich die Seite verlassen will?**
+Weil deine Daten nur im Browser liegen. Die Nachfrage erinnert dich ans
+Exportieren, siehe [Warnung beim Schließen](#warnung-beim-schließen).
 
 **`npm start` meldet, dass der Port belegt ist.**
 Die App läuft vermutlich schon in einem anderen Terminal. Beende sie dort mit
@@ -308,9 +397,9 @@ Es liegt unter der Symbolauswahl. Scrolle im Panel nach unten.
 
 **Kann ich etwas rückgängig machen?**
 Während der Bearbeitung verwirft **Abbrechen** alle Änderungen. Gespeicherte
-Änderungen und Löschungen lassen sich nicht rückgängig machen. Dafür ist der
-Export da.
+Änderungen und Löschungen lassen sich nicht rückgängig machen. Du kannst aber
+einen älteren Export importieren. Er ersetzt alle Daten durch seinen Stand.
 
-**Kann ich eine Karte an andere weitergeben?**
-Ja: die Karte exportieren und die ZIP-Datei weitergeben. Die andere Person
-importiert sie in ihre eigene Installation.
+**Kann ich meine Karten an andere weitergeben?**
+Ja, über einen Export. Bedenke: Er enthält immer alle Karten, und beim
+Importieren ersetzt er alle Daten der anderen Person.

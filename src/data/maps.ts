@@ -1,4 +1,5 @@
 import { db, newId } from "./db";
+import { recordChange } from "./exportState";
 import type { Layer, MapRecord } from "./types";
 
 const THUMBNAIL_MAX = 480;
@@ -50,6 +51,7 @@ export async function createMap(input: { image: File; name: string; world: strin
     await db.layers.add(layer);
     await db.maps.add(map);
   });
+  await recordChange("content");
   return map;
 }
 
@@ -106,6 +108,7 @@ export async function updateMap(
     }
     await db.maps.update(map.id, patch);
   });
+  await recordChange("content");
 }
 
 /**
@@ -125,4 +128,5 @@ export async function deleteMap(map: MapRecord): Promise<void> {
         if (o.kind === "marker") delete o.linkedMapId;
       });
   });
+  await recordChange("content");
 }

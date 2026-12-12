@@ -13,9 +13,10 @@ sich eine Entscheidung, entsteht ein neuer ADR, und der alte wird auf
 | [0004](0004-ebenen-mehrfachzugehoerigkeit.md) | Objekte auf mehreren Ebenen, ODER-Sichtbarkeit, keine Standard-Ebene | akzeptiert |
 | [0005](0005-notiz-links-als-id.md) | Notiz-Links als `[[ID\|Name]]` | akzeptiert |
 | [0006](0006-bearbeiten-modus-speichern-abbrechen.md) | Gemeinsamer Bearbeiten-Modus mit Speichern/Abbrechen statt Autosave | akzeptiert |
-| [0007](0007-export-als-zip-mit-markdown.md) | Export als ZIP mit Notizen als Markdown-Dateien | akzeptiert |
+| [0007](0007-export-als-zip-mit-markdown.md) | Export als ZIP mit Notizen als Markdown-Dateien | teilweise ersetzt durch 0010 |
 | [0008](0008-klick-auf-marker-waehlt-aus.md) | Klick auf einen Marker wählt aus, auch bei verlinkter Karte | akzeptiert |
 | [0009](0009-teststrategie.md) | Teststrategie: Vitest für Logik und Daten, Playwright für Abläufe | akzeptiert |
+| [0010](0010-datensicherung-als-prozess.md) | Datensicherung als Prozess statt neuer Speichertechnik | akzeptiert |
 
 ## Vorlage
 

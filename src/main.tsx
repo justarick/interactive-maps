@@ -5,6 +5,8 @@ import "leaflet/dist/leaflet.css";
 import "./styles.css";
 import { requestPersistentStorage } from "./data/db";
 import { ErrorBoundary, RouteError } from "./ErrorBoundary";
+import { AppShell } from "./pages/AppShell";
+import { HandbookPage } from "./pages/HandbookPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { MapPage } from "./pages/MapPage";
 
@@ -17,9 +19,17 @@ function MapRoute() {
 }
 
 // Data-Router (statt <BrowserRouter>), damit useBlocker für ungespeicherte Änderungen verfügbar ist.
+// AppShell umschließt alle Seiten (Willkommens-Dialog, Warnung beim Schließen).
 const router = createBrowserRouter([
-  { path: "/", element: <OverviewPage />, errorElement: <RouteError /> },
-  { path: "/map/:mapId", element: <MapRoute />, errorElement: <RouteError /> },
+  {
+    element: <AppShell />,
+    errorElement: <RouteError />,
+    children: [
+      { path: "/", element: <OverviewPage />, errorElement: <RouteError /> },
+      { path: "/map/:mapId", element: <MapRoute />, errorElement: <RouteError /> },
+      { path: "/handbuch", element: <HandbookPage />, errorElement: <RouteError /> },
+    ],
+  },
 ]);
 
 createRoot(document.getElementById("root")!).render(

@@ -7,7 +7,7 @@ Datei pro Eintrag, damit jede Idee bis zur Spezifikation reifen kann.
 
 | Nr. | Titel | Art | Status |
 |---|---|---|---|
-| [0001](0001-datensicherung-als-prozess.md) | Datensicherung als Prozess | Feature | Geplant |
+| [0001](0001-datensicherung-als-prozess.md) | Datensicherung als Prozess | Feature | Umgesetzt (0.3.0) |
 | [0002](0002-wiki.md) | Wiki statt Notizen | Epic | Idee |
 | [0003](0003-spieler-ansicht.md) | Spieler-Ansicht in zweitem Tab | Epic | Idee |
 

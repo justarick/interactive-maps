@@ -7,6 +7,7 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 - Reine Browser-App, Daten in IndexedDB (Dexie), `navigator.storage.persist()` wird angefragt.
 - Start über `npm start` (Build + Auslieferung auf festem Port `4711`). Auch der Dev-Server läuft auf diesem Port, da IndexedDB an den Origin gebunden ist.
 - Ist die Datenbank leer, zeigt die App einen deutlichen Hinweis inkl. „Importieren?“ (damit ein falscher Origin nicht wie Datenverlust aussieht).
+- Datensicherung als Prozess (siehe unten und ADR 0010): Willkommens-Dialog, Exportstatus, Warnung beim Schließen.
 - Stack: Vite + React + TypeScript, Leaflet (`CRS.Simple`) + leaflet-geoman, CodeMirror, react-markdown + remark-gfm, Dexie, JSZip.
 - UI-Sprache Deutsch, Code und Bezeichner Englisch.
 - Bilder bis ca. 8000 px, ganzes Bild ohne Tiling.
@@ -16,7 +17,8 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 - Kachelraster aller Karten: Vorschaubild, Name, Welt-Tag.
 - Filter nach Welt-Tag.
 - Globale Suche über alle Kartendaten (Objektnamen + Notiztexte). Treffer als Liste (Objektname, Typ, Karte, Textausschnitt). Klick → Karte öffnen, auf Objekt zoomen, Notiz öffnen.
-- Buttons: „Neue Karte“ (Bild, Name, Welt-Tag), „Alles exportieren“, „Importieren“.
+- Buttons: „Neue Karte“ (Bild, Name, Welt-Tag), „Daten exportieren“ mit Exportstatus, „Importieren“.
+- Footer: Link „Handbuch“ und App-Version.
 
 ## Karte
 
@@ -24,7 +26,7 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 - Bild austauschbar. Positionen werden normiert (0–1) gespeichert; bei abweichendem Seitenverhältnis Warnung.
 - Löschen mit Bestätigung; der Dialog zeigt eingehende Links aus anderen Karten (einklappbare Liste).
 - Suche innerhalb der Karte: nur Daten dieser Karte.
-- Export/Import (siehe unten).
+- „Daten exportieren“ mit Exportstatus in der Seitenleiste; kein Export einzelner Karten.
 
 ## Ebenen
 
@@ -71,8 +73,21 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 ## Export / Import
 
-- Export als **ZIP**: pro Karte oder „Alles“. Inhalt: Kartenbild(er), `map.json`, Notizen als `.md`-Dateien. Das Manifest nennt Formatversion und App-Version; der Import-Dialog zeigt die App-Version an.
-- Import liest eine solche ZIP ein. Bei ID-Kollision Nachfrage: „Überschreiben“ oder „Als Kopie anlegen“.
+- **Alles oder nichts:** „Daten exportieren“ lädt eine **ZIP mit allen Daten** herunter, Name `interactive-maps-export-JJJJ-MM-TT-HHMM.zip` (Ortszeit). Inhalt: Kartenbilder, `map.json`, Notizen als `.md`-Dateien. Das Manifest nennt Formatversion und App-Version.
+- **Import ersetzt alle Daten.** Bei vorhandenen Daten Bestätigung („Alle vorhandenen Daten werden durch den Export vom … ersetzt. Nicht exportierte Änderungen gehen verloren.“, mit Inhalt und App-Version), bei leerer App ohne Rückfrage. Ältere Exporte (auch einzelner Karten) bleiben importierbar.
+
+## Datensicherung
+
+- **Exportstatus** neben „Daten exportieren“ (Übersicht und Seitenleiste), ohne Klickfunktion: „✓ Exportiert vor …“ · „⚠ Nicht exportierte Änderungen“ · „⚠ Noch nie exportiert“; ohne Daten keine Anzeige und Export gesperrt.
+- **Als Änderung zählt, was die Darstellung verändert:** Karten, Ebenen, Objekte, Notizen anlegen/bearbeiten/löschen sowie Augen von Objekten und Ebenen. Nicht: Ebenen-Reihenfolge, aktive Ebene.
+- Nach einem Import gilt der Stand als exportiert, mit dem Zeitpunkt des eingespielten Exports.
+- **Warnung beim Schließen** (Standardtext des Browsers), sobald irgendeine Tabelle der App außer den Einstellungen Daten enthält.
+- **Willkommens-Dialog** beim Start: wenn kein anderer Tab der App offen ist; Neuladen eines begrüßten Tabs zeigt ihn nicht erneut. Text erklärt die App, dass die Daten nur im Browser liegen und dass am Ende jeder Sitzung exportiert werden soll. Wechselnde Zeile: „Letzter Export: vor …“ · „⚠ Noch nie exportiert“ · „Keine Daten vorhanden. Neu hier oder Daten verloren? Dann importiere deinen letzten Export.“ Aktionen: „Mehr im Handbuch“ (→ Kapitel Datensicherung), „Importieren“, „Loslegen“.
+
+## Handbuch
+
+- Seite `/handbuch`, erzeugt aus `docs/benutzerhandbuch.md`. Erreichbar über den Footer der Übersicht und den Willkommens-Dialog.
+- Immer sichtbar „← Zurück zur App“: zurück an die vorherige Stelle (Browser-Verlauf), bei direktem Aufruf zur Übersicht. Sprünge im Handbuch erzeugen keine Verlaufseinträge.
 
 ## Version
 

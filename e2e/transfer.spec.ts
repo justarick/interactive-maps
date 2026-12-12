@@ -1,17 +1,26 @@
 import fs from "node:fs";
 import JSZip from "jszip";
-import { expect, test, type Page } from "@playwright/test";
-import { addMarker, createMap, editObject, EXPORT_V1, readStore, save, typeNote } from "./helpers";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test";
+import { addMarker, createMap, editObject, EXPORT_V1, readStore, save, sidebar, typeNote } from "./helpers";
 
-async function importFile(page: Page, file: string) {
-  await page.goto("/");
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Importieren" }).first().click();
-  await (await chooser).setFiles(file);
-  return page.getByRole("dialog", { name: "Importieren" });
+/** Klickt „Daten exportieren“ und speichert die ZIP im Ausgabeordner des Tests. */
+async function exportData(page: Page, saveTo: (name: string) => string) {
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Daten exportieren" }).click();
+  const file = saveTo((await download).suggestedFilename());
+  await (await download).saveAs(file);
+  return file;
 }
 
-test("Export und Re-Import in einen leeren Browser ergeben denselben Inhalt", async ({ page, browser }, testInfo) => {
+async function chooseImportFile(page: Page, button: ReturnType<Page["getByRole"]>, file: string) {
+  const chooser = page.waitForEvent("filechooser");
+  await button.click();
+  await (await chooser).setFiles(file);
+}
+
+test("Export enthält alle Karten; Import in einen leeren Browser über den Willkommens-Dialog", async ({ page, browser }, testInfo) => {
+  await createMap(page, { name: "Ostreich" });
   await createMap(page, { name: "Westmark" });
   await addMarker(page, { name: "Rabenfels" });
   await addMarker(page, { dx: 100, name: "Hafen" });
@@ -19,52 +28,57 @@ test("Export und Re-Import in einen leeren Browser ergeben denselben Inhalt", as
   await typeNote(page, ["# Burg\n\nNahe ", { link: "Haf" }]);
   await save(page);
 
-  await page.goto("/");
-  const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Alles exportieren" }).click();
-  const file = testInfo.outputPath((await download).suggestedFilename());
-  await (await download).saveAs(file);
-  expect(file).toMatch(/interactive-maps-alles-\d{4}-\d{2}-\d{2}\.zip$/);
-
+  // Export aus der Kartenansicht enthält trotzdem alle Karten.
+  const file = await exportData(page, (name) => testInfo.outputPath(name));
+  expect(file).toMatch(/interactive-maps-export-\d{4}-\d{2}-\d{2}-\d{4}\.zip$/);
   const zip = await JSZip.loadAsync(fs.readFileSync(file));
-  const notes = Object.keys(zip.files).filter((f) => f.endsWith(".md"));
-  expect(notes).toHaveLength(1);
+  expect(JSON.parse(await zip.file("manifest.json")!.async("string")).maps).toHaveLength(2);
 
+  // Neuer Browser ohne Daten: Willkommens-Dialog → Importieren importiert ohne Rückfrage.
   const fresh = await (await browser.newContext()).newPage();
-  const dialog = await importFile(fresh, file);
-  await expect(dialog).toContainText("1 Karte");
-  const { version } = JSON.parse(fs.readFileSync("package.json", "utf8")) as { version: string };
-  await expect(dialog).toContainText(`(Version ${version})`);
-  await dialog.getByRole("button", { name: "Importieren" }).click();
-  await expect(fresh.getByRole("dialog", { name: "Import abgeschlossen" })).toContainText("1 neu");
+  await fresh.goto("/");
+  const welcome = fresh.getByRole("dialog", { name: "Willkommen bei Interactive Maps" });
+  await expect(welcome).toContainText("Keine Daten vorhanden");
+  await chooseImportFile(fresh, welcome.getByRole("button", { name: "Importieren" }), file);
+  await expect(fresh.getByRole("dialog", { name: "Import abgeschlossen" })).toContainText("2 Karten importiert.");
+  await fresh.getByRole("button", { name: "Schließen" }).click();
+  await expect(fresh.getByRole("status")).toContainText("✓ Exportiert");
 
-  const sortedNotes = async (p: Page) =>
+  const notes = async (p: Page) =>
     (await readStore<{ id: string; note: string }>(p, "objects")).sort((a, b) => a.id.localeCompare(b.id)).map((o) => [o.id, o.note]);
-  expect(await sortedNotes(fresh)).toEqual(await sortedNotes(page));
+  expect(await notes(fresh)).toEqual(await notes(page));
 });
 
-test("Import einer vorhandenen Karte: Kopie ist vorausgewählt", async ({ page }) => {
-  let dialog = await importFile(page, EXPORT_V1);
-  await dialog.getByRole("button", { name: "Importieren" }).click();
-  await page.getByRole("dialog", { name: "Import abgeschlossen" }).getByRole("button", { name: "Schließen" }).click();
-  const before = (await readStore(page, "maps")).length;
+test("Kartenansicht hat keinen Export einzelner Karten mehr", async ({ page }) => {
+  await createMap(page, { name: "Westmark" });
+  await expect(sidebar(page).getByRole("button", { name: "Daten exportieren" })).toBeVisible();
+  await expect(sidebar(page).getByRole("button", { name: "Exportieren", exact: true })).toHaveCount(0);
+});
 
-  dialog = await importFile(page, EXPORT_V1);
-  await expect(dialog).toContainText("existiert bereits");
-  for (const radio of await dialog.getByRole("radio", { name: "Als Kopie anlegen" }).all()) {
-    await expect(radio).toBeChecked();
-  }
-  await dialog.getByRole("button", { name: "Importieren" }).click();
-  await expect(page.getByRole("dialog", { name: "Import abgeschlossen" })).toContainText("als Kopie");
-  expect((await readStore(page, "maps")).length).toBe(before * 2);
+test("Import mit vorhandenen Daten fragt nach und ersetzt dann alles", async ({ page }) => {
+  await createMap(page, { name: "Lokale Karte" });
+  await page.goto("/");
+
+  // Abbrechen lässt alles unverändert.
+  await chooseImportFile(page, page.getByRole("button", { name: "Importieren" }).first(), EXPORT_V1);
+  let confirm = page.getByRole("alertdialog", { name: "Alle Daten ersetzen?" });
+  await expect(confirm).toContainText("Alle vorhandenen Daten werden durch den Export vom");
+  await expect(confirm).toContainText("Inhalt: 2 Karten");
+  await confirm.getByRole("button", { name: "Abbrechen" }).click();
+  expect((await readStore<{ name: string }>(page, "maps")).map((m) => m.name)).toEqual(["Lokale Karte"]);
+
+  // Bestätigen ersetzt alles.
+  await chooseImportFile(page, page.getByRole("button", { name: "Importieren" }).first(), EXPORT_V1);
+  confirm = page.getByRole("alertdialog", { name: "Alle Daten ersetzen?" });
+  await confirm.getByRole("button", { name: "Importieren" }).click();
+  await expect(page.getByRole("dialog", { name: "Import abgeschlossen" })).toContainText("2 Karten importiert.");
+  expect((await readStore<{ name: string }>(page, "maps")).map((m) => m.name).sort()).toEqual(["Burg Rabenfels", "Westmark"]);
 });
 
 test("Ungültige Datei zeigt eine verständliche Fehlermeldung", async ({ page }, testInfo) => {
   const file = testInfo.outputPath("kaputt.zip");
   fs.writeFileSync(file, "kein zip");
   await page.goto("/");
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Importieren" }).first().click();
-  await (await chooser).setFiles(file);
+  await chooseImportFile(page, page.getByRole("button", { name: "Importieren" }).first(), file);
   await expect(page.locator(".error")).toContainText("keine gültige ZIP");
 });

@@ -6,7 +6,9 @@ import { useImageUrl } from "../data/useBlobUrl";
 import type { MapRecord } from "../data/types";
 import { search, type SearchHit } from "../domain/search";
 import { useObjectIndex } from "../notes/objectIndex";
-import { ImportDialog } from "./ImportDialog";
+import { ExportControls } from "./ExportControls";
+import type { HandbookState } from "./HandbookPage";
+import { ImportDialogs } from "./ImportDialog";
 import { NewMapDialog } from "./NewMapDialog";
 import { SearchResults } from "./SearchResults";
 import { useSearchKeys } from "./useSearchKeys";
@@ -87,14 +89,8 @@ export function OverviewPage() {
         />
         <span className="spacer" />
         <button onClick={() => setCreating(true)}>Neue Karte</button>
-        <button
-          onClick={() => transfer.runExport(maps.map((m) => m.id), "interactive-maps-alles")}
-          disabled={transfer.busy || maps.length === 0}
-          title="Alle Karten mit Bildern und Notizen als ZIP-Datei herunterladen"
-        >
-          Alles exportieren
-        </button>
-        <button onClick={transfer.pickImport} disabled={transfer.busy} title="Export-ZIP einlesen">
+        <ExportControls />
+        <button onClick={transfer.pickImport} disabled={transfer.busy} title="Export-ZIP einlesen; ersetzt alle Daten">
           Importieren
         </button>
       </header>
@@ -139,9 +135,12 @@ export function OverviewPage() {
       )}
 
       {creating && <NewMapDialog onClose={() => setCreating(false)} />}
-      {transfer.pending && <ImportDialog pkg={transfer.pending} onClose={transfer.closeImport} />}
+      <ImportDialogs transfer={transfer} />
 
-      <footer className="app-footer muted">Interactive Maps {APP_VERSION}</footer>
+      <footer className="app-footer muted">
+        <Link to="/handbuch" state={{ fromApp: true } satisfies HandbookState}>Handbuch</Link>
+        <span>Interactive Maps {APP_VERSION}</span>
+      </footer>
     </div>
   );
 }

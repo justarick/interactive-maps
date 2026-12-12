@@ -25,6 +25,7 @@ Vor jedem Commit: `npm run typecheck`, `npm run test:run`, `npm run test:e2e`.
 | `src/data/*.test.ts` | Integrationstests gegen eine echte Dexie-Datenbank | Node + fake-indexeddb |
 | `src/test/` | `setup.ts` (leert die Datenbank vor jedem Test), `fixtures.ts` (Testdaten-Bausteine `makeMarker`, `seedMap` …) | |
 | `e2e/*.spec.ts` | Abläufe im Browser, je Bereich eine Datei | Playwright, Chromium |
+| `e2e/test.ts` | gemeinsame Ausgangslage: `test` und `expect` für alle Specs; der Tab gilt als begrüßt, `test.use({ greeted: false })` zeigt den Willkommens-Dialog | |
 | `e2e/helpers.ts` | wiederkehrende Schritte: `createMap`, `addMarker`, `editObject`, `typeNote`, `readStore` … | |
 | `e2e/fixtures/` | Testbilder und `export-v1.zip` | |
 
@@ -53,5 +54,5 @@ Vor jedem Commit: `npm run typecheck`, `npm run test:run`, `npm run test:e2e`.
 - **Neues Export-Format (`FORMAT_VERSION`):** `export-v1.zip` bleibt, ein
   `export-v2.zip` kommt dazu. Beide müssen sich importieren lassen.
   Einen neuen Beispiel-Export erzeugt man am besten mit der echten App
-  (vorübergehender Playwright-Test, der Karten anlegt und „Alles exportieren“
+  (vorübergehender Playwright-Test, der Karten anlegt und „Daten exportieren“
   speichert).

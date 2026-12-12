@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { addLayer, addMarker, closePanel, createMap, readStore, sidebar, treeLayer } from "./helpers";
 
 type Layer = { id: string; name: string; order: number };

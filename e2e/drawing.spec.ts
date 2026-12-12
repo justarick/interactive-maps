@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { addMarker, clickMap, createMap, mapPoint, panel, readStore, tool, treeObject } from "./helpers";
 
 test.beforeEach(async ({ page }) => {

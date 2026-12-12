@@ -1,128 +1,46 @@
-import { useState } from "react";
-import {
-  applyImport,
-  isImportError,
-  type ImportDecision,
-  type ImportPackage,
-  type ImportResult,
-} from "../data/transfer";
+import { ConfirmDialog } from "./ConfirmDialog";
+import type { Transfer } from "./useTransfer";
 
-interface Props {
-  pkg: ImportPackage;
-  onClose: () => void;
-}
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
 
-/** Vorschau eines Imports; bei vorhandenen Karten: überschreiben oder als Kopie anlegen. */
-export function ImportDialog({ pkg, onClose }: Props) {
-  const [decisions, setDecisions] = useState<Record<string, ImportDecision>>(() =>
-    Object.fromEntries(pkg.maps.filter((m) => m.existing).map((m) => [m.map.id, "copy"])),
-  );
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<ImportResult | null>(null);
-  const collisions = pkg.maps.filter((m) => m.existing).length;
-
-  async function run() {
-    setBusy(true);
-    setError(null);
-    try {
-      setResult(await applyImport(pkg, decisions));
-    } catch (err) {
-      setError(isImportError(err) || err instanceof Error ? err.message : String(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const setAll = (decision: ImportDecision) =>
-    setDecisions(Object.fromEntries(Object.keys(decisions).map((id) => [id, decision])));
-
-  if (result) {
-    const parts = [
-      result.imported && `${result.imported} neu`,
-      result.overwritten && `${result.overwritten} überschrieben`,
-      result.copied && `${result.copied} als Kopie`,
-    ].filter(Boolean);
+/** Bestätigung (Import ersetzt alle Daten) und Ergebnis eines Imports. */
+export function ImportDialogs({ transfer }: { transfer: Transfer }) {
+  const { pending, result } = transfer;
+  if (pending) {
+    const maps = pending.maps.length === 1 ? "1 Karte" : `${pending.maps.length} Karten`;
     return (
-      <div className="modal-backdrop">
+      <ConfirmDialog
+        title="Alle Daten ersetzen?"
+        confirmLabel="Importieren"
+        danger
+        onConfirm={() => void transfer.confirmImport()}
+        onCancel={transfer.cancelImport}
+      >
+        <p>
+          Alle vorhandenen Daten werden durch den Export vom {formatDate(pending.exportedAt)} ersetzt.
+          Nicht exportierte Änderungen gehen verloren.
+        </p>
+        <p className="muted">
+          Inhalt: {maps}
+          {pending.appVersion && <> · erstellt mit Version {pending.appVersion}</>}
+        </p>
+        {transfer.error && <p className="error">{transfer.error}</p>}
+      </ConfirmDialog>
+    );
+  }
+  if (result) {
+    return (
+      <div className="modal-backdrop" onKeyDown={(e) => e.key === "Escape" && transfer.closeResult()}>
         <div className="modal" role="dialog" aria-label="Import abgeschlossen">
           <h2>Import abgeschlossen</h2>
-          <p>Karten importiert: {parts.join(", ")}.</p>
+          <p>{result.maps === 1 ? "1 Karte importiert." : `${result.maps} Karten importiert.`}</p>
           <div className="modal-actions">
-            <button onClick={onClose} autoFocus>Schließen</button>
+            <button onClick={transfer.closeResult} autoFocus>Schließen</button>
           </div>
         </div>
       </div>
     );
   }
-
-  return (
-    <div className="modal-backdrop" onKeyDown={(e) => e.key === "Escape" && !busy && onClose()}>
-      <div className="modal import-dialog" role="dialog" aria-label="Importieren">
-        <h2>Importieren</h2>
-        <p className="muted">
-          Export vom {new Date(pkg.exportedAt).toLocaleString("de-DE")}
-          {pkg.appVersion && <> (Version {pkg.appVersion})</>} ·{" "}
-          {pkg.maps.length === 1 ? "1 Karte" : `${pkg.maps.length} Karten`}
-        </p>
-        {collisions > 0 && (
-          <p>
-            {collisions === 1
-              ? "1 Karte gibt es bereits."
-              : `${collisions} Karten gibt es bereits.`}{" "}
-            Überschreiben ersetzt die vorhandene Karte samt Ebenen, Objekten und Notizen. Eine
-            Kopie bekommt neue IDs und den Zusatz „(Kopie)“.
-          </p>
-        )}
-        <ul className="import-list">
-          {pkg.maps.map((m) => (
-            <li key={m.map.id}>
-              <div className="import-map">
-                <strong>{m.map.name}</strong>
-                {m.map.world && <span className="tag">{m.map.world}</span>}
-                <span className="muted small">
-                  {m.layers.length} {m.layers.length === 1 ? "Ebene" : "Ebenen"} ·{" "}
-                  {m.objects.length} {m.objects.length === 1 ? "Objekt" : "Objekte"}
-                </span>
-              </div>
-              {m.existing ? (
-                <div className="import-choice">
-                  <span className="hint">existiert bereits</span>
-                  <label>
-                    <input
-                      type="radio"
-                      checked={decisions[m.map.id] === "overwrite"}
-                      onChange={() => setDecisions({ ...decisions, [m.map.id]: "overwrite" })}
-                    />
-                    Überschreiben
-                  </label>
-                  <label>
-                    <input
-                      type="radio"
-                      checked={decisions[m.map.id] === "copy"}
-                      onChange={() => setDecisions({ ...decisions, [m.map.id]: "copy" })}
-                    />
-                    Als Kopie anlegen
-                  </label>
-                </div>
-              ) : (
-                <span className="muted small">neu</span>
-              )}
-            </li>
-          ))}
-        </ul>
-        {collisions > 1 && (
-          <div className="import-all">
-            Für alle: <button onClick={() => setAll("overwrite")}>Überschreiben</button>
-            <button onClick={() => setAll("copy")}>Als Kopie</button>
-          </div>
-        )}
-        {error && <p className="error">{error}</p>}
-        <div className="modal-actions">
-          <button onClick={onClose} disabled={busy}>Abbrechen</button>
-          <button onClick={run} disabled={busy}>{busy ? "Importiere …" : "Importieren"}</button>
-        </div>
-      </div>
-    </div>
-  );
+  return null;
 }

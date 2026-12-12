@@ -3,9 +3,10 @@ import path from "node:path";
 import JSZip from "jszip";
 import { describe, expect, it, vi } from "vitest";
 import { makeArea, makeMarker, seedMap } from "../test/fixtures";
-import { db } from "./db";
 import { APP_VERSION } from "../version";
-import { applyImport, exportMaps, FORMAT, readImport, slugify } from "./transfer";
+import { db } from "./db";
+import { readExportState, recordChange } from "./exportState";
+import { applyImport, exportAll, FORMAT, readImport, slugify } from "./transfer";
 
 // createImageBitmap/OffscreenCanvas gibt es in Node nicht: Bildaufbereitung durch Attrappe ersetzen.
 vi.mock("./maps", async (importOriginal) => ({
@@ -37,9 +38,8 @@ async function seedWorld() {
   return { west, ost, hafen, rabenfels, posten, leer };
 }
 
-async function exportAll(): Promise<Blob> {
-  return exportMaps((await db.maps.toArray()).map((m) => m.id));
-}
+const sortById = <T extends { id: string }>(xs: T[]) => [...xs].sort((a, b) => a.id.localeCompare(b.id));
+const clearAll = () => Promise.all(db.tables.map((t) => t.clear()));
 
 describe("slugify", () => {
   it("erzeugt dateinamentaugliche Namen", () => {
@@ -49,12 +49,13 @@ describe("slugify", () => {
   });
 });
 
-describe("exportMaps", () => {
-  it("schreibt Manifest, map.json, Bild und Notizen als .md", async () => {
+describe("exportAll", () => {
+  it("exportiert alle Karten mit Manifest, map.json, Bild und Notizen als .md", async () => {
     const { west, rabenfels, leer } = await seedWorld();
-    const zip = await JSZip.loadAsync(await exportAll());
+    const { blob, exportedAt } = await exportAll();
+    const zip = await JSZip.loadAsync(blob);
     const manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
-    expect(manifest).toMatchObject({ format: FORMAT, version: 1, appVersion: APP_VERSION });
+    expect(manifest).toMatchObject({ format: FORMAT, version: 1, appVersion: APP_VERSION, exportedAt });
     expect(manifest.maps).toHaveLength(2);
 
     const folder = manifest.maps.find((m: { id: string }) => m.id === west.map.id).folder;
@@ -71,14 +72,17 @@ describe("exportMaps", () => {
 });
 
 describe("readImport", () => {
-  it("liest einen Export vollständig zurück und erkennt Kollisionen", async () => {
+  it("liest einen Export vollständig zurück, ohne etwas zu speichern", async () => {
     const { west, rabenfels } = await seedWorld();
-    const pkg = await readImport(await exportAll());
+    const { blob, exportedAt } = await exportAll();
+    await clearAll();
+    const pkg = await readImport(blob);
+    expect(pkg.exportedAt).toBe(exportedAt);
     expect(pkg.maps).toHaveLength(2);
     const w = pkg.maps.find((m) => m.map.id === west.map.id)!;
-    expect(w.existing?.id).toBe(west.map.id);
     expect(w.objects.find((o) => o.id === rabenfels.id)?.note).toBe(rabenfels.note);
     expect(await w.image.text()).toBe("bild");
+    expect(await db.maps.count()).toBe(0);
   });
 
   it.each([
@@ -92,7 +96,7 @@ describe("readImport", () => {
 
   it("lehnt Objekte ohne vorhandene Ebene ab", async () => {
     await seedWorld();
-    const zip = await JSZip.loadAsync(await exportAll());
+    const zip = await JSZip.loadAsync((await exportAll()).blob);
     const mapJsonPath = Object.keys(zip.files).find((f) => f.endsWith("map.json"))!;
     const data = JSON.parse(await zip.file(mapJsonPath)!.async("string"));
     data.objects[0].layerIds = ["gibt-es-nicht"];
@@ -102,85 +106,55 @@ describe("readImport", () => {
 });
 
 describe("applyImport", () => {
-  it("übernimmt neue Karten unverändert (Rundreise in leere Datenbank)", async () => {
+  it("Rundreise in eine leere Datenbank ergibt denselben Inhalt", async () => {
     await seedWorld();
     const before = { objects: await db.objects.toArray(), layers: await db.layers.toArray() };
-    const zip = await exportAll();
-    await Promise.all(db.tables.map((t) => t.clear()));
+    const { blob } = await exportAll();
+    await clearAll();
 
-    const result = await applyImport(await readImport(zip), {});
+    expect(await applyImport(await readImport(blob))).toEqual({ maps: 2 });
 
-    expect(result).toEqual({ imported: 2, overwritten: 0, copied: 0 });
-    const sortById = <T extends { id: string }>(xs: T[]) => [...xs].sort((a, b) => a.id.localeCompare(b.id));
     expect(sortById(await db.objects.toArray())).toEqual(sortById(before.objects));
     expect(sortById(await db.layers.toArray())).toEqual(sortById(before.layers));
     expect(await db.images.count()).toBe(4); // Bild + neu erzeugte Vorschau je Karte
   });
 
-  it("Überschreiben ersetzt die Karte samt lokaler Änderungen", async () => {
-    const { west } = await seedWorld();
-    const zip = await exportAll();
-    const lokal = makeMarker(west.map.id, [west.layers[0].id], { name: "Lokale Änderung" });
-    await db.objects.add(lokal);
+  it("ersetzt alle vorhandenen Daten, auch Karten, die nicht im Export stecken", async () => {
+    const { west, posten } = await seedWorld();
+    const { blob } = await exportAll();
+    const neu = await seedMap({ name: "Erst nach dem Export angelegt" });
+    await db.objects.update(posten.id, { name: "Lokal umbenannt" });
 
-    const pkg = await readImport(zip);
-    const decisions = Object.fromEntries(pkg.maps.map((m) => [m.map.id, "overwrite" as const]));
-    const result = await applyImport(pkg, decisions);
+    await applyImport(await readImport(blob));
 
-    expect(result.overwritten).toBe(2);
-    expect(await db.objects.get(lokal.id)).toBeUndefined();
+    expect(await db.maps.get(neu.map.id)).toBeUndefined();
+    expect((await db.objects.get(posten.id))?.name).toBe("Grenzposten");
     expect(await db.maps.count()).toBe(2);
-    expect(await db.images.count()).toBe(4); // alte Bilder entfernt
+    expect(await db.images.count()).toBe(4); // keine verwaisten Bilder
+    expect((await db.maps.get(west.map.id))?.name).toBe("Westmark");
   });
 
-  it("Kopie einer Karte: neue IDs, Verweise auf nicht kopierte Karten bleiben beim Original", async () => {
-    const { west, ost, rabenfels, posten } = await seedWorld();
-    const pkg = await readImport(await exportAll());
+  it("setzt den Exportstatus auf den eingespielten Export", async () => {
+    await seedWorld();
+    const { blob, exportedAt } = await exportAll();
+    await recordChange("content");
 
-    await applyImport(pkg, { [west.map.id]: "overwrite", [ost.map.id]: "copy" });
+    await applyImport(await readImport(blob));
 
-    const copy = (await db.maps.toArray()).find((m) => m.name === "Ostreich (Kopie)")!;
-    expect(copy.id).not.toBe(ost.map.id);
-    const [copiedPost] = await db.objects.where({ mapId: copy.id }).toArray();
-    expect(copiedPost.id).not.toBe(posten.id);
-    expect(copiedPost.note).toContain(rabenfels.id);
-    expect(copiedPost.kind === "marker" && copiedPost.linkedMapId).toBe(west.map.id);
-    const copiedLayer = await db.layers.get(copiedPost.layerIds[0]);
-    expect(copiedLayer?.mapId).toBe(copy.id);
-    expect(copy.activeLayerId).toBe(copiedLayer?.id);
-  });
-
-  it("Kopie mehrerer Karten: Verweise innerhalb des Imports zeigen auf die Kopien", async () => {
-    const { west, ost, rabenfels, hafen } = await seedWorld();
-    const pkg = await readImport(await exportAll());
-
-    await applyImport(pkg, { [west.map.id]: "copy", [ost.map.id]: "copy" });
-
-    const maps = await db.maps.toArray();
-    const westCopy = maps.find((m) => m.name === "Westmark (Kopie)")!;
-    const ostCopy = maps.find((m) => m.name === "Ostreich (Kopie)")!;
-    const westObjects = await db.objects.where({ mapId: westCopy.id }).toArray();
-    const rabCopy = westObjects.find((o) => o.name === "Rabenfels")!;
-    const hafenCopy = westObjects.find((o) => o.name === "Hafen von Ost")!;
-    const [postCopy] = await db.objects.where({ mapId: ostCopy.id }).toArray();
-
-    expect(rabCopy.note).toBe(`# Burg\n\nNahe [[${hafenCopy.id}|Hafen von Ost]].`);
-    expect(rabCopy.note).not.toContain(hafen.id);
-    expect(postCopy.note).toContain(rabCopy.id);
-    expect(postCopy.note).not.toContain(rabenfels.id);
-    expect(postCopy.kind === "marker" && postCopy.linkedMapId).toBe(westCopy.id);
-    expect(await db.maps.count()).toBe(4);
+    expect(await readExportState()).toEqual({ hasData: true, lastExportAt: exportedAt, lastChangeAt: undefined });
   });
 });
 
 describe("Kompatibilität", () => {
   const fixture = path.resolve(__dirname, "../../e2e/fixtures/export-v1.zip");
 
-  it("importiert den dauerhaft abgelegten Export im Format v1", async () => {
+  it("importiert den dauerhaft abgelegten Export im Format v1 (ohne appVersion) und ersetzt alles", async () => {
+    await seedMap({ name: "Wird ersetzt" });
     const pkg = await readImport(new Blob([fs.readFileSync(fixture)]));
-    const result = await applyImport(pkg, {});
-    expect(result.imported).toBe(pkg.maps.length);
-    expect(await db.objects.count()).toBeGreaterThan(0);
+    expect(pkg.appVersion).toBeUndefined();
+    const result = await applyImport(pkg);
+    expect(result.maps).toBe(pkg.maps.length);
+    expect((await db.maps.toArray()).map((m) => m.name).sort()).toEqual(["Burg Rabenfels", "Westmark"]);
     const notes = (await db.objects.toArray()).map((o) => o.note).join("\n");
     expect(notes).toMatch(/\[\[[0-9a-f-]{36}\|/);
   });

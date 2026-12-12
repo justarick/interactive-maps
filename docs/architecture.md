@@ -38,7 +38,7 @@ testen lässt.
 
 ## Datenmodell
 
-Die Dexie-Datenbank `interactive-maps` (Schema-Version 1, siehe `src/data/db.ts`) hat vier Tabellen:
+Die Dexie-Datenbank `interactive-maps` (Schema-Version 2, siehe `src/data/db.ts`) hat fünf Tabellen:
 
 | Tabelle | Inhalt | Indizes |
 |---|---|---|
@@ -46,6 +46,7 @@ Die Dexie-Datenbank `interactive-maps` (Schema-Version 1, siehe `src/data/db.ts`
 | `images` | `{ id, blob }`: Kartenbilder und Vorschaubilder, getrennt, damit Kartenlisten leicht bleiben | `id` |
 | `layers` | `Layer`: Name, Reihenfolge (`order`), Sichtbarkeit | `id`, `mapId` |
 | `objects` | `Marker \| Area` (Feld `kind`), mit `layerIds[]`, Farbe, Sichtbarkeit, Markdown-Notiz | `id`, `mapId`, `kind`, `*layerIds` (Multi-Entry) |
+| `settings` | `{ key, value }`: Einstellungen der App, z. B. `lastExportAt`, `lastChangeAt`. Keine Inhalte, wird nicht exportiert | `key` |
 
 Wichtige Regeln:
 
@@ -58,6 +59,39 @@ Wichtige Regeln:
 - `showLabel` ist optional, weil ältere Marker das Feld nicht haben. Fehlt es, gilt „aus“.
 - Wer das Schema ändert, braucht eine neue `db.version(n)` mit Migration
   **und** gegebenenfalls eine neue `FORMAT_VERSION` in `transfer.ts`.
+- **„Inhalts-Tabellen“ sind alle außer `settings`** (`dataTables()` in `db.ts`).
+  Neue Tabellen zählen damit automatisch für „Daten vorhanden“ und werden beim
+  Import geleert.
+
+## Exportstatus
+
+([ADR 0010](adr/0010-datensicherung-als-prozess.md))
+
+- Jede Schreibfunktion in `src/data/` ruft nach dem Schreiben
+  `recordChange(kind)` auf (`data/exportState.ts`). Ob die Art zählt, entscheidet
+  `countsAsChange` in `domain/exportState.ts`; zählende Änderungen setzen
+  `lastChangeAt`.
+- `useTransfer().runExport` setzt nach dem Download `lastExportAt` auf
+  `exportedAt` aus dem Manifest; `applyImport` setzt es auf den Zeitpunkt des
+  eingespielten Exports und löscht `lastChangeAt`.
+- `useExportStatus` liest beides plus `hasAppData()` per `useLiveQuery` und
+  leitet mit `exportStatus` den angezeigten Zustand ab. Weil Dexie Live-Queries
+  auch über Tabs hinweg aktualisiert, stimmt der Status in allen offenen Tabs.
+
+## App-Rahmen
+
+`AppShell` (`pages/AppShell.tsx`) ist die Wurzel-Route um alle Seiten:
+
+- `useUnloadWarning`: `beforeunload`-Warnung, solange `hasAppData()` wahr ist.
+- `useStartOfWork`: fragt per `BroadcastChannel` andere Tabs der App ab
+  (250 ms) und merkt sich in `sessionStorage`, dass der Tab begrüßt wurde.
+  Ergebnis über `isStartOfWork` (`domain/session.ts`) → `WelcomeDialog`.
+- Eigene `useTransfer`-Instanz für den Import aus dem Willkommens-Dialog.
+
+`HandbookPage` (`/handbuch`) importiert `docs/benutzerhandbuch.md` per `?raw`
+und rendert es mit react-markdown. Überschriften bekommen Anker wie bei GitHub
+(`domain/headings.ts`); interne Sprünge ersetzen den Verlaufseintrag, damit
+„Zurück zur App“ (`navigate(-1)`) ein Schritt bleibt.
 
 ## Kartenseite (`MapPage`)
 
@@ -142,12 +176,14 @@ Tastatursteuerung.
 `data/transfer.ts`, Formatbeschreibung in
 [ADR 0007](adr/0007-export-als-zip-mit-markdown.md). Ablauf beim Import:
 
-1. `readImport` liest und prüft die ZIP und markiert Kollisionen. Dabei wird
-   noch nichts gespeichert.
-2. `ImportDialog` fragt pro Kollision: überschreiben oder Kopie.
-3. `applyImport` erzeugt Vorschaubilder neu und schreibt alles in einer
-   Transaktion. Bei Kopien werden IDs neu vergeben und Verweise (Ebenen,
-   Notiz-Links, verlinkte Karte) innerhalb des Imports umgeschrieben.
+Exportiert wird immer alles (`exportAll`), ein Import ersetzt alle Daten
+([ADR 0010](adr/0010-datensicherung-als-prozess.md)).
+
+1. `readImport` liest und prüft die ZIP. Dabei wird noch nichts gespeichert.
+2. Enthält die App Daten, fragt `ImportDialogs` nach, ob alles ersetzt werden
+   soll. Bei leerer App geht es direkt weiter.
+3. `applyImport` erzeugt Vorschaubilder neu, leert alle Inhalts-Tabellen und
+   schreibt den Export in einer Transaktion, inklusive Exportstatus.
 
 ## Fehlerbehandlung
 

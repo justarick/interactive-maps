@@ -21,7 +21,7 @@ import { LayerTree } from "./LayerTree";
 import { MapSettingsDialog } from "./MapSettingsDialog";
 import { SearchResults } from "./SearchResults";
 import { useSearchKeys } from "./useSearchKeys";
-import { useTransfer } from "./useTransfer";
+import { ExportControls } from "./ExportControls";
 import { ObjectPanel } from "./ObjectPanel";
 
 const NO_OBJECTS: MapObject[] = [];
@@ -42,7 +42,6 @@ export function MapPage({ mapId }: { mapId: string }) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [query, setQuery] = useState("");
-  const transfer = useTransfer();
   // Beim Öffnen mit ?obj=… direkt auf das Objekt fokussieren (z. B. aus Suche oder Notiz-Link).
   const [focus, setFocus] = useState<FocusRequest | null>(() => {
     const id = searchParams.get("obj");
@@ -136,16 +135,8 @@ export function MapPage({ mapId }: { mapId: string }) {
             >
               Bearbeiten
             </button>
-            <button
-              className="small-button"
-              onClick={() => transfer.runExport([map.id], `karte-${map.name}`)}
-              disabled={transfer.busy}
-              title="Diese Karte mit Bild und Notizen als ZIP-Datei herunterladen"
-            >
-              Exportieren
-            </button>
           </div>
-          {transfer.error && <p className="error small">{transfer.error}</p>}
+          <ExportControls />
           {map.world && <span className="tag">{map.world}</span>}
         </header>
         <input

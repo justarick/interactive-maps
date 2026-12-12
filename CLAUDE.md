@@ -18,6 +18,8 @@ Lokale Browser-App (kein Server) für Pen-&-Paper-Karten. Alle Daten liegen in I
 - Oberfläche, Fehlermeldungen, Doku und Commit-Nachrichten auf Deutsch. Code-Bezeichner auf Englisch.
 - Fachlogik als reine Funktionen in `src/domain/`, Schreibzugriffe auf die Datenbank in `src/data/`.
 - Jedes Bearbeiten startet über einen expliziten „Bearbeiten“-Button (ADR 0006).
+- Jede Schreibfunktion in `src/data/` ruft danach `recordChange(kind)` auf, sonst stimmt der Exportstatus nicht (ADR 0010).
+- E2E-Specs importieren `test` und `expect` aus `e2e/test.ts`, nicht aus `@playwright/test`.
 
 ## Fallstricke
 

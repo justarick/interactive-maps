@@ -58,9 +58,9 @@ Die App hat keinen Server. Alle Karten, Bilder und Notizen liegen in der
 - **Browserdaten löschen löscht auch die Karten.** Die App bittet den Browser
   zwar um dauerhafte Speicherung, aber „Websitedaten löschen“ entfernt sie
   trotzdem.
-- **Regelmäßig sichern:** In der Übersicht lädt **„Alles exportieren“** eine
+- **Am Ende jeder Sitzung exportieren:** **„Daten exportieren“** lädt eine
   ZIP-Datei mit allen Karten, Bildern und Notizen herunter. Über
-  **„Importieren“** spielst du sie wieder ein, auch in einem anderen Browser
+  **„Importieren“** spielst du sie wieder ein (das ersetzt alle Daten), auch in einem anderen Browser
   oder auf einem anderen Rechner.
 
 ### Aufbau einer Export-Datei
@@ -73,8 +73,9 @@ maps/<kartenname>-<id>/notes/*.md     eine Markdown-Datei pro Marker/Area
 ```
 
 Die Notizen sind normale Markdown-Dateien und auch ohne die App lesbar.
-Gibt es eine importierte Karte schon, fragt die App, ob sie überschrieben oder
-als Kopie angelegt werden soll.
+Ein Import ersetzt alle vorhandenen Daten durch den Stand des Exports. Mehr dazu,
+auch zu Browsern, die beim Beenden ihre Daten löschen, im Handbuch unter
+[Datensicherung](docs/benutzerhandbuch.md#datensicherung).
 
 ## Kurzanleitung
 
@@ -83,7 +84,7 @@ als Kopie angelegt werden soll.
 3. Über die Werkzeugleiste oben **Marker und Areas** setzen.
 4. Ein Objekt anklicken und über **Bearbeiten** Eigenschaften und Notiz pflegen.
    Mit `[[` verlinkst du andere Objekte.
-5. Regelmäßig **Alles exportieren**.
+5. Am Ende jeder Sitzung **Daten exportieren**.
 
 Alles Weitere steht im [Benutzerhandbuch](docs/benutzerhandbuch.md).
 

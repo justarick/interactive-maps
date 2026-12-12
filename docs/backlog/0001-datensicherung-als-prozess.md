@@ -1,7 +1,7 @@
 # 0001 – Datensicherung als Prozess
 
 - **Art:** Feature
-- **Status:** Geplant
+- **Status:** Umgesetzt (0.3.0)
 - **Zielversion:** 0.3.0
 
 ## Problem / Ziel
@@ -135,5 +135,10 @@ Keine. Alles in der Klärung am 2026-12-12 entschieden.
 
 ## Stand
 
-Verhalten geklärt und bestätigt (2026-12-12). Umsetzung nicht begonnen.
-Nächster Schritt: Umsetzung Schritt 1 (ADR 0010).
+Umgesetzt am 2026-12-12, erschienen in Version 0.3.0. Die fachlichen Regeln
+stehen in [SPEC](../SPEC.md) (Abschnitte „Export / Import“, „Datensicherung“,
+„Handbuch“), die Entscheidung in
+[ADR 0010](../adr/0010-datensicherung-als-prozess.md).
+
+Abweichungen von der Planung: keine. Ergänzt: Ohne Daten zeigt die
+Statusanzeige nichts und „Daten exportieren“ ist gesperrt.

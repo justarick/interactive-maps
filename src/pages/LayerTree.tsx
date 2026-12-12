@@ -1,10 +1,8 @@
 import { useState, type DragEvent } from "react";
-import { db, newId } from "../data/db";
-import { renameLayer, reorderLayers } from "../data/layers";
+import { addLayer, renameLayer, reorderLayers, setActiveLayer, setLayerVisible } from "../data/layers";
 import { setObjectVisible } from "../data/objects";
 import type { Layer, MapObject, MapRecord } from "../data/types";
 import { isObjectVisible } from "../domain/layers";
-import { suggestNumberedName } from "../domain/naming";
 import { DeleteLayerDialog } from "./DeleteLayerDialog";
 
 interface Props {
@@ -33,15 +31,6 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
   const layersById = new Map(layers.map((l) => [l.id, l]));
   const isLastLayer = layers.length <= 1;
 
-  async function addLayer() {
-    await db.layers.add({
-      id: newId(),
-      mapId: map.id,
-      name: suggestNumberedName("Ebene", layers.map((l) => l.name)),
-      order: (layers.at(-1)?.order ?? -1) + 1,
-      visible: true,
-    });
-  }
 
   function toggleCollapsed(id: string) {
     setCollapsed((prev) => {
@@ -84,7 +73,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
     <section className="layer-tree">
       <div className="section-title">
         <span>Ebenen</span>
-        <button onClick={addLayer} title="Ebene hinzufügen" aria-label="Ebene hinzufügen">＋</button>
+        <button onClick={() => addLayer(map.id)} title="Ebene hinzufügen" aria-label="Ebene hinzufügen">＋</button>
       </div>
       <ul>
         {layers.map((layer) => {
@@ -103,7 +92,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                   dragId === layer.id ? "dragging" : "",
                   drop ? `drop-${drop}` : "",
                 ].join(" ")}
-                onClick={() => !isRenaming && db.maps.update(map.id, { activeLayerId: layer.id })}
+                onClick={() => !isRenaming && setActiveLayer(map.id, layer.id)}
                 title="Klicken, um diese Ebene als aktive Ebene für neue Objekte zu wählen"
                 onDragOver={(e) => onDragOver(e, layer)}
                 onDrop={onDrop}
@@ -140,7 +129,7 @@ export function LayerTree({ map, layers, objects, selectedId, selectionLocked, o
                 <EyeButton
                   label={`Ebene „${layer.name}“`}
                   visible={layer.visible}
-                  onToggle={() => db.layers.update(layer.id, { visible: !layer.visible })}
+                  onToggle={() => setLayerVisible(layer.id, !layer.visible)}
                 />
                 {isRenaming ? (
                   <form

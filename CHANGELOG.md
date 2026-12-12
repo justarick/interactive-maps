@@ -8,8 +8,29 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ### Hinzugefügt
 
-- Backlog für Ideen, Features und Epics (`docs/backlog/`), mit dem geplanten
-  Feature „Datensicherung als Prozess“.
+- Willkommens-Dialog beim Start der Arbeit: erklärt, dass die Daten nur im
+  Browser liegen, mahnt zum Export, zeigt den Exportstand und bietet den
+  Import an.
+- Exportstatus neben „Daten exportieren“ in Übersicht und Kartenansicht:
+  „Exportiert vor …“, „Nicht exportierte Änderungen“ oder „Noch nie exportiert“.
+- Warnung beim Schließen des Tabs oder Browsers, solange die App Daten enthält.
+- Das Benutzerhandbuch ist in der App erreichbar (`/handbuch`, Link im Footer),
+  mit „Zurück zur App“ und neuem Kapitel „Datensicherung“.
+- Backlog für Ideen, Features und Epics (`docs/backlog/`).
+
+### Geändert
+
+- **Ein Import ersetzt alle Daten** durch den Stand des Exports, bei vorhandenen
+  Daten nach Rückfrage. Überschreiben einzelner Karten und Import als Kopie
+  entfallen.
+- „Alles exportieren“ heißt jetzt „Daten exportieren“; der Dateiname enthält
+  Datum und Uhrzeit (`interactive-maps-export-2026-12-12-1430.zip`).
+- Datenbank-Schema Version 2 (neue Tabelle `settings` für den Exportstatus).
+  Das Export-Format bleibt Version 1.
+
+### Entfernt
+
+- Export einzelner Karten (Button „Exportieren“ in der Kartenansicht).
 
 ## [0.2.1] – 2026-12-12
 

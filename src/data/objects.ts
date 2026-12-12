@@ -1,4 +1,5 @@
 import { db, newId } from "./db";
+import { recordChange } from "./exportState";
 import {
   DEFAULT_COLOR,
   DEFAULT_FILL_OPACITY,
@@ -49,6 +50,7 @@ export async function createObject(
     await db.objects.add(obj);
     await db.maps.update(mapId, { updatedAt: now });
   });
+  await recordChange("content");
   return obj;
 }
 
@@ -65,10 +67,12 @@ export async function saveObject(obj: MapObject): Promise<void> {
     await db.objects.update(obj.id, { ...fields, name: obj.name.trim(), updatedAt: now });
     await db.maps.update(obj.mapId, { updatedAt: now });
   });
+  await recordChange("content");
 }
 
 export async function setObjectVisible(id: string, visible: boolean): Promise<void> {
   await db.objects.update(id, { visible });
+  await recordChange("visibility");
 }
 
 export async function deleteObject(obj: MapObject): Promise<void> {
@@ -76,4 +80,5 @@ export async function deleteObject(obj: MapObject): Promise<void> {
     await db.objects.delete(obj.id);
     await db.maps.update(obj.mapId, { updatedAt: Date.now() });
   });
+  await recordChange("content");
 }
