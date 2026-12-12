@@ -6,6 +6,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [0.4.0] – 2026-12-12
+
 ### Hinzugefügt
 
 - Export und Import sperren die App mit einem Overlay, das den Fortschritt und
