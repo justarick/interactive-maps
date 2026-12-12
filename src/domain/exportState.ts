@@ -1,5 +1,5 @@
 /**
- * Regeln für den Exportstatus (Backlog 0001, ADR 0010).
+ * Regeln für den Exportstatus (Issue #4, ADR 0010).
  * Als Änderung zählt, was die Darstellung der Karte verändert.
  */
 
@@ -40,7 +40,7 @@ export function exportStatus({ hasData, lastExportAt, lastChangeAt }: ExportStat
 }
 
 /**
- * Stand dieses Geräts (Backlog 0005): der spätere Zeitpunkt aus letztem Export bzw. eingespieltem
+ * Stand dieses Geräts (Issue #8): der spätere Zeitpunkt aus letztem Export bzw. eingespieltem
  * Export und letzter zählender Änderung. ISO-Zeitpunkte lassen sich als Text vergleichen.
  */
 export function deviceStandAt({ lastExportAt, lastChangeAt }: ExportState): string | undefined {

@@ -1,7 +1,7 @@
 import type { Layer, MapObject } from "../data/types";
 
 /**
- * Präsentation am Tisch (Backlog 0003, ADR 0013): Regeln und Nachrichten zwischen dem Fenster des
+ * Präsentation am Tisch (Issue #6, ADR 0013): Regeln und Nachrichten zwischen dem Fenster des
  * Spielleiters und der Spieleransicht.
  */
 

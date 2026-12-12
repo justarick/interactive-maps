@@ -1,4 +1,4 @@
-# Tests und Veröffentlichung auf GitHub Pages (Backlog 0005, ADR 0014, ADR 0016).
+# Tests und Veröffentlichung auf GitHub Pages (Issue #8, ADR 0014, ADR 0016).
 #
 # - Pull Request nach main: nur Tests. Der Job „Tests“ ist die Pflichtprüfung der Schutzregel für main.
 # - Tag v* (npm version … && git push --follow-tags) oder Start von Hand: Tests, danach Deployment.

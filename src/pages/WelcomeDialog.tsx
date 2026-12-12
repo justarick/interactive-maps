@@ -7,7 +7,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Erscheint beim Start der Arbeit (erster Tab der App), siehe Backlog 0001. */
+/** Erscheint beim Start der Arbeit (erster Tab der App), siehe Issue #4. */
 export function WelcomeDialog({ status, onHandbook, onImport, onClose }: Props) {
   return (
     <div className="modal-backdrop" onKeyDown={(e) => e.key === "Escape" && onClose()}>
@@ -67,7 +67,7 @@ function StatusLine({ status }: { status: ExportStatus }) {
   }
 }
 
-/** Erinnerung für den Betrieb auf mehreren Geräten (Backlog 0005). */
+/** Erinnerung für den Betrieb auf mehreren Geräten (Issue #8). */
 function MultiDeviceHint() {
   return <p className="muted small">Arbeitest du auf mehreren Geräten? Importiere zuerst deinen neuesten Export.</p>;
 }

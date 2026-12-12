@@ -55,7 +55,7 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 ## Aufbau der Kartenansicht
 
-(Backlog 0008)
+([Issue #11](https://github.com/justarick/interactive-maps/issues/11))
 
 - Die Karte füllt das Fenster. Seitenleiste (links), Objekt-Panel (rechts), Objektleiste (oben mittig) und Präsentationsleiste (unten mittig, Statuszeile darunter) liegen darüber. Keine Zoom-Buttons; Zoomen per Mausrad, Doppelklick, + / −.
 - **Seitenleiste und Objekt-Panel** lassen sich mit einem Doppelpfeil zu einem 32 px breiten Streifen einklappen. Hover klappt sie als Overlay auf (Verzögerung 150 ms beim Öffnen, 300 ms beim Schließen); Fokus darin oder ein laufendes Ziehen hält sie offen. Der Doppelpfeil im Streifen heftet sie wieder fest. Auch festgeheftet liegen sie über der Karte.
@@ -81,7 +81,7 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 ## Präsentation am Tisch
 
-Spieleransicht für einen zweiten Bildschirm (Backlog 0003, ADR 0013).
+Spieleransicht für einen zweiten Bildschirm ([Issue #6](https://github.com/justarick/interactive-maps/issues/6), ADR 0013).
 
 - **Präsentationsleiste** unten in der Mitte über der Karte, Knöpfe nur mit Symbol (Name im Tooltip und als `aria-label`): „Spieleransicht öffnen“ · „Hierhin springen“ · „Abdunkeln“ bzw. „Freigeben“ · „Alles zeigen“ · „Alles verdecken“ · „Gruppe versetzen“ · „Gruppe entfernen“. Alle Knöpfe gelten für die aktuell geöffnete Karte. Während ein Objekt bearbeitet oder angelegt wird, ist „Gruppe versetzen“ gesperrt.
 - **Hierhin springen** ist gesperrt, solange keine Spieleransicht offen ist und nach einem Sprung, bis der Spielleiter oder die Spieler schwenken oder zoomen (Größenänderungen zählen nicht). **Abdunkeln** und **Freigeben** teilen sich einen Platz: Sehen die Spieler eine Karte, steht dort „Abdunkeln“, sonst „Freigeben“ (gesperrt, solange keine Spieleransicht offen ist). „Freigeben“ zeigt das zuletzt Gezeigte wieder, samt Ausschnitt; wurde noch nichts gezeigt, die aktuelle Karte mit dem Ausschnitt des Spielleiters. **Alles zeigen** erscheint nur, wenn nicht alles freigegeben ist, **Alles verdecken** nur, wenn etwas freigegeben ist (Ebenen und Objekte der Karte).

@@ -24,7 +24,7 @@ interface Props {
 }
 
 /**
- * Seitliche Leiste über der Karte (Backlog 0008): festgeheftet oder eingeklappt zu einem Streifen.
+ * Seitliche Leiste über der Karte (Issue #11): festgeheftet oder eingeklappt zu einem Streifen.
  * Eingeklappt klappt sie beim Hovern verzögert auf und wieder zu; Fokus darin oder ein laufendes
  * Ziehen halten sie offen. Der Inhalt bleibt eingehängt, damit sein Zustand erhalten bleibt.
  */

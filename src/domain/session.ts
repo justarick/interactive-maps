@@ -1,5 +1,5 @@
 /**
- * Wann erscheint der Willkommens-Dialog? (Backlog 0001)
+ * Wann erscheint der Willkommens-Dialog? (Issue #4)
  * Ein „Start“ ist es, wenn kein anderer Tab der App offen ist und dieser Tab noch nicht
  * begrüßt wurde (Neuladen zeigt ihn nicht erneut).
  */

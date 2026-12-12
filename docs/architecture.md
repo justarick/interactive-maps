@@ -95,7 +95,7 @@ Ablauf in [releases.md](releases.md)).
   `useTransfer` rechnet das auf die Anzeige um (Import: Lesen 0–30 %,
   Speichern 30–100 %) und zeigt `TransferOverlay`: ein Portal über allem, das
   `#root` per `inert` sperrt, mindestens 500 ms lang.
-- Mehrere Geräte (Backlog 0005): `deviceStandAt` ist der spätere Zeitpunkt
+- Mehrere Geräte ([Issue #8](https://github.com/justarick/interactive-maps/issues/8)): `deviceStandAt` ist der spätere Zeitpunkt
   aus `lastExportAt` und `lastChangeAt`. `isExportOlderThanDevice` vergleicht
   ihn mit `exportedAt` eines Exports, die Warnung im Import-Dialog hängt daran.
   Der Willkommens-Dialog zeigt den Stand mit `formatStandDate`.
@@ -120,7 +120,7 @@ und rendert es mit react-markdown. Überschriften bekommen Anker wie bei GitHub
 
 ## Präsentation am Tisch
 
-(Backlog 0003, [ADR 0013](adr/0013-spieler-ansicht.md))
+([Issue #6](https://github.com/justarick/interactive-maps/issues/6), [ADR 0013](adr/0013-spieler-ansicht.md))
 
 - `PlayerPage` hängt an der Route `#/spieler` **neben** `AppShell`: kein
   Willkommens-Dialog, keine Warnung beim Schließen. `openPlayerWindow` öffnet
@@ -170,7 +170,7 @@ frische Instanz erzeugt.
 
 ### Aufbau und Leisten
 
-(Backlog 0008) Die Karte (`.map-main`) füllt die ganze Seite. `SidePanel`
+([Issue #11](https://github.com/justarick/interactive-maps/issues/11)) Die Karte (`.map-main`) füllt die ganze Seite. `SidePanel`
 legt Seitenleiste und Objekt-Panel darüber: festgeheftet oder als Streifen,
 der beim Hovern verzögert aufklappt. Der Inhalt bleibt eingehängt (`hidden`),
 damit z. B. eingeklappte Ebenen erhalten bleiben. Ob eine Leiste eingeklappt

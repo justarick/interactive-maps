@@ -5,7 +5,7 @@ import { openChannel, type PresentationChannel } from "../presentation/channel";
 /**
  * Für den Spielleiter: was die Spieleransicht gerade zeigt (null = keine offen) und Befehle an sie.
  * `jumpedTo` ist die Karte des letzten „Hierhin springen“, solange sich seitdem keines der beiden
- * Fenster bewegt hat (Backlog 0008).
+ * Fenster bewegt hat (Issue #11).
  */
 export function usePlayerStatus() {
   const [state, setState] = useState<PlayerState | null>(null);

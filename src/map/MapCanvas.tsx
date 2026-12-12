@@ -50,7 +50,7 @@ export function MapCanvas({ imageUrl, width, height, insets, children }: Props) 
       maxZoom: 4,
       zoomSnap: 0.25,
       attributionControl: false,
-      // Zoomen per Mausrad, Doppelklick und + / − (Backlog 0008).
+      // Zoomen per Mausrad, Doppelklick und + / − (Issue #11).
       zoomControl: false,
       pmIgnore: false,
     });

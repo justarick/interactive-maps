@@ -19,13 +19,13 @@ interface Props {
   mapName: (id: string) => string | undefined;
   /** Während ein Objekt bearbeitet oder angelegt wird, ist „Gruppe versetzen“ gesperrt. */
   placingLocked: boolean;
-  /** Leiste aufgeklappt (im Browser gemerkt, Backlog 0008). */
+  /** Leiste aufgeklappt (im Browser gemerkt, Issue #11). */
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
 }
 
 /**
- * Präsentationsleiste unten in der Mitte (Backlog 0003, 0008): steuert die Spieleransicht für die
+ * Präsentationsleiste unten in der Mitte (Issue #6, #11): steuert die Spieleransicht für die
  * aktuell geöffnete Karte und zeigt darunter, was die Spieler gerade sehen. Eingeklappt bleibt das
  * Monitor-Symbol mit einem Statuspunkt.
  */

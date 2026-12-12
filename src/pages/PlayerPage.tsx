@@ -22,7 +22,7 @@ interface Shown {
 const IDLE_MS = 3000;
 
 /**
- * Spieleransicht (Backlog 0003, ADR 0013): eigenes Fenster für den zweiten Bildschirm, gesteuert
+ * Spieleransicht (Issue #6, ADR 0013): eigenes Fenster für den zweiten Bildschirm, gesteuert
  * vom Spielleiter über den BroadcastChannel. Außerhalb von AppShell: kein Willkommens-Dialog, keine
  * Warnung beim Schließen.
  */
@@ -102,7 +102,7 @@ function PlayerMap({ shown, onUserMove }: { shown: Shown; onUserMove: () => void
 }
 
 /**
- * Meldet, wenn die Spieler selbst schwenken oder zoomen (Backlog 0008: „Hierhin springen“ wird
+ * Meldet, wenn die Spieler selbst schwenken oder zoomen (Issue #11: „Hierhin springen“ wird
  * wieder frei). Nur Eingaben zählen, nicht das Einpassen nach einem Sprung oder eine Größenänderung.
  */
 function UserMoveReporter({ map, onUserMove }: { map: L.Map; onUserMove: () => void }) {
@@ -143,7 +143,7 @@ function FullscreenButton() {
     return () => document.removeEventListener("fullscreenchange", update);
   }, []);
   const label = fullscreen ? "Vollbild beenden" : "Vollbild";
-  // Nur Symbol; die Bezeichnung steht im Tooltip (Backlog 0008).
+  // Nur Symbol; die Bezeichnung steht im Tooltip (Issue #11).
   return (
     <button
       className="fullscreen-button"

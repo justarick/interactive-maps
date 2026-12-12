@@ -60,7 +60,7 @@ describe("exportFileName", () => {
   });
 });
 
-describe("Stand dieses Geräts (Backlog 0005)", () => {
+describe("Stand dieses Geräts (Issue #8)", () => {
   const exported = "2026-12-10T20:00:00.000Z";
   const changed = "2026-12-11T20:00:00.000Z";
 

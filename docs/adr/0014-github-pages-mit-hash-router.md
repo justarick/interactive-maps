@@ -1,6 +1,6 @@
 # 0014 – Auslieferung über GitHub Pages mit Hash-Router
 
-- **Status:** akzeptiert (umgesetzt mit [Backlog 0005](../backlog/0005-github-page.md))
+- **Status:** akzeptiert (umgesetzt mit [Issue #8](https://github.com/justarick/interactive-maps/issues/8))
 - **Datum:** 2026-12-12
 - **Ergänzt:** [ADR 0002](0002-fester-port-4711.md) (Port 4711 bleibt für die Entwicklung)
 

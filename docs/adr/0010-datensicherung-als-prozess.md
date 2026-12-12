@@ -10,7 +10,7 @@ Am 2026-12-12 waren alle Daten nach einem Neustart weg: Firefox löschte beim
 Beenden alle Website-Daten und damit die IndexedDB. Einen Export gab es nicht.
 Die App soll in jedem Browser funktionieren, und die Daten sollen als lesbare
 Dateien außerhalb des Browsers überleben können. Ausführliche Klärung:
-[Backlog 0001](../backlog/0001-datensicherung-als-prozess.md).
+[Issue #4](https://github.com/justarick/interactive-maps/issues/4).
 
 ## Entscheidung
 

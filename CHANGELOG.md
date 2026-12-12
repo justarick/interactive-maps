@@ -6,6 +6,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+### Geändert
+
+- Der Backlog liegt jetzt in den GitHub Issues (Labels `idea`, `backlog`, `bug`)
+  statt in `docs/backlog/` (ADR 0018). Verweise in Doku und Code zeigen auf
+  die Issues.
+
 ## [1.0.0] - 2026-12-12
 
 ### Hinzugefügt

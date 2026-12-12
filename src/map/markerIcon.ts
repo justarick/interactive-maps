@@ -40,7 +40,7 @@ export function markerIcon(color: string, iconId: string, opts: Options = {}): L
   });
 }
 
-/** Symbol der Spielergruppe: feste Darstellung, nicht wählbar (Backlog 0003). */
+/** Symbol der Spielergruppe: feste Darstellung, nicht wählbar (Issue #6). */
 export function partyIcon(): L.DivIcon {
   const symbol = Users.replace(/stroke="currentColor"/, 'stroke="#1b1d21"').replace(/stroke-width="2"/, 'stroke-width="2.4"');
   return L.divIcon({

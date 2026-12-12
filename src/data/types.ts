@@ -11,7 +11,7 @@ export interface MapRecord {
   width: number;
   height: number;
   activeLayerId: string;
-  /** Position der Spielergruppe auf dieser Karte, falls gesetzt (Backlog 0003). */
+  /** Position der Spielergruppe auf dieser Karte, falls gesetzt (Issue #6). */
   partyPosition?: Point;
   createdAt: number;
   updatedAt: number;
