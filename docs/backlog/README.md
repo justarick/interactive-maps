@@ -15,6 +15,7 @@ Datei pro Eintrag, damit jede Idee bis zur Spezifikation reifen kann.
 | [0006](0006-kampagnen-recap.md) | Kampagnen-Recap | Epic | Idee |
 | [0007](0007-eine-ebene-pro-objekt.md) | Genau eine Ebene pro Objekt | Feature | Umgesetzt (1.0.0) |
 | [0008](0008-aufgeraeumte-kartenansicht.md) | Aufgeräumte Kartenansicht | Feature | Umgesetzt (1.0.0) |
+| [0009](0009-gemeinsame-grenzen-von-areas.md) | Gemeinsame Grenzen von Areas | Feature | Geplant |
 
 Bis 1.0 umgesetzt in der Reihenfolge 0004 → 0007 → 0003 → 0008 → 0005. Vor jeder neuen Idee den
 Bloat-Filter und die Nicht-Ziele in [`docs/vision.md`](../vision.md) prüfen:
