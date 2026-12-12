@@ -1,6 +1,6 @@
 # 0016 – Feature-Branches mit Pull-Request-Prüfung ab 1.0
 
-- **Status:** akzeptiert
+- **Status:** akzeptiert; geändert durch [ADR 0017](0017-pull-requests-durch-claude.md) (Claude öffnet und mergt Pull Requests nach Freigabe)
 - **Datum:** 2026-12-12
 - **Ergänzt:** [ADR 0014](0014-github-pages-mit-hash-router.md) (Auslöser des Deployments)
 

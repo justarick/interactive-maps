@@ -93,18 +93,27 @@ Nur der Repo-Inhaber kann sie setzen:
    - Branch muss vor dem Merge aktuell sein.
    - Direktes Pushen und Force-Push verbieten.
    - Squash-Merge erlauben (Settings → General → Pull Requests).
+   - Keine Ausnahmen: Bypass-Liste leer bzw. „Do not allow bypassing the
+     above settings“ angehakt (ADR 0017).
+5. **GitHub-Kommandozeile** auf dem Rechner: `winget install --id GitHub.cli`,
+   dann einmalig `gh auth login` (GitHub.com, HTTPS, Anmeldung im Browser).
 
 ## Arbeitsweise ab 1.0
 
-([ADR 0016](adr/0016-feature-branches-mit-pr-pruefung.md)) Gilt seit `v1.0.0`.
-Direkte Pushes auf `main` lehnt die Schutzregel ab.
+([ADR 0016](adr/0016-feature-branches-mit-pr-pruefung.md),
+[ADR 0017](adr/0017-pull-requests-durch-claude.md)) Gilt seit `v1.0.0`.
+Direkte Pushes auf `main` lehnt die Schutzregel ab. Die Schritte 3 bis 5
+erledigt Claude über `gh`, jeweils nach Freigabe.
 
 1. Jede Änderung auf einem eigenen Branch `feature/<kurzname>` von `main`.
 2. Commits wie gewohnt, Tests lokal grün.
-3. Branch pushen (`git push -u origin feature/<kurzname>`).
-4. Auf GitHub einen Pull Request nach `main` öffnen. Der Job **Tests** prüft
-   das Merge-Ergebnis.
-5. Ist er grün: **Squash and merge**. Danach den Branch löschen.
+3. Branch pushen und Pull Request nach `main` öffnen
+   (`git push -u origin feature/<kurzname>`, `gh pr create`). Der Job
+   **Tests** prüft das Merge-Ergebnis.
+4. Auf den Job warten (`gh pr checks --watch`).
+5. Ist er grün: Squash-Merge und Branch löschen
+   (`gh pr merge --squash --delete-branch`), dann lokal
+   `git switch main && git pull --prune`.
 6. Releases nur von `main` (siehe oben).
 
 Laufen zwei Feature-Branches parallel, kollidieren ihre Einträge unter
