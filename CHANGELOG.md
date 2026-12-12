@@ -6,6 +6,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-12
+
 ### Hinzugefügt
 
 - **Veröffentlichung als GitHub Page** unter
