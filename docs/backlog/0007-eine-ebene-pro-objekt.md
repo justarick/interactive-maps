@@ -22,19 +22,32 @@ Entscheidung: [ADR 0011](../adr/0011-genau-eine-ebene-pro-objekt.md).
   der bisherigen ODER-Regel).
 - **Objekt-Panel:** Auswahlliste statt Checkboxen. Beim Anlegen ist die aktive
   Ebene vorausgewählt. Ändern nur im Bearbeiten-Modus.
-- **Seitenleiste:** Jedes Objekt erscheint genau einmal, unter seiner Ebene.
-  Objekte lassen sich per **Drag & Drop** in eine andere Ebene ziehen.
+- **Seitenleiste:** Jedes Objekt erscheint genau einmal, unter seiner Ebene,
+  innerhalb der Ebene weiterhin **alphabetisch** sortiert. Eine eigene
+  Reihenfolge gibt es nicht.
 - **Ebene löschen:** „Inhalte löschen“ löscht alle Objekte der Ebene,
   „Verschieben nach X“ verschiebt sie nach X. Die Sonderfälle („verliert nur
   die Zuordnung“, „bereits auf X“) entfallen.
 
+### Objekt per Drag & Drop in eine andere Ebene
+
+- Gezogen wird an einem **Griff** links an der Objektzeile, wie bei den
+  Ebenen. Ein Klick auf die Zeile wählt weiterhin nur aus.
+- Ziel ist die **Ebenenzeile** oder der **Bereich mit den Objekten** einer
+  Ebene. Die Ziel-Ebene wird beim Darüberziehen hervorgehoben. Fallenlassen
+  auf die eigene Ebene bewirkt nichts.
+- Das Verschieben **wirkt sofort**, ohne „Bearbeiten“, wie das Umsortieren
+  der Ebenen. Es zählt als **Änderung** für den Exportstatus
+  (`recordChange("content")`), weil es die Sichtbarkeit beeinflusst.
+- Solange **irgendein Objekt bearbeitet** wird, ist Drag & Drop für alle
+  Objekte gesperrt (wie die Auswahl). Die Ebene des bearbeiteten Objekts
+  ändert man dann über die Auswahlliste im Panel.
+
 ## Offene Fragen
 
-- Drag & Drop eines Objekts in eine andere Ebene: Ist das eine Änderung ohne
-  „Bearbeiten“, wie das Umsortieren der Ebenen? Oder braucht es den
-  Bearbeiten-Modus? Vor der Umsetzung gegen ADR 0006 klären.
-- Bestimmt die Reihenfolge innerhalb einer Ebene etwas (Sortierung in der
-  Seitenleiste)?
+Keine. Geklärt am 2026-12-12: Verschieben wirkt sofort und zählt als Änderung,
+Ziehen am Griff, Ziel ist Ebenenzeile oder Objektbereich, gesperrt während
+einer Bearbeitung, alphabetische Sortierung bleibt.
 
 ## Stand
 

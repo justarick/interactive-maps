@@ -21,6 +21,11 @@ kompliziert.
 - Migration: Objekte mit mehreren Ebenen behalten die oberste.
 - Objekte lassen sich per Drag & Drop in der Seitenleiste oder über eine
   Auswahlliste im Bearbeiten-Modus in eine andere Ebene verschieben.
+- **Ausnahme von [ADR 0006](0006-bearbeiten-modus-speichern-abbrechen.md):**
+  Das Verschieben per Drag & Drop wirkt sofort, ohne „Bearbeiten“, wie das
+  Umsortieren der Ebenen. Es ist eine Zuordnung, keine Bearbeitung von
+  Inhalten, und hat einen eigenen Griff, damit kein Klick es versehentlich
+  auslöst. Während ein Objekt bearbeitet wird, ist es gesperrt.
 - Ebene löschen: „Inhalte löschen“ oder „Verschieben nach X“, ohne Sonderfälle.
 
 ## Folgen
