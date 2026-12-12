@@ -11,7 +11,7 @@ interface Props {
   position: Point | undefined;
 }
 
-/** Position der Spielergruppe; beim Spielleiter und in der Spieler-Ansicht gleich dargestellt. */
+/** Position der Spielergruppe; beim Spielleiter und in der Spieleransicht gleich dargestellt. */
 export function PartyMarker({ map, width, height, position }: Props) {
   const x = position?.x;
   const y = position?.y;

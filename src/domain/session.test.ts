@@ -6,7 +6,7 @@ describe("isStartOfWork", () => {
     expect(isStartOfWork({ greetedInTab: false, otherTabOpen: false })).toBe(true);
   });
 
-  it("ist kein Start, wenn schon ein anderer Tab der App offen ist (z. B. Spieler-Ansicht)", () => {
+  it("ist kein Start, wenn schon ein anderer Tab der App offen ist (z. B. Spieleransicht)", () => {
     expect(isStartOfWork({ greetedInTab: false, otherTabOpen: true })).toBe(false);
   });
 

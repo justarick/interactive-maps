@@ -10,7 +10,7 @@ export const sidebar = (page: Page) => page.getByRole("complementary", { name: "
 export const panel = (page: Page) => page.getByRole("complementary", { name: "Objekt-Panel" });
 export const descriptionField = (page: Page) => panel(page).getByLabel("Kurzbeschreibung");
 export const tool = (page: Page, name: "Marker" | "Polygon" | "Rechteck" | "Kreis") =>
-  page.getByRole("toolbar", { name: "Zeichenwerkzeuge" }).getByRole("button", { name });
+  page.getByRole("toolbar", { name: "Objektleiste" }).getByRole("button", { name });
 
 /** Objekt-Eintrag im Seitenleisten-Baum. */
 export const treeObject = (page: Page, name: string) =>

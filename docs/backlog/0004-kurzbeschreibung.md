@@ -28,7 +28,7 @@ Entscheidung: [ADR 0015](../adr/0015-kurzbeschreibung-statt-notizen.md).
 
 ### Kurzbeschreibung
 
-- Sieht **nur der Spielleiter**, nie die Spieler-Ansicht.
+- Sieht **nur der Spielleiter**, nie die Spieleransicht.
 - Erscheint **nur im Objekt-Panel**, als Klartext mit Zeilenumbrüchen. Der
   Hover auf der Karte zeigt weiterhin nur den Namen.
 - Bearbeitet wird sie im gemeinsamen Bearbeiten-Modus des Objekts (ADR 0006),

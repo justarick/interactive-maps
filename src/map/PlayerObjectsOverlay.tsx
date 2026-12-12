@@ -12,7 +12,7 @@ interface Props {
   layers: Layer[];
 }
 
-/** Spieler-Ansicht: nur freigegebene Objekte, nicht anklickbar, Namen nur als dauerhaftes Label. */
+/** Spieleransicht: nur freigegebene Objekte, nicht anklickbar, Namen nur als dauerhaftes Label. */
 export function PlayerObjectsOverlay({ map, width, height, objects, layers }: Props) {
   useEffect(() => {
     const layersById = new Map(layers.map((l) => [l.id, l]));

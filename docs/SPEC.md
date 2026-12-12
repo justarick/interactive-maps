@@ -17,7 +17,7 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 - Kachelraster aller Karten: Vorschaubild, Name, Welt-Tag.
 - Filter nach Welt-Tag.
 - Globale Suche über Kartennamen, Welt-Tags und Objektnamen (nicht über Kurzbeschreibungen). Treffer als Liste (Name, Typ, Karte; bei Karten der Welt-Tag). Klick → Karte öffnen, auf Objekt zoomen, Objekt-Panel öffnen.
-- Buttons: „Neue Karte“ (Bild, Name, Welt-Tag), „Daten exportieren“ mit Exportstatus, „Importieren“.
+- Buttons: „Neue Karte“ (Bild, Name, Welt-Tag), „Daten exportieren“ mit Exportstatus, „Importieren“. Sie zeigen nur ein Symbol (Plus, Download, Upload), die Bezeichnung steht im Tooltip; „Daten exportieren“ auch in der Seitenleiste der Karte.
 - Footer: Link „Handbuch“ und App-Version.
 
 ## Karte
@@ -52,6 +52,17 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 - Löschen mit Bestätigung.
 - Kein Undo/Redo in v1.
 
+## Aufbau der Kartenansicht
+
+(Backlog 0008)
+
+- Die Karte füllt das Fenster. Seitenleiste (links), Objekt-Panel (rechts), Objektleiste (oben mittig) und Präsentationsleiste (unten mittig, Statuszeile darunter) liegen darüber. Keine Zoom-Buttons; Zoomen per Mausrad, Doppelklick, + / −.
+- **Seitenleiste und Objekt-Panel** lassen sich mit « / » zu einem 32 px breiten Streifen einklappen. Hover klappt sie als Overlay auf (Verzögerung 150 ms beim Öffnen, 300 ms beim Schließen); Fokus darin oder ein laufendes Ziehen hält sie offen. „»“ bzw. „«“ im Streifen heftet sie wieder fest. Auch festgeheftet liegen sie über der Karte.
+- Das Objekt-Panel gibt es nur mit ausgewähltem Objekt; eingeklappt zeigt der Streifen dessen Farbpunkt. Beim Bearbeiten ist es offen und nicht einklappbar.
+- **Werkzeugleisten** stehen mittig im freien Bereich zwischen festgehefteten Leisten (Hover-Overlays verschieben nichts). Jede lässt sich auf ein Symbol einklappen (Objekte: Stecknadel, Präsentation: Monitor mit Statuspunkt hell / dunkel / keiner). Die Objektleiste zeigt nur Symbole, der Zeichenhinweis steht darunter.
+- Fokus auf ein Objekt und Einpassen des Bildes halten den Rand festgehefteter Leisten frei.
+- Der Browser merkt sich pro Leiste, ob sie eingeklappt ist (localStorage, für alle Karten). Das zählt nicht als Änderung und steht nicht im Export.
+
 ## Seitenleiste
 
 - Baum: Ebenen → zugehörige Marker/Areas, jeweils mit Augen-Icon und Schalter „für Spieler“.
@@ -67,16 +78,17 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 ## Präsentation am Tisch
 
-Spieler-Ansicht für einen zweiten Bildschirm (Backlog 0003, ADR 0013).
+Spieleransicht für einen zweiten Bildschirm (Backlog 0003, ADR 0013).
 
-- **Präsentationsleiste** oben rechts über der Karte, gegenüber den Zeichenwerkzeugen: „Spieler-Ansicht öffnen“ · „Zeigen“ · „Abdunkeln“ · „Alles zeigen“ · „Alles verdecken“ · „Gruppe versetzen“ · „Gruppe entfernen“. Alle Knöpfe gelten für die aktuell geöffnete Karte. Während ein Objekt bearbeitet oder angelegt wird, ist nur „Gruppe versetzen“ gesperrt.
-- **Statuszeile** in der Leiste: „Spieler sehen: <Karte>“ · „Spieler sehen: dunkel“ · „Keine Spieler-Ansicht offen“. Die Spieler-Ansicht meldet ihren Zustand per `BroadcastChannel`.
-- **Spieler-Ansicht** (Route `/spieler`, eigenes Fenster mit festem Namen; ein zweiter Klick holt es nach vorn): ohne Willkommens-Dialog, Warnung beim Schließen, Exportstatus, Bedienelemente, Zoom-Buttons und Kurzbeschreibungen. Mausrad und Ziehen schwenken und zoomen unabhängig vom Spielleiter. Bis zum ersten „Zeigen“ dunkel. Button „Vollbild“ unten rechts; Button und Mauszeiger verschwinden nach 3 s ohne Mausbewegung.
-- **Zeigen** schickt Karte und sichtbaren Ausschnitt (als normiertes Rechteck), **Abdunkeln** den dunklen Bildschirm. Ein Kartenwechsel beim Spielleiter ändert die Spieler-Ansicht erst mit „Zeigen“.
-- **Für Spieler:** Ebenen und Objekte haben einen eigenen Schalter (Personengruppe neben dem Auge, aus = blass und durchgestrichen; im Objekt-Panel im Lesemodus als „Für Spieler sichtbar“). Neue Ebenen und Objekte sind verborgen. Ein Objekt sehen die Spieler, wenn Ebene **und** Objekt freigegeben sind, unabhängig von den Augen. Die Schalter wirken sofort, ohne „Bearbeiten“ (Ausnahme von ADR 0006), auch in einer offenen Spieler-Ansicht.
+- **Präsentationsleiste** unten in der Mitte über der Karte, Knöpfe nur mit Symbol (Name im Tooltip und als `aria-label`): „Spieleransicht öffnen“ · „Hierhin springen“ · „Abdunkeln“ bzw. „Freigeben“ · „Alles zeigen“ · „Alles verdecken“ · „Gruppe versetzen“ · „Gruppe entfernen“. Alle Knöpfe gelten für die aktuell geöffnete Karte. Während ein Objekt bearbeitet oder angelegt wird, ist „Gruppe versetzen“ gesperrt.
+- **Hierhin springen** ist gesperrt, solange keine Spieleransicht offen ist und nach einem Sprung, bis der Spielleiter oder die Spieler schwenken oder zoomen (Größenänderungen zählen nicht). **Abdunkeln** und **Freigeben** teilen sich einen Platz: Sehen die Spieler eine Karte, steht dort „Abdunkeln“, sonst „Freigeben“ (gesperrt, solange keine Spieleransicht offen ist). „Freigeben“ zeigt das zuletzt Gezeigte wieder, samt Ausschnitt; wurde noch nichts gezeigt, die aktuelle Karte mit dem Ausschnitt des Spielleiters. **Alles zeigen** erscheint nur, wenn nicht alles freigegeben ist, **Alles verdecken** nur, wenn etwas freigegeben ist (Ebenen und Objekte der Karte).
+- **Statuszeile** in der Leiste: „Spieler sehen: <Karte>“ · „Spieler sehen: dunkel“ · „Keine Spieleransicht offen“. Die Spieleransicht meldet ihren Zustand per `BroadcastChannel`.
+- **Spieleransicht** (Route `/spieler`, eigenes Fenster mit festem Namen; ein zweiter Klick holt es nach vorn): ohne Willkommens-Dialog, Warnung beim Schließen, Exportstatus, Bedienelemente, Zoom-Buttons und Kurzbeschreibungen. Mausrad und Ziehen schwenken und zoomen unabhängig vom Spielleiter. Bis zum ersten „Hierhin springen“ dunkel. Button „Vollbild“ unten rechts (nur Symbol, Bezeichnung im Tooltip); Button und Mauszeiger verschwinden nach 3 s ohne Mausbewegung.
+- **Hierhin springen** schickt Karte und sichtbaren Ausschnitt des ganzen Kartenfensters (als normiertes Rechteck, auch was unter den Leisten liegt), **Abdunkeln** den dunklen Bildschirm. Ein Kartenwechsel beim Spielleiter ändert die Spieleransicht erst mit „Hierhin springen“.
+- **Für Spieler:** Ebenen und Objekte haben einen eigenen Schalter (Personengruppe neben dem Auge, aus = blass und durchgestrichen; im Objekt-Panel im Lesemodus als „Für Spieler sichtbar“). Neue Ebenen und Objekte sind verborgen. Ein Objekt sehen die Spieler, wenn Ebene **und** Objekt freigegeben sind, unabhängig von den Augen. Die Schalter wirken sofort, ohne „Bearbeiten“ (Ausnahme von ADR 0006), auch in einer offenen Spieleransicht.
 - **Alles zeigen** (mit Rückfrage) / **Alles verdecken** (ohne) setzen die Schalter aller Ebenen und Objekte der Karte.
 - Auf der Karte des Spielleiters erscheinen Objekte, die die Spieler nicht sehen, blass, Areas mit gestrichelter Kontur.
-- **Beschriftungen** in der Spieler-Ansicht: nur das dauerhafte Namenslabel („Namen auf der Karte anzeigen“), kein Hover, keine Klicks.
+- **Beschriftungen** in der Spieleransicht: nur das dauerhafte Namenslabel („Namen auf der Karte anzeigen“), kein Hover, keine Klicks.
 - **Gruppenposition:** eine pro Karte, optional, kein Objekt. „Gruppe versetzen“, dann Klick auf die Karte (Esc bricht ab); „Gruppe entfernen“ nimmt sie weg. Festes Symbol, immer für Spieler sichtbar.
 
 ## Bearbeiten (globale Regel)
@@ -100,7 +112,7 @@ Spieler-Ansicht für einen zweiten Bildschirm (Backlog 0003, ADR 0013).
 ## Handbuch
 
 - Seite `/handbuch`, erzeugt aus `docs/benutzerhandbuch.md`; der Text steht als Spalte in der Mitte des Fensters. Erreichbar über den Footer der Übersicht und den Willkommens-Dialog.
-- Immer sichtbar „← Zurück zur App“: zurück an die vorherige Stelle (Browser-Verlauf), bei direktem Aufruf zur Übersicht. Sprünge im Handbuch erzeugen keine Verlaufseinträge.
+- Immer sichtbar „Zurück zur App“ (nur Symbol Pfeil nach links, Bezeichnung im Tooltip): zurück an die vorherige Stelle (Browser-Verlauf), bei direktem Aufruf zur Übersicht. Sprünge im Handbuch erzeugen keine Verlaufseinträge.
 
 ## Version
 

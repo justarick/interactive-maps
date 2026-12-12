@@ -1,3 +1,5 @@
+import { ArrowLeft } from "lucide-static";
+import { IconButton } from "./IconButton";
 import { useEffect, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -65,7 +67,7 @@ export function HandbookPage() {
     <div className="handbook-page">
       <header className="handbook-header">
         <div className="handbook-header-inner">
-          <button onClick={back}>← Zurück zur App</button>
+          <IconButton icon={ArrowLeft} label="Zurück zur App" onClick={back} />
         </div>
       </header>
       <article className="markdown handbook">

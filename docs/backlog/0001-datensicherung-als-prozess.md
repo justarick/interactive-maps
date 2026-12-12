@@ -74,7 +74,7 @@ gilt weiter). Sie soll in jedem Browser funktionieren.
 - Erscheint **beim Start**: wenn kein anderer Tab der App offen ist
   (Nachfrage per `BroadcastChannel`). Neuladen eines bereits begrüßten Tabs
   (Merker in `sessionStorage`) zeigt ihn nicht erneut. Unabhängig davon, ob
-  Daten existieren. Ein zweiter Tab der App (z. B. später die Spieler-Ansicht,
+  Daten existieren. Ein zweiter Tab der App (z. B. später die Spieleransicht,
   [0003](0003-spieler-ansicht.md)) zeigt ihn nicht.
 - Text:
 

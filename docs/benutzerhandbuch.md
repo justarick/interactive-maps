@@ -54,17 +54,20 @@ Die Startseite zeigt alle Karten als Kacheln mit Vorschaubild.
 
 - **Welt-Filter** (Auswahlfeld oben): zeigt nur Karten einer Welt.
 - **Suchfeld:** durchsucht alle Karten, siehe [Suchen](#suchen).
-- **Neue Karte:** siehe den folgenden Abschnitt.
-- **Daten exportieren** mit Statusanzeige und **Importieren**: siehe
-  [Datensicherung](#datensicherung).
+- **Neue Karte** (Plus): siehe den folgenden Abschnitt.
+- **Daten exportieren** (Pfeil nach unten) mit Statusanzeige und
+  **Importieren** (Pfeil nach oben): siehe [Datensicherung](#datensicherung).
+
+Die Knöpfe zeigen nur ein Symbol. Fährst du mit der Maus darüber, steht ihre
+Bezeichnung im Tooltip.
 
 Ein Klick auf eine Kachel öffnet die Karte. Im Footer ganz unten stehen links
 der Link zu diesem **Handbuch** und rechts die Version der App. Aus dem Handbuch
-kommst du mit **← Zurück zur App** dorthin zurück, wo du warst.
+kommst du mit dem Pfeil nach links oben (**Zurück zur App**) dorthin zurück, wo du warst.
 
 ## Eine Karte anlegen
 
-1. In der Übersicht auf **Neue Karte** klicken.
+1. In der Übersicht auf das Plus (**Neue Karte**) klicken.
 2. Ein **Bild** wählen. Gängige Formate wie PNG, JPG und WebP funktionieren, sinnvoll sind Bilder bis etwa 8000 Pixel Kantenlänge.
 3. **Name** eingeben (wird aus dem Dateinamen vorgeschlagen) und optional eine **Welt**.
 4. **Anlegen**: Die Karte öffnet sich und hat bereits eine Ebene „Ebene 1“.
@@ -73,19 +76,35 @@ kommst du mit **← Zurück zur App** dorthin zurück, wo du warst.
 
 ```
 ┌────────────┬───────────────────────────────┬──────────────┐
-│ Seitenleiste│ Zeichnen (oben links),         │ Objekt-Panel │
-│             │ Präsentation (oben rechts)    │              │
+│ Seitenleiste│      [ Objektleiste ]          │ Objekt-Panel │
 │ - Name,     │                               │ (erscheint,  │
-│   Bearbeiten│        Kartenbild             │  wenn ein    │
-│ - Daten     │                               │  Objekt aus- │
+│   Bearbeiten│                               │  wenn ein    │
+│ - Daten     │        Kartenbild             │  Objekt aus- │
 │   exportieren│                              │  gewählt ist)│
 │ - Suche     │                               │              │
-│ - Ebenen    │                               │              │
+│ - Ebenen    │   [ Präsentationsleiste ]      │              │
 └────────────┴───────────────────────────────┴──────────────┘
 ```
 
-- **Zoomen** mit dem Mausrad oder den Buttons + / −, **verschieben** durch Ziehen mit der Maus.
+Die Karte füllt das ganze Fenster, Seitenleiste, Objekt-Panel und die beiden
+Werkzeugleisten liegen darüber.
+
+- **Zoomen** mit dem Mausrad, per Doppelklick oder mit den Tasten **+** / **−**,
+  **verschieben** durch Ziehen mit der Maus.
 - **← Übersicht** führt zurück zur Startseite.
+
+### Mehr Platz für die Karte
+
+| Was | So geht's |
+|---|---|
+| Seitenleiste einklappen | **«** oben rechts in der Seitenleiste. Übrig bleibt ein schmaler Streifen am linken Rand. |
+| Objekt-Panel einklappen | **»** oben links im Panel. Der Streifen am rechten Rand zeigt den Farbpunkt des ausgewählten Objekts. |
+| Kurz hineinschauen | Mit der Maus über den Streifen fahren: Die Leiste klappt über der Karte auf und beim Verlassen wieder zu. Solange du darin tippst (z. B. in der Suche), bleibt sie offen. |
+| Wieder festheften | **»** bzw. **«** im Streifen |
+| Werkzeugleiste einklappen | Pfeil am rechten Ende der Leiste. Übrig bleibt ein einzelnes Symbol, ein Klick darauf klappt sie wieder auf. |
+
+Die App merkt sich in diesem Browser, was eingeklappt ist, für alle Karten.
+Während du ein Objekt bearbeitest, bleibt das Objekt-Panel offen.
 
 ## Ebenen
 
@@ -122,16 +141,17 @@ Die **letzte Ebene** einer Karte kann nicht gelöscht werden.
 
 ## Marker und Areas anlegen
 
-Die Werkzeugleiste oben auf der Karte hat vier Werkzeuge:
+Die Objektleiste oben in der Mitte der Karte hat vier Werkzeuge. Sie zeigt nur
+Symbole, der Name steht im Tooltip.
 
 | Werkzeug | Bedienung |
 |---|---|
-| 📍 **Marker** | Einmal auf die Karte klicken |
-| ⬠ **Polygon** | Punkt für Punkt klicken, zum Schließen den **ersten Punkt** erneut anklicken |
-| ▭ **Rechteck** | Erste Ecke klicken, dann die gegenüberliegende Ecke klicken |
-| ◯ **Kreis** | Mittelpunkt klicken, dann einen Punkt auf dem Rand klicken |
+| Stecknadel: **Marker** | Einmal auf die Karte klicken |
+| Fünfeck: **Polygon** | Punkt für Punkt klicken, zum Schließen den **ersten Punkt** erneut anklicken |
+| Quadrat: **Rechteck** | Erste Ecke klicken, dann die gegenüberliegende Ecke klicken |
+| Kreis: **Kreis** | Mittelpunkt klicken, dann einen Punkt auf dem Rand klicken |
 
-**Esc** bricht das Zeichnen ab. Während du zeichnest, steht neben den Werkzeugen ein Hinweis.
+**Esc** bricht das Zeichnen ab. Während du zeichnest, steht unter den Werkzeugen ein Hinweis.
 
 Danach öffnet sich ein Dialog:
 
@@ -215,33 +235,53 @@ und kursiv.
 
 ## Präsentation am Tisch
 
-Mit der Spieler-Ansicht zeigst du deinen Spielern Karten auf einem zweiten
+Mit der Spieleransicht zeigst du deinen Spielern Karten auf einem zweiten
 Bildschirm, etwa einem Fernseher oder Beamer. Du bereitest in deinem Fenster
 vor und entscheidest, was die Spieler sehen.
 
-### Die Spieler-Ansicht öffnen
+Die Präsentationsleiste unten in der Mitte zeigt nur Symbole, der Name steht
+im Tooltip:
 
-1. Klicke in der Präsentationsleiste oben rechts über der Karte auf
-   **Spieler-Ansicht öffnen**. Es öffnet sich ein eigenes Fenster. Es bleibt
+| Symbol | Knopf |
+|---|---|
+| Monitor | Spieleransicht öffnen |
+| Navigationspfeil | Hierhin springen |
+| Mond | Abdunkeln |
+| Sonne | Freigeben |
+| Auge / durchgestrichenes Auge | Alles zeigen / Alles verdecken |
+| Personengruppe | Gruppe versetzen |
+| Person mit Kreuz | Gruppe entfernen |
+
+### Die Spieleransicht öffnen
+
+1. Klicke in der Präsentationsleiste unten in der Mitte der Karte auf
+   **Spieleransicht öffnen**. Es öffnet sich ein eigenes Fenster. Es bleibt
    dunkel, bis du etwas zeigst.
 2. Zieh das Fenster auf den zweiten Bildschirm und klicke dort unten rechts auf
-   **Vollbild**. Der Button und der Mauszeiger verschwinden, wenn die Maus ein
+   das Symbol **Vollbild** (vier Ecken). Der Button und der Mauszeiger verschwinden, wenn die Maus ein
    paar Sekunden ruht.
 
-Ein weiterer Klick auf **Spieler-Ansicht öffnen** holt dasselbe Fenster nach
+Ein weiterer Klick auf **Spieleransicht öffnen** holt dasselbe Fenster nach
 vorn, statt ein zweites zu öffnen. Die Zeile unter der Leiste zeigt, was die
 Spieler gerade sehen: „Spieler sehen: Westmark“, „Spieler sehen: dunkel“ oder
-„Keine Spieler-Ansicht offen“.
+„Keine Spieleransicht offen“. Ist die Leiste eingeklappt, zeigt ein Punkt am
+Monitor-Symbol dasselbe: hell, wenn die Spieler eine Karte sehen, dunkel, wenn
+abgedunkelt ist, kein Punkt, wenn keine Spieleransicht offen ist.
 
-### Zeigen und Abdunkeln
+### Hierhin springen und Abdunkeln
 
-- **Zeigen** schickt die geöffnete Karte mit deinem aktuellen Ausschnitt an die
-  Spieler-Ansicht. Danach können die Spieler dort selbst mit Mausrad und Ziehen
-  zoomen und schwenken.
+- **Hierhin springen** schickt die geöffnete Karte mit deinem aktuellen
+  Ausschnitt an die Spieleransicht. Danach können die Spieler dort selbst mit
+  Mausrad und Ziehen zoomen und schwenken.
+- Nach einem Sprung ist der Knopf gesperrt, solange beide dasselbe sehen.
+  Sobald du oder die Spieler schwenken oder zoomen, ist er wieder frei. Ohne
+  offene Spieleransicht ist er ebenfalls gesperrt.
 - Öffnest du eine andere Karte, sehen die Spieler weiter die alte, bis du
-  wieder **Zeigen** klickst. So kannst du in Ruhe vorbereiten.
-- **Abdunkeln** schaltet die Spieler-Ansicht dunkel, etwa bevor du eine geheime
-  Karte öffnest.
+  wieder **Hierhin springen** klickst. So kannst du in Ruhe vorbereiten.
+- **Abdunkeln** schaltet die Spieleransicht dunkel, etwa bevor du eine geheime
+  Karte öffnest. Dann steht an seiner Stelle **Freigeben**: Es zeigt den
+  Spielern wieder, was sie zuletzt gesehen haben. In einer frischen
+  Spieleransicht zeigt es deine aktuelle Karte mit deinem Ausschnitt.
 
 ### Was die Spieler sehen
 
@@ -255,9 +295,10 @@ freigegeben sind. Deine Augen spielen dafür keine Rolle: Sie steuern nur, was
 du selbst siehst.
 
 - Die Schalter wirken **sofort**, ohne **Bearbeiten**, auch in einer offenen
-  Spieler-Ansicht. So deckst du Orte live auf, wenn die Gruppe sie entdeckt.
+  Spieleransicht. So deckst du Orte live auf, wenn die Gruppe sie entdeckt.
 - **Alles zeigen** gibt alle Ebenen und Objekte der Karte frei (mit
-  Rückfrage), **Alles verdecken** verbirgt alle.
+  Rückfrage), **Alles verdecken** verbirgt alle. Es erscheint nur der Knopf,
+  der etwas bewirkt; ist nur manches freigegeben, stehen beide da.
 - Auf deiner Karte erscheinen Objekte, die die Spieler nicht sehen, blass,
   Areas mit gestrichelter Kontur.
 - Kurzbeschreibungen sehen die Spieler nie. Namen sehen sie nur, wenn am
@@ -412,6 +453,7 @@ trotzdem: Die Ausnahme schützt nicht vor „Browserdaten löschen“.
 | `Esc` | Zeichnen abbrechen · Gruppe versetzen abbrechen · Dialog schließen · Umbenennen verwerfen · Suchfeld leeren |
 | `Enter` | Umbenennen übernehmen · Suchtreffer öffnen |
 | `↑` / `↓` | Suchtreffer auswählen |
+| `+` / `−` | Karte zoomen (wenn die Karte angeklickt wurde) |
 | Rechtsklick auf Polygon-Ecke | Ecke entfernen (im Bearbeiten-Modus) |
 
 ## Häufige Fragen

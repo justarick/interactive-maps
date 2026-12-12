@@ -1,7 +1,7 @@
 # 0008 – Aufgeräumte Kartenansicht
 
 - **Art:** Feature
-- **Status:** Geplant
+- **Status:** Umgesetzt (noch nicht veröffentlicht)
 - **Zielversion:** 1.0.0
 
 ## Problem / Ziel
@@ -57,7 +57,7 @@ Nur für das Objekt-Panel:
   Tooltip und `aria-label`. Der Hinweis beim Zeichnen („Klicken, um den Marker
   zu setzen · Esc zum Abbrechen“) steht in einer Zeile darunter, nur während
   gezeichnet wird.
-- **Präsentationsleiste** waagerecht **unten in der Mitte**, Symbol plus Text,
+- **Präsentationsleiste** waagerecht **unten in der Mitte**, nur Symbole (Name im Tooltip),
   die Statuszeile darunter, wenn sie aufgeklappt ist. Der Hinweis „Auf die
   Karte klicken, um die Gruppe zu setzen“ erscheint in der Statuszeile.
 - „Mitte“ heißt: Mitte des freien Bereichs zwischen **festgehefteten**
@@ -75,6 +75,7 @@ Nur für das Objekt-Panel:
 | Spieleransicht öffnen | Monitor | wie bisher |
 | Hierhin springen | Navigation | bisher „Zeigen“ |
 | Abdunkeln | MoonStar | wie bisher |
+| Freigeben | Sun | Gegenknopf zu „Abdunkeln“ (siehe unten) |
 | Alles zeigen | Eye | siehe unten |
 | Alles verdecken | EyeOff | siehe unten |
 | Gruppe versetzen | Users | wie bisher |
@@ -89,16 +90,33 @@ Nur für das Objekt-Panel:
     Größenänderungen eines Fensters zählen nicht.
   - Frei ist er außerdem, wenn die Spieler dunkel sehen oder der Spielleiter
     eine andere Karte geöffnet hat.
-- **Abdunkeln** ist gesperrt, solange die Spieler schon dunkel sehen oder keine
-  Spieleransicht offen ist.
+- **Abdunkeln / Freigeben** teilen sich einen Platz: Sehen die Spieler eine
+  Karte, steht dort „Abdunkeln“, sonst „Freigeben“. „Freigeben“ zeigt das
+  zuletzt Gezeigte wieder, samt Ausschnitt; wurde noch nichts gezeigt, die
+  aktuelle Karte mit dem Ausschnitt des Spielleiters. Ohne offene
+  Spieleransicht ist es gesperrt. (Nachgetragen am 2026-12-12 nach dem
+  ersten Ausprobieren; ersetzt das gesperrte „Abdunkeln“.)
 - **Alles zeigen / Alles verdecken** („alles“ = alle Ebenen und Objekte der
   Karte): Ist alles freigegeben, steht nur „Alles verdecken“ da; ist nichts
   freigegeben, nur „Alles zeigen“; im Mischzustand beide. „Alles zeigen“ fragt
   weiter vorher nach.
 
+### Spieleransicht
+
+- Der Button **„Vollbild“** zeigt nur ein Symbol (Lucide Maximize, im Vollbild
+  Minimize); die Bezeichnung steht im Tooltip. (Nachgetragen am 2026-12-12.)
+
+### Übersicht und Handbuch
+
+- Auch dort zeigen Knöpfe nur ein Symbol, die Bezeichnung steht im Tooltip und
+  ist der zugängliche Name: „Neue Karte“ (Plus), „Daten exportieren“
+  (Download, auch in der Seitenleiste der Karte), „Importieren“ (Upload),
+  „Meldung schließen“ (X), „Zurück zur App“ (Pfeil nach links). Links (Kacheln,
+  „Handbuch“ im Footer) bleiben Text. (Nachgetragen am 2026-12-12.)
+
 ### Schreibweise
 
-Überall **„Spieleransicht“** statt „Spieler-Ansicht“: Knöpfe, Fenstertitel,
+Überall **„Spieleransicht“** statt „Spieleransicht“: Knöpfe, Fenstertitel,
 `aria-label`, Handbuch, SPEC, ADR 0013 und Backlog. Die Route `/spieler`
 bleibt.
 
@@ -115,4 +133,4 @@ Keine. Geklärt am 2026-12-12 im Gespräch (Fragen Q1–Q20).
 
 ## Stand
 
-Geplant am 2026-12-12. Umsetzung nach 0003, vor 0005.
+Umgesetzt am 2026-12-12. Noch nicht veröffentlicht; als Nächstes folgt 0005.

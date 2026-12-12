@@ -22,7 +22,7 @@ function MapRoute() {
 
 // Data-Router (statt <BrowserRouter>), damit useBlocker für ungespeicherte Änderungen verfügbar ist.
 // AppShell umschließt alle Seiten (Willkommens-Dialog, Warnung beim Schließen) außer der
-// Spieler-Ansicht (ADR 0013).
+// Spieleransicht (ADR 0013).
 const router = createBrowserRouter([
   {
     element: <AppShell />,

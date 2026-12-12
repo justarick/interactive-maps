@@ -63,7 +63,7 @@ test("„Mehr im Handbuch“ öffnet das Kapitel Datensicherung, „Zurück zur 
   await welcome(page).getByRole("button", { name: "Mehr im Handbuch" }).click();
   await expect(page).toHaveURL(/\/handbuch#datensicherung$/);
   await expect(page.getByRole("heading", { name: "Datensicherung", exact: true })).toBeInViewport();
-  await page.getByRole("button", { name: "← Zurück zur App" }).click();
+  await page.getByRole("button", { name: "Zurück zur App" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: "Karten" })).toBeVisible();
 });

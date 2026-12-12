@@ -22,6 +22,8 @@ import { useSearchKeys } from "./useSearchKeys";
 import { ExportControls } from "./ExportControls";
 import { ObjectPanel } from "./ObjectPanel";
 import { PresentationToolbar } from "./PresentationToolbar";
+import { OBJECT_PANEL_WIDTH, SIDEBAR_WIDTH, SidePanel, STRIP_WIDTH } from "./SidePanel";
+import { useStoredFlag } from "./useStoredFlag";
 import { useObjectIndex } from "./useObjectIndex";
 
 const NO_OBJECTS: MapObject[] = [];
@@ -41,6 +43,11 @@ export function MapPage({ mapId }: { mapId: string }) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [query, setQuery] = useState("");
+  // Was eingeklappt ist, merkt sich der Browser für alle Karten (Backlog 0008).
+  const [sidebarPinned, setSidebarPinned] = useStoredFlag("sidebarPinned", true);
+  const [panelPinned, setPanelPinned] = useStoredFlag("objectPanelPinned", true);
+  const [objectToolbar, setObjectToolbar] = useStoredFlag("objectToolbarExpanded", true);
+  const [presentationToolbar, setPresentationToolbar] = useStoredFlag("presentationToolbarExpanded", true);
   // Beim Öffnen mit ?obj=… direkt auf das Objekt fokussieren (z. B. aus der Suche in der Übersicht).
   const [focus, setFocus] = useState<FocusRequest | null>(() => {
     const id = searchParams.get("obj");
@@ -49,6 +56,16 @@ export function MapPage({ mapId }: { mapId: string }) {
 
   const selectedId = searchParams.get("obj");
   const selected = objects.find((o) => o.id === selectedId) ?? null;
+
+  // Festgeheftete Leisten halten diesen Rand frei: Werkzeugleisten, Fokus und Einpassen richten sich
+  // danach. Hover-Overlays zählen nicht, damit nichts springt.
+  const insets = useMemo(
+    () => ({
+      left: sidebarPinned ? SIDEBAR_WIDTH : STRIP_WIDTH,
+      right: selected ? (panelPinned ? OBJECT_PANEL_WIDTH : STRIP_WIDTH) : 0,
+    }),
+    [sidebarPinned, panelPinned, selected !== null],
+  );
 
   // Ungespeicherte Änderungen? (Auge und „für Spieler“ zählen nicht – sie werden unabhängig gespeichert.)
   const dirty =
@@ -110,6 +127,7 @@ export function MapPage({ mapId }: { mapId: string }) {
 
   return (
     <div className="map-page">
+      <SidePanel side="left" name="Seitenleiste" pinned={sidebarPinned} onPinnedChange={setSidebarPinned}>
       <aside className="sidebar" aria-label="Seitenleiste">
         <header className="sidebar-header">
           <Link to="/">← Übersicht</Link>
@@ -167,10 +185,14 @@ export function MapPage({ mapId }: { mapId: string }) {
           />
         )}
       </aside>
+      </SidePanel>
 
-      <main className="map-main">
+      <main
+        className="map-main"
+        style={{ "--inset-left": `${insets.left}px`, "--inset-right": `${insets.right}px` } as React.CSSProperties}
+      >
         {imageUrl && layers && (
-          <MapCanvas imageUrl={imageUrl} width={map.width} height={map.height}>
+          <MapCanvas imageUrl={imageUrl} width={map.width} height={map.height} insets={insets}>
             {(leaflet) => (
               <>
                 <ObjectsOverlay
@@ -191,13 +213,18 @@ export function MapPage({ mapId }: { mapId: string }) {
                   height={map.height}
                   objects={objects}
                   request={focus}
+                  insets={insets}
                 />
                 <PartyMarker map={leaflet} width={map.width} height={map.height} position={map.partyPosition} />
                 <PresentationToolbar
                   map={leaflet}
                   record={map}
+                  layers={layers}
+                  objects={objects}
                   mapName={mapName}
                   placingLocked={draft !== null || editing !== null}
+                  expanded={presentationToolbar}
+                  onExpandedChange={setPresentationToolbar}
                 />
                 <DrawToolbar
                   map={leaflet}
@@ -205,6 +232,8 @@ export function MapPage({ mapId }: { mapId: string }) {
                   height={map.height}
                   disabled={draft !== null || editing !== null}
                   onDrawn={onDrawn}
+                  expanded={objectToolbar}
+                  onExpandedChange={setObjectToolbar}
                 />
               </>
             )}
@@ -213,6 +242,18 @@ export function MapPage({ mapId }: { mapId: string }) {
       </main>
 
       {selected && layers && (
+        <SidePanel
+          side="right"
+          name="Objekt-Panel"
+          pinned={panelPinned}
+          onPinnedChange={setPanelPinned}
+          forceOpen={editing !== null}
+          strip={
+            <span className="kind-dot strip-dot" style={{ background: selected.color }} title={selected.name}>
+              {selected.kind === "marker" ? "●" : "▰"}
+            </span>
+          }
+        >
         <ObjectPanel
           key={selected.id}
           object={selected}
@@ -230,6 +271,7 @@ export function MapPage({ mapId }: { mapId: string }) {
           onDelete={() => setConfirmDelete(selected)}
           onClose={() => setSelected(null)}
         />
+        </SidePanel>
       )}
 
       {draft && layers && (

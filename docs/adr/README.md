@@ -19,7 +19,7 @@ sich eine Entscheidung, entsteht ein neuer ADR, und der alte wird auf
 | [0010](0010-datensicherung-als-prozess.md) | Datensicherung als Prozess statt neuer Speichertechnik | akzeptiert |
 | [0011](0011-genau-eine-ebene-pro-objekt.md) | Genau eine Ebene pro Objekt, UND-Sichtbarkeit | akzeptiert |
 | [0012](0012-formatstabilitaet-ab-1-0.md) | Formatstabilität erst ab 1.0 | akzeptiert |
-| [0013](0013-spieler-ansicht.md) | Spieler-Ansicht über BroadcastChannel, Spieler-Schalter ohne „Bearbeiten“ | akzeptiert, umgesetzt (noch nicht veröffentlicht) |
+| [0013](0013-spieler-ansicht.md) | Spieleransicht über BroadcastChannel, Spieler-Schalter ohne „Bearbeiten“ | akzeptiert, umgesetzt (noch nicht veröffentlicht) |
 | [0014](0014-github-pages-mit-hash-router.md) | Auslieferung über GitHub Pages mit Hash-Router | akzeptiert, umgesetzt (noch nicht veröffentlicht) |
 | [0015](0015-kurzbeschreibung-statt-notizen.md) | Kurzbeschreibung statt Markdown-Notizen mit Links | akzeptiert |
 

@@ -1,3 +1,4 @@
+import { Plus, Upload, X } from "lucide-static";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -6,6 +7,7 @@ import { useImageUrl } from "../data/useBlobUrl";
 import type { MapRecord } from "../data/types";
 import { search, type SearchHit } from "../domain/search";
 import { ExportControls } from "./ExportControls";
+import { IconButton } from "./IconButton";
 import type { HandbookState } from "./HandbookPage";
 import { ImportDialogs } from "./ImportDialog";
 import { NewMapDialog } from "./NewMapDialog";
@@ -88,15 +90,19 @@ export function OverviewPage() {
           disabled={maps.length === 0}
         />
         <span className="spacer" />
-        <button onClick={() => setCreating(true)}>Neue Karte</button>
+        <IconButton icon={Plus} label="Neue Karte" hint="Bild, Name und Welt" onClick={() => setCreating(true)} />
         <ExportControls stacked />
-        <button onClick={transfer.pickImport} disabled={transfer.busy} title="Export-ZIP einlesen; ersetzt alle Daten">
-          Importieren
-        </button>
+        <IconButton
+          icon={Upload}
+          label="Importieren"
+          hint="Export-ZIP einlesen; ersetzt alle Daten"
+          onClick={transfer.pickImport}
+          disabled={transfer.busy}
+        />
       </header>
       {transfer.error && (
         <p className="error banner">
-          {transfer.error} <button className="icon-button" onClick={transfer.clearError}>✕</button>
+          {transfer.error} <IconButton icon={X} label="Meldung schließen" className="icon-button" onClick={transfer.clearError} />
         </p>
       )}
 
@@ -110,8 +116,8 @@ export function OverviewPage() {
           </p>
           <p>Lege eine neue Karte an oder importiere einen Export.</p>
           <p>
-            <button onClick={() => setCreating(true)}>Neue Karte</button>{" "}
-            <button onClick={transfer.pickImport} disabled={transfer.busy}>Importieren</button>
+            <IconButton icon={Plus} label="Neue Karte" onClick={() => setCreating(true)} />{" "}
+            <IconButton icon={Upload} label="Importieren" onClick={transfer.pickImport} disabled={transfer.busy} />
           </p>
         </div>
       ) : searching ? (

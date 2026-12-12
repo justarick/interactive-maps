@@ -7,7 +7,7 @@
 ## Kontext
 
 Die App soll vor allem Karten am Tisch zeigen ([Vision](../vision.md)). Mit
-der Spieler-Ansicht bekommen Ebenen und Objekte einen zweiten
+der Spieleransicht bekommen Ebenen und Objekte einen zweiten
 Sichtbarkeitsschalter „für Spieler“ ([ADR 0013](0013-spieler-ansicht.md)).
 Mehrere Ebenen pro Objekt mit ODER-Regel machen beide Regeln schwer
 durchschaubar: Ob ein Geheimnis für Spieler sichtbar ist, hinge von mehreren

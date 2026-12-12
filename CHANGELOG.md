@@ -8,11 +8,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ### Hinzugefügt
 
-- **Präsentation am Tisch:** eine Spieler-Ansicht als eigenes Fenster für
+- **Präsentation am Tisch:** eine Spieleransicht als eigenes Fenster für
   einen zweiten Bildschirm, gesteuert über die neue Präsentationsleiste oben
-  rechts über der Karte: „Spieler-Ansicht öffnen“, „Zeigen“ (Karte mit
+  über der Karte: „Spieleransicht öffnen“, „Hierhin springen“ (Karte mit
   aktuellem Ausschnitt), „Abdunkeln“ und eine Statuszeile, was die Spieler
-  gerade sehen. Die Spieler-Ansicht hat einen Vollbild-Button und blendet
+  gerade sehen. Die Spieleransicht hat einen Vollbild-Button und blendet
   Button und Mauszeiger aus, wenn die Maus ruht.
 - Schalter **„für Spieler“** an Ebenen und Objekten (Seitenleiste und
   Objekt-Panel), dazu „Alles zeigen“ und „Alles verdecken“. Neue Ebenen und
@@ -28,7 +28,17 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 - Export-Format 4 und Datenbank-Schema 5 für die Präsentation. Vorhandene
   Ebenen und Objekte sind nach der Migration für Spieler verborgen.
-- Die Zeichenwerkzeuge stehen jetzt oben links über der Karte.
+- **Aufgeräumte Kartenansicht:** Die Karte füllt das Fenster. Seitenleiste
+  und Objekt-Panel lassen sich zu einem Streifen einklappen und klappen beim
+  Darüberfahren auf. Die Objektleiste (nur Symbole) steht oben, die
+  Präsentationsleiste (ebenfalls nur Symbole, Statuszeile darunter) unten in der
+  Mitte; beide lassen sich einklappen. Der Browser merkt sich, was
+  eingeklappt ist.
+- Knöpfe in Übersicht, Handbuch, Spieleransicht und den Werkzeugleisten zeigen
+  nur noch ein Symbol; die Bezeichnung steht im Tooltip.
+- „Freigeben“ als Gegenknopf zu „Abdunkeln“: zeigt den Spielern wieder, was
+  sie zuletzt gesehen haben. „Hierhin springen“ ist gesperrt, solange es
+  nichts bewirkt; „Alles zeigen“ / „Alles verdecken“ erscheinen je nach Zustand.
 
 - Notizen werden zur **Kurzbeschreibung**: Klartext mit Zeilenumbrüchen, nur im
   Objekt-Panel sichtbar, bearbeitet in einem einfachen Textfeld. Vorhandene
@@ -44,6 +54,9 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
   ihre Objekte. Export-Format 3, Datenbank-Schema 4.
 
 ### Entfernt
+
+- Die Zoom-Buttons der Karte. Gezoomt wird mit Mausrad, Doppelklick oder
+  + / −.
 
 - Markdown-Notizen, Links zwischen Objekten (`[[…]]`), tote Links und „Erwähnt in“.
 - Hinweise auf verlinkende Notizen in den Lösch-Dialogen.

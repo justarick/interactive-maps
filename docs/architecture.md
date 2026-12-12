@@ -26,9 +26,9 @@ Benutzeraktion ──► src/data/* (schreibt in IndexedDB)
 | Ordner | Zuständigkeit | Abhängigkeiten |
 |---|---|---|
 | `src/data/` | Datenmodell (`types.ts`), Datenbank (`db.ts`), Schreiboperationen pro Bereich (`maps.ts`, `layers.ts`, `objects.ts`, `presentation.ts`), Export/Import (`transfer.ts`) | `domain/` |
-| `src/domain/` | **Reine Funktionen** ohne React, Leaflet oder Datenbank: Sichtbarkeit und Ebenen-Löschplan (`layers.ts`), Namensvorschläge (`naming.ts`), Suche (`search.ts`), Umwandlung alter Notizen für die Migration (`legacyNotes.ts`), Sichtbarkeit für Spieler und Nachrichten der Spieler-Ansicht (`presentation.ts`) | nur `data/types.ts` |
-| `src/map/` | Alles mit Leaflet: Karte (`MapCanvas`), Objekte zeichnen und bearbeiten (`ObjectsOverlay`), Zeichenwerkzeuge (`DrawToolbar`), zu einem Objekt fliegen (`FocusController`), Spieler-Ansicht (`PlayerObjectsOverlay`, `PartyMarker`), gemeinsame Darstellung von Objekten (`objectLayer.ts`), Koordinaten, Geometrie, Symbole | `data/`, `domain/` |
-| `src/presentation/` | `BroadcastChannel` zur Spieler-Ansicht und Öffnen ihres Fensters (`channel.ts`) | `domain/` |
+| `src/domain/` | **Reine Funktionen** ohne React, Leaflet oder Datenbank: Sichtbarkeit und Ebenen-Löschplan (`layers.ts`), Namensvorschläge (`naming.ts`), Suche (`search.ts`), Umwandlung alter Notizen für die Migration (`legacyNotes.ts`), Sichtbarkeit für Spieler und Nachrichten der Spieleransicht (`presentation.ts`) | nur `data/types.ts` |
+| `src/map/` | Alles mit Leaflet: Karte (`MapCanvas`), Objekte zeichnen und bearbeiten (`ObjectsOverlay`), Zeichenwerkzeuge (`DrawToolbar`), zu einem Objekt fliegen (`FocusController`), Spieleransicht (`PlayerObjectsOverlay`, `PartyMarker`), gemeinsame Darstellung von Objekten (`objectLayer.ts`), Koordinaten, Geometrie, Symbole | `data/`, `domain/` |
+| `src/presentation/` | `BroadcastChannel` zur Spieleransicht und Öffnen ihres Fensters (`channel.ts`) | `domain/` |
 | `src/pages/` | Seiten (`OverviewPage`, `MapPage`, `PlayerPage`), Panels, Dialoge, Hooks für die Oberfläche, kartenübergreifender Objekt-Index (`useObjectIndex.ts`) | alles |
 | `src/test/` | Setup und Testdaten-Bausteine für Vitest | `data/` |
 | `e2e/` | Browser-Tests (Playwright), Hilfsfunktionen, Testbilder | – |
@@ -110,18 +110,25 @@ und rendert es mit react-markdown. Überschriften bekommen Anker wie bei GitHub
 - Beide Fenster sprechen über den `BroadcastChannel`
   `interactive-maps-presentation` (`presentation/channel.ts`). Nachrichten
   (`PresentationMessage` in `domain/presentation.ts`, geprüft mit
-  `parseMessage`): `show` (Karte + normiertes Rechteck), `darken`, `ping`
-  vom Spielleiter; `status` von der Spieler-Ansicht, bei jedem Wechsel, als
+  `parseMessage`): `show` (Karte + normiertes Rechteck), `darken`,
+  `reveal` („Freigeben“, mit der aktuellen Karte als Ersatz, falls noch nichts
+  gezeigt wurde) und `ping` vom Spielleiter; `status` von der Spieleransicht, bei jedem Wechsel, als
   Antwort auf `ping` und mit `null` beim Schließen (`pagehide`).
 - `PresentationToolbar` (in `MapPage`) nutzt `usePlayerStatus`: Es schickt beim
   Start ein `ping` und führt den gemeldeten Zustand für die Statuszeile.
-- Die Spieler-Ansicht liest Karte, Ebenen und Objekte selbst aus IndexedDB
+  `jumpedTo` merkt sich die Karte des letzten „Hierhin springen“; ein
+  `movestart` der eigenen Karte oder eine `moved`-Nachricht der Spieleransicht
+  löscht es. Die Spieleransicht meldet `moved` nur bei echten Eingaben (Ziehen,
+  Mausrad, Doppelklick, Tasten), nicht beim Einpassen nach einem Sprung.
+- Ob „Alles zeigen“ und „Alles verdecken“ erscheinen, entscheidet
+  `playerVisibilitySummary` (`domain/presentation.ts`).
+- Die Spieleransicht liest Karte, Ebenen und Objekte selbst aus IndexedDB
   (`useLiveQuery`). Schalter „für Spieler“ und Gruppenposition erscheinen daher
   ohne eigene Nachricht. Den Ausschnitt setzt sie nur bei `show` neu
   (`nonce`), dazwischen bleibt Schwenken und Zoomen frei.
 - `isVisibleToPlayers`: Ebene **und** Objekt `playerVisible`, unabhängig
   von den Augen. `createObjectLayer` (`map/objectLayer.ts`) baut Marker und
-  Areas für beide Ansichten; die Spieler-Ansicht ist nicht klickbar und zeigt
+  Areas für beide Ansichten; die Spieleransicht ist nicht klickbar und zeigt
   nur dauerhafte Labels, die Ansicht des Spielleiters zeichnet Verborgenes blass.
 - Schreibfunktionen in `data/presentation.ts` wirken sofort (Ausnahme von
   ADR 0006) und zählen als Änderung. `saveObject` übernimmt `playerVisible`
@@ -142,6 +149,23 @@ frische Instanz erzeugt.
 | `editing` | React-State | vollständige, ungespeicherte Kopie des bearbeiteten Objekts ([ADR 0006](adr/0006-bearbeiten-modus-speichern-abbrechen.md)) |
 | `focus` | React-State `{ id, nonce }` | Auftrag an den `FocusController`, zu einem Objekt zu fliegen; `nonce` erlaubt wiederholtes Fokussieren |
 
+### Aufbau und Leisten
+
+(Backlog 0008) Die Karte (`.map-main`) füllt die ganze Seite. `SidePanel`
+legt Seitenleiste und Objekt-Panel darüber: festgeheftet oder als Streifen,
+der beim Hovern verzögert aufklappt. Der Inhalt bleibt eingehängt (`hidden`),
+damit z. B. eingeklappte Ebenen erhalten bleiben. Ob eine Leiste eingeklappt
+ist, speichert `useStoredFlag` in localStorage, nicht in IndexedDB.
+
+`MapPage` berechnet daraus `insets` (Breite festgehefteter Leisten, Hover zählt
+nicht). Sie gehen als CSS-Variablen `--inset-left` / `--inset-right` an die
+Werkzeugleisten (`.toolbar-slot`, mittig im freien Bereich) und als
+Leaflet-`padding` an `MapCanvas` (Einpassen) und `FocusController`.
+
+Stapelung: `.map-canvas` hat `z-index: 0`, damit die Leaflet-Ebenen unter
+Leisten und Dialogen bleiben. `ConfirmDialog` rendert per Portal in
+`document.body`, weil er auch aus Leisten mit eigenem Stapelkontext kommt.
+
 ### Leaflet einbinden
 
 `MapCanvas` erzeugt die Leaflet-Instanz einmalig und reicht sie per
@@ -154,7 +178,7 @@ Zu beachten:
   Karte. Danach passt es den Ausschnitt nur noch neu ein, wenn sich die
   Bildmaße ändern, sonst würde ein laufender Fokus überschrieben.
 - **Containergröße:** Ein `ResizeObserver` ruft `invalidateSize()` auf, wenn
-  sich die Breite ändert, etwa weil das Objekt-Panel aufgeht.
+  sich die Fenstergröße ändert. Die Leisten ändern die Kartengröße nicht.
 - **Geoman im Opt-in-Modus:** `L.PM.setOptIn(true)` aktiviert Geoman nur, wo
   `pmIgnore: false` gesetzt ist. Das gilt **auch für die Karte selbst**, ohne
   diese Einstellung ist `map.pm` `undefined`.

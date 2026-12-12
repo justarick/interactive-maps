@@ -1,7 +1,7 @@
 import { parseMessage, type PresentationMessage } from "../domain/presentation";
 
 /**
- * Verbindung zwischen dem Fenster des Spielleiters und der Spieler-Ansicht (ADR 0013):
+ * Verbindung zwischen dem Fenster des Spielleiters und der Spieleransicht (ADR 0013):
  * BroadcastChannel desselben Origins, ohne Server.
  */
 const CHANNEL_NAME = "interactive-maps-presentation";
@@ -29,7 +29,7 @@ export function openChannel(onMessage: (message: PresentationMessage) => void): 
   };
 }
 
-/** Öffnet die Spieler-Ansicht oder holt das schon offene Fenster nach vorn, ohne es neu zu laden. */
+/** Öffnet die Spieleransicht oder holt das schon offene Fenster nach vorn, ohne es neu zu laden. */
 export function openPlayerWindow(): void {
   // Leere Adresse: Ein vorhandenes Fenster mit diesem Namen wird nur zurückgegeben, nicht neu geladen.
   const win = window.open("", PLAYER_WINDOW_NAME);

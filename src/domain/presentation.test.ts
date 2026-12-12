@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeLayer, makeMarker } from "../test/fixtures";
-import { isVisibleToPlayers, parseMessage, statusText } from "./presentation";
+import { isVisibleToPlayers, parseMessage, playerVisibilitySummary, statusText } from "./presentation";
 
 describe("isVisibleToPlayers", () => {
   const shown = makeLayer("m", { playerVisible: true });
@@ -30,6 +30,11 @@ describe("parseMessage", () => {
     expect(parseMessage({ type: "show", mapId: "a", rect })).toEqual({ type: "show", mapId: "a", rect });
     expect(parseMessage({ type: "darken" })).toEqual({ type: "darken" });
     expect(parseMessage({ type: "ping" })).toEqual({ type: "ping" });
+    expect(parseMessage({ type: "moved" })).toEqual({ type: "moved" });
+    expect(parseMessage({ type: "reveal", fallback: { mapId: "a", rect } })).toEqual({
+      type: "reveal",
+      fallback: { mapId: "a", rect },
+    });
     expect(parseMessage({ type: "status", state: { mode: "map", mapId: "a" } })).toEqual({
       type: "status",
       state: { mode: "map", mapId: "a" },
@@ -44,6 +49,7 @@ describe("parseMessage", () => {
     expect(parseMessage({ type: "unbekannt" })).toBeNull();
     expect(parseMessage({ type: "show", mapId: "a" })).toBeNull();
     expect(parseMessage({ type: "show", mapId: "a", rect: { x0: "0" } })).toBeNull();
+    expect(parseMessage({ type: "reveal" })).toBeNull();
     expect(parseMessage({ type: "status", state: { mode: "map" } })).toBeNull();
   });
 });
@@ -52,9 +58,27 @@ describe("statusText", () => {
   const nameOf = (id: string) => (id === "w" ? "Westmark" : undefined);
 
   it("beschreibt, was die Spieler sehen", () => {
-    expect(statusText(null, nameOf)).toBe("Keine Spieler-Ansicht offen");
+    expect(statusText(null, nameOf)).toBe("Keine Spieleransicht offen");
     expect(statusText({ mode: "dark" }, nameOf)).toBe("Spieler sehen: dunkel");
     expect(statusText({ mode: "map", mapId: "w" }, nameOf)).toBe("Spieler sehen: Westmark");
     expect(statusText({ mode: "map", mapId: "x" }, nameOf)).toBe("Spieler sehen: unbekannte Karte");
+  });
+});
+
+describe("playerVisibilitySummary", () => {
+  const layer = (playerVisible: boolean) => makeLayer("m", { playerVisible });
+  const marker = (playerVisible: boolean) => makeMarker("m", "l", { playerVisible });
+
+  it("„all“, wenn alle Ebenen und Objekte freigegeben sind", () => {
+    expect(playerVisibilitySummary([layer(true)], [marker(true)])).toBe("all");
+  });
+
+  it("„none“, wenn nichts freigegeben ist", () => {
+    expect(playerVisibilitySummary([layer(false)], [marker(false)])).toBe("none");
+  });
+
+  it("„some“ im Mischzustand, auch zwischen Ebene und Objekt", () => {
+    expect(playerVisibilitySummary([layer(true)], [marker(false)])).toBe("some");
+    expect(playerVisibilitySummary([layer(false), layer(true)], [])).toBe("some");
   });
 });

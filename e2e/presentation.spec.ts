@@ -6,30 +6,31 @@ const presentation = (page: Page) => page.getByRole("toolbar", { name: "Präsent
 const presentationButton = (page: Page, name: string) => presentation(page).getByRole("button", { name, exact: true });
 const markersIn = (page: Page) => page.locator(".leaflet-marker-pane .map-marker-icon");
 
-/** Öffnet die Spieler-Ansicht über die Präsentationsleiste. */
+/** Öffnet die Spieleransicht über die Präsentationsleiste. */
 async function openPlayerView(page: Page) {
   const popup = page.waitForEvent("popup");
-  await presentationButton(page, "Spieler-Ansicht öffnen").click();
+  await presentationButton(page, "Spieleransicht öffnen").click();
   const player = await popup;
-  await expect(player.getByRole("main", { name: "Spieler-Ansicht" })).toBeVisible();
+  await expect(player.getByRole("main", { name: "Spieleransicht" })).toBeVisible();
   return player;
 }
 
-test("Spieler-Ansicht: öffnen, zeigen, abdunkeln; der Spielleiter sieht den Status", async ({ page }) => {
+test("Spieleransicht: öffnen, zeigen, abdunkeln; der Spielleiter sieht den Status", async ({ page }) => {
   await createMap(page, { name: "Westmark" });
-  await expect(presentation(page)).toContainText("Keine Spieler-Ansicht offen");
+  await expect(presentation(page)).toContainText("Keine Spieleransicht offen");
 
   const player = await openPlayerView(page);
   await expect(player.getByLabel("Abgedunkelt")).toBeVisible();
   await expect(presentation(page)).toContainText("Spieler sehen: dunkel");
   await expect(player.getByRole("dialog")).toHaveCount(0); // kein Willkommens-Dialog
   await expect(player.getByRole("button", { name: "Vollbild" })).toBeAttached();
+  await expect(player.getByRole("button", { name: "Vollbild" })).toHaveText(""); // nur Symbol
 
   // Ein zweiter Klick öffnet kein weiteres Fenster.
-  await presentationButton(page, "Spieler-Ansicht öffnen").click();
+  await presentationButton(page, "Spieleransicht öffnen").click();
   expect(page.context().pages()).toHaveLength(2);
 
-  await presentationButton(page, "Zeigen").click();
+  await presentationButton(page, "Hierhin springen").click();
   await expect(player.locator(".leaflet-image-layer")).toBeVisible();
   await expect(player.locator(".leaflet-control-zoom")).toHaveCount(0);
   await expect(presentation(page)).toContainText("Spieler sehen: Westmark");
@@ -38,15 +39,23 @@ test("Spieler-Ansicht: öffnen, zeigen, abdunkeln; der Spielleiter sieht den Sta
   await expect(player.getByLabel("Abgedunkelt")).toBeVisible();
   await expect(presentation(page)).toContainText("Spieler sehen: dunkel");
 
+  // „Freigeben“ holt das zuletzt Gezeigte zurück.
+  await expect(presentationButton(page, "Abdunkeln")).toHaveCount(0);
+  await presentationButton(page, "Freigeben").click();
+  await expect(player.locator(".leaflet-image-layer")).toBeVisible();
+  await expect(presentation(page)).toContainText("Spieler sehen: Westmark");
+  await presentationButton(page, "Abdunkeln").click();
+  await expect(player.getByLabel("Abgedunkelt")).toBeVisible();
+
   await player.close();
-  await expect(presentation(page)).toContainText("Keine Spieler-Ansicht offen");
+  await expect(presentation(page)).toContainText("Keine Spieleransicht offen");
 });
 
-test("Kartenwechsel beim Spielleiter ändert die Spieler-Ansicht erst mit „Zeigen“", async ({ page }) => {
+test("Kartenwechsel beim Spielleiter ändert die Spieleransicht erst mit „Hierhin springen“", async ({ page }) => {
   await createMap(page, { name: "Ostreich" });
   await createMap(page, { name: "Westmark" });
   const player = await openPlayerView(page);
-  await presentationButton(page, "Zeigen").click();
+  await presentationButton(page, "Hierhin springen").click();
   await expect(presentation(page)).toContainText("Spieler sehen: Westmark");
 
   await page.goto("/");
@@ -54,7 +63,7 @@ test("Kartenwechsel beim Spielleiter ändert die Spieler-Ansicht erst mit „Zei
   await expect(sidebar(page).getByRole("heading", { name: "Ostreich" })).toBeVisible();
   await expect(presentation(page)).toContainText("Spieler sehen: Westmark");
 
-  await presentationButton(page, "Zeigen").click();
+  await presentationButton(page, "Hierhin springen").click();
   await expect(presentation(page)).toContainText("Spieler sehen: Ostreich");
   await expect(player.locator(".leaflet-image-layer")).toBeVisible();
 });
@@ -66,7 +75,7 @@ test("Schalter „für Spieler“: Ebene UND Objekt, alles zeigen und verdecken"
   await panel(page).getByLabel("Namen auf der Karte anzeigen").check();
   await panel(page).getByRole("button", { name: "Speichern" }).click();
   const player = await openPlayerView(page);
-  await presentationButton(page, "Zeigen").click();
+  await presentationButton(page, "Hierhin springen").click();
   await expect(player.locator(".leaflet-image-layer")).toBeVisible();
 
   // Neu angelegt: für Spieler verborgen, beim Spielleiter blass.
@@ -100,7 +109,7 @@ test("Schalter „für Spieler“: Ebene UND Objekt, alles zeigen und verdecken"
 test("Gruppenposition setzen und entfernen; gesperrt während einer Bearbeitung", async ({ page }) => {
   await createMap(page, { name: "Westmark" });
   const player = await openPlayerView(page);
-  await presentationButton(page, "Zeigen").click();
+  await presentationButton(page, "Hierhin springen").click();
 
   await presentationButton(page, "Gruppe versetzen").click();
   await clickMap(page, 50, 30);
@@ -116,5 +125,5 @@ test("Gruppenposition setzen und entfernen; gesperrt während einer Bearbeitung"
   await closePanel(page);
   await editObject(page, "Rabenfels");
   await expect(presentationButton(page, "Gruppe versetzen")).toBeDisabled();
-  await expect(presentationButton(page, "Zeigen")).toBeEnabled();
+  await expect(presentationButton(page, "Abdunkeln")).toBeEnabled();
 });

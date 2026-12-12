@@ -40,7 +40,7 @@ test("Polygon zeichnen (Regression: Werkzeug ließ die Seite abstürzen)", async
 test("Rechteck und Kreis per Klick, Klick", async ({ page }) => {
   for (const name of ["Rechteck", "Kreis"] as const) {
     await tool(page, name).click();
-    await expect(page.getByRole("toolbar", { name: "Zeichenwerkzeuge" })).toContainText("Esc zum Abbrechen");
+    await expect(page.getByText(/Esc zum Abbrechen/)).toBeVisible();
     await clickMap(page, -60, -40);
     const end = await mapPoint(page, 60, 40);
     await page.mouse.move(end.x, end.y, { steps: 5 });

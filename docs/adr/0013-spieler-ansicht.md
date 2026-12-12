@@ -1,4 +1,4 @@
-# 0013 – Spieler-Ansicht über BroadcastChannel, Spieler-Schalter ohne „Bearbeiten“
+# 0013 – Spieleransicht über BroadcastChannel, Spieler-Schalter ohne „Bearbeiten“
 
 - **Status:** akzeptiert (umgesetzt mit [Backlog 0003](../backlog/0003-spieler-ansicht.md))
 - **Datum:** 2026-12-12
@@ -12,13 +12,13 @@ nicht ([ADR 0001](0001-browser-app-mit-indexeddb.md)).
 
 ## Entscheidung
 
-- Die Spieler-Ansicht ist ein **eigenes Fenster derselben App** auf der Route
+- Die Spieleransicht ist ein **eigenes Fenster derselben App** auf der Route
   `/spieler`, außerhalb von `AppShell` (kein Willkommens-Dialog, keine Warnung
   beim Schließen). Die Fenster sprechen über `BroadcastChannel` miteinander.
-  Die Daten liest die Spieler-Ansicht aus derselben IndexedDB. Sie meldet
+  Die Daten liest die Spieleransicht aus derselben IndexedDB. Sie meldet
   ihren Zustand zurück, damit der Spielleiter sieht, was gezeigt wird.
-- Der Spielleiter **schickt** Karte und Ausschnitt per „Zeigen“. Die
-  Spieler-Ansicht folgt nicht laufend. Übertragen wird der sichtbare
+- Der Spielleiter **schickt** Karte und Ausschnitt per „Zeigen“ (seit Backlog 0008 „Hierhin springen“). Die
+  Spieleransicht folgt nicht laufend. Übertragen wird der sichtbare
   Ausschnitt (Bounds), nicht die Zoomstufe.
 - Ebenen und Objekte haben einen Schalter „für Spieler“, Standard verborgen.
   Sichtbar ist ein Objekt, wenn Ebene UND Objekt freigegeben sind, unabhängig

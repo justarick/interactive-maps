@@ -1,4 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
+import { Maximize, Minimize } from "lucide-static";
 import type L from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { db } from "../data/db";
@@ -8,6 +9,7 @@ import { rectToBounds } from "../map/coords";
 import { MapCanvas } from "../map/MapCanvas";
 import { PartyMarker } from "../map/PartyMarker";
 import { PlayerObjectsOverlay } from "../map/PlayerObjectsOverlay";
+import { SvgIcon } from "../map/SvgIcon";
 import { openChannel, type PresentationChannel } from "../presentation/channel";
 
 /** Was zuletzt gezeigt werden soll; `nonce` erlaubt erneutes „Zeigen“ desselben Ausschnitts. */
@@ -20,24 +22,31 @@ interface Shown {
 const IDLE_MS = 3000;
 
 /**
- * Spieler-Ansicht (Backlog 0003, ADR 0013): eigenes Fenster für den zweiten Bildschirm, gesteuert
+ * Spieleransicht (Backlog 0003, ADR 0013): eigenes Fenster für den zweiten Bildschirm, gesteuert
  * vom Spielleiter über den BroadcastChannel. Außerhalb von AppShell: kein Willkommens-Dialog, keine
  * Warnung beim Schließen.
  */
 export function PlayerPage() {
   const [shown, setShown] = useState<Shown | null>(null);
+  // Abgedunkelt bleibt das zuletzt Gezeigte gemerkt, damit „Freigeben“ es zurückholt.
+  const [dark, setDark] = useState(true);
   const channel = useRef<PresentationChannel | null>(null);
-  const state: PlayerState = shown ? { mode: "map", mapId: shown.mapId } : { mode: "dark" };
+  const state: PlayerState = shown && !dark ? { mode: "map", mapId: shown.mapId } : { mode: "dark" };
   const stateRef = useRef(state);
   stateRef.current = state;
 
   useEffect(() => {
-    document.title = "Spieler-Ansicht – Interactive Maps";
+    document.title = "Spieleransicht – Interactive Maps";
     const ch = openChannel((message) => {
       if (message.type === "show") {
         setShown((prev) => ({ mapId: message.mapId, rect: message.rect, nonce: (prev?.nonce ?? 0) + 1 }));
+        setDark(false);
       } else if (message.type === "darken") {
-        setShown(null);
+        setDark(true);
+      } else if (message.type === "reveal") {
+        const { mapId, rect } = message.fallback;
+        setShown((prev) => prev ?? { mapId, rect, nonce: 1 });
+        setDark(false);
       } else if (message.type === "ping") {
         ch.send({ type: "status", state: stateRef.current });
       }
@@ -61,14 +70,14 @@ export function PlayerPage() {
   const idle = useIdle(IDLE_MS);
 
   return (
-    <main className={`player-page${idle ? " idle" : ""}`} aria-label="Spieler-Ansicht">
-      {shown ? <PlayerMap shown={shown} /> : <div className="player-dark" role="img" aria-label="Abgedunkelt" />}
+    <main className={`player-page${idle ? " idle" : ""}`} aria-label="Spieleransicht">
+      {shown && !dark ? <PlayerMap shown={shown} onUserMove={() => channel.current?.send({ type: "moved" })} /> : <div className="player-dark" role="img" aria-label="Abgedunkelt" />}
       <FullscreenButton />
     </main>
   );
 }
 
-function PlayerMap({ shown }: { shown: Shown }) {
+function PlayerMap({ shown, onUserMove }: { shown: Shown; onUserMove: () => void }) {
   const { mapId } = shown;
   const map = useLiveQuery(() => db.maps.get(mapId), [mapId], null);
   const layers = useLiveQuery(() => db.layers.where({ mapId }).toArray(), [mapId]);
@@ -79,19 +88,44 @@ function PlayerMap({ shown }: { shown: Shown }) {
   if (!map || !imageUrl || !layers || !objects) return <div className="player-dark" role="img" aria-label="Abgedunkelt" />;
 
   return (
-    <MapCanvas key={mapId} imageUrl={imageUrl} width={map.width} height={map.height} zoomControl={false}>
+    <MapCanvas key={mapId} imageUrl={imageUrl} width={map.width} height={map.height}>
       {(leaflet) => (
         <>
           <FitRect map={leaflet} width={map.width} height={map.height} rect={shown.rect} nonce={shown.nonce} />
           <PlayerObjectsOverlay map={leaflet} width={map.width} height={map.height} objects={objects} layers={layers} />
           <PartyMarker map={leaflet} width={map.width} height={map.height} position={map.partyPosition} />
+          <UserMoveReporter map={leaflet} onUserMove={onUserMove} />
         </>
       )}
     </MapCanvas>
   );
 }
 
-/** Passt den Ausschnitt bei jedem „Zeigen“ an; dazwischen darf frei geschwenkt werden. */
+/**
+ * Meldet, wenn die Spieler selbst schwenken oder zoomen (Backlog 0008: „Hierhin springen“ wird
+ * wieder frei). Nur Eingaben zählen, nicht das Einpassen nach einem Sprung oder eine Größenänderung.
+ */
+function UserMoveReporter({ map, onUserMove }: { map: L.Map; onUserMove: () => void }) {
+  const report = useRef(onUserMove);
+  report.current = onUserMove;
+  useEffect(() => {
+    const container = map.getContainer();
+    const moved = () => report.current();
+    map.on("dragstart", moved);
+    container.addEventListener("wheel", moved, { passive: true });
+    container.addEventListener("dblclick", moved);
+    container.addEventListener("keydown", moved);
+    return () => {
+      map.off("dragstart", moved);
+      container.removeEventListener("wheel", moved);
+      container.removeEventListener("dblclick", moved);
+      container.removeEventListener("keydown", moved);
+    };
+  }, [map]);
+  return null;
+}
+
+/** Passt den Ausschnitt bei jedem „Hierhin springen“ an; dazwischen darf frei geschwenkt werden. */
 function FitRect({ map, width, height, rect, nonce }: { map: L.Map; width: number; height: number; rect: NormRect; nonce: number }) {
   const rectRef = useRef(rect);
   rectRef.current = rect;
@@ -108,12 +142,16 @@ function FullscreenButton() {
     document.addEventListener("fullscreenchange", update);
     return () => document.removeEventListener("fullscreenchange", update);
   }, []);
+  const label = fullscreen ? "Vollbild beenden" : "Vollbild";
+  // Nur Symbol; die Bezeichnung steht im Tooltip (Backlog 0008).
   return (
     <button
       className="fullscreen-button"
+      title={label}
+      aria-label={label}
       onClick={() => (fullscreen ? document.exitFullscreen() : document.documentElement.requestFullscreen())}
     >
-      {fullscreen ? "Vollbild beenden" : "Vollbild"}
+      <SvgIcon svg={fullscreen ? Minimize : Maximize} />
     </button>
   );
 }

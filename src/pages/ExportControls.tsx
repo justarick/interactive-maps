@@ -1,3 +1,5 @@
+import { Download } from "lucide-static";
+import { IconButton } from "./IconButton";
 import { formatAgo } from "../domain/exportState";
 import { TransferOverlay } from "./TransferOverlay";
 import { useExportStatus } from "./useExportStatus";
@@ -14,13 +16,13 @@ export function ExportControls({ stacked = false }: { stacked?: boolean }) {
 
   return (
     <div className={`export-controls${stacked ? " stacked" : ""}`}>
-      <button
+      <IconButton
+        icon={Download}
+        label="Daten exportieren"
+        hint="Alle Karten mit Bildern, Ebenen und Objekten als ZIP-Datei herunterladen"
         onClick={transfer.runExport}
         disabled={transfer.busy || status.kind === "empty"}
-        title="Alle Karten mit Bildern, Ebenen und Objekten als ZIP-Datei herunterladen"
-      >
-        Daten exportieren
-      </button>
+      />
       {status.kind === "exported" && (
         <span className="export-status ok" role="status">✓ Exportiert {formatAgo(status.at, now)}</span>
       )}

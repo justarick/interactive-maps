@@ -10,7 +10,7 @@ export interface ObjectLayerOptions {
   selected?: boolean;
   /** Für Spieler verborgen: beim Spielleiter blass, Areas gestrichelt. */
   hiddenFromPlayers?: boolean;
-  /** Spieler-Ansicht: nicht anklickbar, kein Namen beim Hovern (nur dauerhafte Labels). */
+  /** Spieleransicht: nicht anklickbar, kein Namen beim Hovern (nur dauerhafte Labels). */
   presentation?: boolean;
 }
 

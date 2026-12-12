@@ -1,18 +1,20 @@
 import L from "leaflet";
+import { ChevronUp, Circle, MapPin, Pentagon, Square } from "lucide-static";
 import { useEffect, useState } from "react";
 import type { Draft } from "../data/objects";
 import { fromLatLng } from "./coords";
 import { layerToShape } from "./geometry";
+import { SvgIcon } from "./SvgIcon";
 
 export type DrawMode = "marker" | "polygon" | "rectangle" | "circle";
 
 const GEOMAN_SHAPES = { polygon: "Polygon", rectangle: "Rectangle", circle: "Circle" } as const;
 
-const TOOLS: { mode: DrawMode; label: string; hint: string }[] = [
-  { mode: "marker", label: "📍 Marker", hint: "Klicken, um den Marker zu setzen" },
-  { mode: "polygon", label: "⬠ Polygon", hint: "Punkte setzen, ersten Punkt anklicken zum Schließen" },
-  { mode: "rectangle", label: "▭ Rechteck", hint: "Erste Ecke klicken, gegenüberliegende Ecke klicken" },
-  { mode: "circle", label: "◯ Kreis", hint: "Mittelpunkt klicken, Radius klicken" },
+const TOOLS: { mode: DrawMode; label: string; icon: string; hint: string }[] = [
+  { mode: "marker", label: "Marker", icon: MapPin, hint: "Klicken, um den Marker zu setzen" },
+  { mode: "polygon", label: "Polygon", icon: Pentagon, hint: "Punkte setzen, ersten Punkt anklicken zum Schließen" },
+  { mode: "rectangle", label: "Rechteck", icon: Square, hint: "Erste Ecke klicken, gegenüberliegende Ecke klicken" },
+  { mode: "circle", label: "Kreis", icon: Circle, hint: "Mittelpunkt klicken, Radius klicken" },
 ];
 
 interface Props {
@@ -22,10 +24,16 @@ interface Props {
   /** Während ein Entwurf auf Bestätigung wartet, ist das Zeichnen gesperrt. */
   disabled: boolean;
   onDrawn: (draft: Draft) => void;
+  /** Leiste aufgeklappt (im Browser gemerkt, Backlog 0008). */
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
 }
 
-/** Werkzeugleiste zum Anlegen neuer Marker und Areas. Esc bricht ab. */
-export function DrawToolbar({ map, width, height, disabled, onDrawn }: Props) {
+/**
+ * Objektleiste oben in der Mitte zum Anlegen neuer Marker und Areas (nur Symbole). Esc bricht ab.
+ * Eingeklappt bleibt ein einzelnes Symbol.
+ */
+export function DrawToolbar({ map, width, height, disabled, onDrawn, expanded, onExpandedChange }: Props) {
   const [mode, setMode] = useState<DrawMode | null>(null);
 
   useEffect(() => {
@@ -72,23 +80,52 @@ export function DrawToolbar({ map, width, height, disabled, onDrawn }: Props) {
     };
   }, [map, mode, width, height, onDrawn]);
 
-  return (
-    <div className="draw-toolbar" role="toolbar" aria-label="Zeichenwerkzeuge">
-      {TOOLS.map((t) => (
+  if (!expanded) {
+    return (
+      <div className="toolbar-slot top">
         <button
-          key={t.mode}
-          title={t.hint}
-          disabled={disabled}
-          className={mode === t.mode ? "active" : ""}
-          onClick={() => setMode(mode === t.mode ? null : t.mode)}
+          className="toolbar-collapsed"
+          title="Objektleiste aufklappen"
+          aria-label="Objektleiste aufklappen"
+          onClick={() => onExpandedChange(true)}
         >
-          {t.label}
+          <SvgIcon svg={MapPin} />
         </button>
-      ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="toolbar-slot top">
+      <div className="draw-toolbar" role="toolbar" aria-label="Objektleiste">
+        {TOOLS.map((t) => (
+          <button
+            key={t.mode}
+            title={`${t.label}: ${t.hint}`}
+            aria-label={t.label}
+            disabled={disabled}
+            className={mode === t.mode ? "active" : ""}
+            onClick={() => setMode(mode === t.mode ? null : t.mode)}
+          >
+            <SvgIcon svg={t.icon} />
+          </button>
+        ))}
+        <button
+          className="collapse-toolbar"
+          title="Objektleiste einklappen"
+          aria-label="Objektleiste einklappen"
+          onClick={() => {
+            setMode(null);
+            onExpandedChange(false);
+          }}
+        >
+          <SvgIcon svg={ChevronUp} />
+        </button>
+      </div>
       {mode && (
-        <span className="draw-hint">
+        <p className="toolbar-hint">
           {TOOLS.find((t) => t.mode === mode)!.hint} · Esc zum Abbrechen
-        </span>
+        </p>
       )}
     </div>
   );
