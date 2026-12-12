@@ -93,6 +93,26 @@ describe("readImport", () => {
     await expect(readImport(await make())).rejects.toThrow(message);
   });
 
+  it("wandelt Rechtecke aus Exporten von 1.0 in Polygone um (Issue #12)", async () => {
+    const { rabenfels } = await seedWorld();
+    const zip = await JSZip.loadAsync((await exportAll()).blob);
+    const paths = Object.keys(zip.files).filter((f) => f.endsWith("map.json"));
+    for (const path of paths) {
+      const data = JSON.parse(await zip.file(path)!.async("string"));
+      for (const o of data.objects) {
+        if (o.id === rabenfels.id) o.shape = { type: "rectangle", points: [{ x: 0.7, y: 0.1 }, { x: 0.2, y: 0.6 }] };
+      }
+      zip.file(path, JSON.stringify(data));
+    }
+
+    const pkg = await readImport(await zip.generateAsync({ type: "blob" }));
+
+    const area = pkg.maps.flatMap((m) => m.objects).find((o) => o.id === rabenfels.id);
+    expect(area).toMatchObject({
+      shape: { type: "polygon", points: [{ x: 0.2, y: 0.6 }, { x: 0.2, y: 0.1 }, { x: 0.7, y: 0.1 }, { x: 0.7, y: 0.6 }] },
+    });
+  });
+
   it("lehnt Objekte ohne vorhandene Ebene ab", async () => {
     await seedWorld();
     const zip = await JSZip.loadAsync((await exportAll()).blob);

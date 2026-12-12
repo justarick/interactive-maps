@@ -26,7 +26,7 @@ Benutzeraktion ──► src/data/* (schreibt in IndexedDB)
 | Ordner | Zuständigkeit | Abhängigkeiten |
 |---|---|---|
 | `src/data/` | Datenmodell (`types.ts`), Datenbank (`db.ts`), Schreiboperationen pro Bereich (`maps.ts`, `layers.ts`, `objects.ts`, `presentation.ts`), Export/Import (`transfer.ts`) | `domain/` |
-| `src/domain/` | **Reine Funktionen** ohne React, Leaflet oder Datenbank: Sichtbarkeit und Ebenen-Löschplan (`layers.ts`), Namensvorschläge (`naming.ts`), Suche (`search.ts`), Umwandlung alter Notizen für die Migration (`legacyNotes.ts`), Sichtbarkeit für Spieler und Nachrichten der Spieleransicht (`presentation.ts`) | nur `data/types.ts` |
+| `src/domain/` | **Reine Funktionen** ohne React, Leaflet oder Datenbank: Sichtbarkeit und Ebenen-Löschplan (`layers.ts`), Namensvorschläge (`naming.ts`), Suche (`search.ts`), Umwandlung alter Notizen für die Migration (`legacyNotes.ts`), Sichtbarkeit für Spieler und Nachrichten der Spieleransicht (`presentation.ts`), gemeinsame Grenzen von Areas (`sharedBorders.ts`) | nur `data/types.ts` |
 | `src/map/` | Alles mit Leaflet: Karte (`MapCanvas`), Objekte zeichnen und bearbeiten (`ObjectsOverlay`), Zeichenwerkzeuge (`DrawToolbar`), zu einem Objekt fliegen (`FocusController`), Spieleransicht (`PlayerObjectsOverlay`, `PartyMarker`), gemeinsame Darstellung von Objekten (`objectLayer.ts`), Koordinaten, Geometrie, Symbole | `data/`, `domain/` |
 | `src/presentation/` | `BroadcastChannel` zur Spieleransicht und Öffnen ihres Fensters (`channel.ts`) | `domain/` |
 | `src/pages/` | Seiten (`OverviewPage`, `MapPage`, `PlayerPage`), Panels, Dialoge, Hooks für die Oberfläche, kartenübergreifender Objekt-Index (`useObjectIndex.ts`) | alles |
@@ -38,7 +38,7 @@ testen lässt.
 
 ## Datenmodell
 
-Die Dexie-Datenbank `interactive-maps` (Schema-Version 5, siehe `src/data/db.ts`) hat fünf Tabellen:
+Die Dexie-Datenbank `interactive-maps` (Schema-Version 6, siehe `src/data/db.ts`) hat fünf Tabellen:
 
 | Tabelle | Inhalt | Indizes |
 |---|---|---|
@@ -57,6 +57,8 @@ Wichtige Regeln:
   eine Ebene ([ADR 0011](adr/0011-genau-eine-ebene-pro-objekt.md)). Die
   Schreibfunktionen in `src/data/` prüfen das. `moveObjectToLayer` legt ein
   Objekt per Drag & Drop sofort auf eine andere Ebene derselben Karte.
+- **Areas** sind Polygone oder Kreise. Rechtecke gibt es seit Schema 6 nur noch
+  als Zeichenwerkzeug; gespeichert wird ein Polygon (ADR 0019).
 - `showLabel` ist optional, weil ältere Marker das Feld nicht haben. Fehlt es, gilt „aus“.
 - Wer das Schema ändert, braucht eine neue `db.version(n)` mit Migration
   **und** gegebenenfalls eine neue `FORMAT_VERSION` in `transfer.ts`.
@@ -166,6 +168,7 @@ frische Instanz erzeugt.
 | ausgewähltes Objekt | URL-Parameter `?obj=<id>` | Treffer der globalen Suche öffnen direkt das richtige Objekt |
 | `draft` | React-State | frisch gezeichnete Geometrie, die auf Name und Ebenen im `CreateObjectDialog` wartet |
 | `editing` | React-State | vollständige, ungespeicherte Kopie des bearbeiteten Objekts ([ADR 0006](adr/0006-bearbeiten-modus-speichern-abbrechen.md)) |
+| `neighborEdits` | React-State | ungespeicherte Umrisse von Nachbar-Areas, die beim Bearbeiten mitgezogen wurden (gemeinsame Grenzen); gehören zur Bearbeitung |
 | `focus` | React-State `{ id, nonce }` | Auftrag an den `FocusController`, zu einem Objekt zu fliegen; `nonce` erlaubt wiederholtes Fokussieren |
 
 ### Aufbau und Leisten
@@ -215,6 +218,35 @@ Symbol werden auf den bestehenden Layer angewendet.
 Sichtbarkeit: `isObjectVisible` in `domain/layers.ts` (eigenes Auge an **und**
 Ebene sichtbar).
 
+### Gemeinsame Grenzen
+
+([Issue #12](https://github.com/justarick/interactive-maps/issues/12), [ADR 0019](adr/0019-gemeinsame-ecken-ueber-gleiche-koordinaten.md))
+Gemeinsame Ecken sind gleiche Koordinaten; die Regeln stehen als reine
+Funktionen in `domain/sharedBorders.ts` (`applyRingEdit`, `linkNewRing`).
+
+- **Einrast-Ziele:** Geoman läuft im Opt-in-Modus, deshalb sind nur Layer mit
+  `snapIgnore: false` Ziele. `ObjectsOverlay` setzt das für sichtbare Polygone
+  der Einrast-Ebene (`snapLayerId`: Ebene des bearbeiteten Objekts, sonst die
+  aktive Ebene) und merkt sich diese Layer (`snapTargets`).
+- **Bearbeiten:** `EditableObject` hält eigenen Umriss und Nachbarn in Refs,
+  weil Geoman mehrere Ereignisse schickt, bevor React neu rendert. Bei
+  `pm:markerdragstart` werden die Nachbarn mit dieser Ecke bestimmt und als
+  Einrast-Ziele ausgenommen (sonst bliebe die Ecke an sich selbst hängen); bei
+  `pm:markerdrag` wandern ihre Layer live mit; `pm:edit` rechnet mit
+  `applyRingEdit` das Ergebnis aus und meldet `{ shape, neighbors }`.
+  `MapPage` sammelt die Nachbarn in `neighborEdits`, zeigt sie über die
+  Objektliste an und speichert sie mit `saveObject(obj, neighbors)` in einer
+  Transaktion. Ein Nachbar mit weniger als drei Ecken (`isDegenerate`)
+  verschwindet aus der Anzeige und wird dabei gelöscht. Abbrechen leert `neighborEdits`.
+- Gemeinsame Ecken bekommen die Klasse `shared-vertex`; dafür liest die App
+  Geomans Eckpunkte (`pm._markers`, nicht öffentlich).
+- Der Schalter „Einrasten“ ist ein `useStoredFlag` („snapping“). Im
+  Bearbeiten-Modus baut ein Umschalten Geomans Eckpunkte neu auf; beim Zeichnen
+  setzt `DrawToolbar` nur die Option, Geoman liest sie bei jeder Bewegung.
+- **Anlegen:** `linkNewRing` verbindet ein gezeichnetes Polygon mit den
+  sichtbaren Polygonen der gewählten Ebene; `createObject` schreibt die
+  Nachbarn mit.
+
 ### Ungespeicherte Änderungen
 
 Ist `editing` ungleich dem gespeicherten Objekt (das Auge zählt nicht), gilt
@@ -249,7 +281,8 @@ Tastatursteuerung.
 Kurzbeschreibung in `map.json`, seit Format 3 hat jedes Objekt genau eine
 Ebene (`layerId`), seit Format 4 tragen Ebenen und Objekte `playerVisible`
 und Karten die optionale `partyPosition`, `.md`-Dateien gibt es nicht mehr
-([ADR 0015](adr/0015-kurzbeschreibung-statt-notizen.md)). Vor 1.0 liest
+([ADR 0015](adr/0015-kurzbeschreibung-statt-notizen.md)). Rechtecke aus Exporten von 1.0 wandelt `readImport` in
+Polygone um (`legacyShape`, ADR 0019); das Format bleibt 4. Vor 1.0 las
 `readImport` nur das aktuelle Format ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)).
 Ablauf beim Import:
 

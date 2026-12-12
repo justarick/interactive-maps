@@ -2,16 +2,17 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useBlocker, useSearchParams } from "react-router-dom";
 import { db } from "../data/db";
-import { createObject, deleteObject, DEFAULT_NAMES, saveObject, type Draft } from "../data/objects";
+import { createObject, deleteObject, DEFAULT_NAMES, saveObject, type Draft, type NeighborShapes } from "../data/objects";
 import { useImageUrl } from "../data/useBlobUrl";
-import type { AreaShape, MapObject, Point } from "../data/types";
+import type { MapObject } from "../data/types";
 import { isObjectVisible, sortLayers } from "../domain/layers";
+import { areaNeighbors, isDegenerate, linkNewRing } from "../domain/sharedBorders";
 import { search, type SearchHit } from "../domain/search";
 import { suggestName } from "../domain/naming";
 import { DrawToolbar } from "../map/DrawToolbar";
 import { FocusController, type FocusRequest } from "../map/FocusController";
 import { MapCanvas } from "../map/MapCanvas";
-import { ObjectsOverlay } from "../map/ObjectsOverlay";
+import { ObjectsOverlay, type GeometryChange } from "../map/ObjectsOverlay";
 import { PartyMarker } from "../map/PartyMarker";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { CreateObjectDialog } from "./CreateObjectDialog";
@@ -29,6 +30,7 @@ import { useStoredFlag } from "./useStoredFlag";
 import { useObjectIndex } from "./useObjectIndex";
 
 const NO_OBJECTS: MapObject[] = [];
+const NO_NEIGHBORS: NeighborShapes = {};
 
 export function MapPage({ mapId }: { mapId: string }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -36,11 +38,18 @@ export function MapPage({ mapId }: { mapId: string }) {
   const map = useLiveQuery(() => db.maps.get(mapId), [mapId], null);
   const allMaps = useLiveQuery(() => db.maps.toArray()) ?? [];
   const rawLayers = useLiveQuery(() => db.layers.where({ mapId }).toArray(), [mapId]);
-  const objects = useLiveQuery(() => db.objects.where({ mapId }).toArray(), [mapId]) ?? NO_OBJECTS;
+  const storedObjects = useLiveQuery(() => db.objects.where({ mapId }).toArray(), [mapId]) ?? NO_OBJECTS;
   const imageUrl = useImageUrl(map?.imageId);
 
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [editing, setEditing] = useState<MapObject | null>(null);
+  const [editing, setEditingState] = useState<MapObject | null>(null);
+  // Nachbar-Areas, deren gemeinsame Grenzen beim Bearbeiten mitgeändert wurden (Issue #12).
+  const [neighborEdits, setNeighborEdits] = useState<NeighborShapes>(NO_NEIGHBORS);
+  /** Bearbeitung starten oder beenden; mitgeänderte Nachbarn gehören zur Bearbeitung. */
+  const setEditing = useCallback((obj: MapObject | null) => {
+    setEditingState(obj);
+    if (!obj) setNeighborEdits(NO_NEIGHBORS);
+  }, []);
   const [confirmDelete, setConfirmDelete] = useState<MapObject | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -50,14 +59,30 @@ export function MapPage({ mapId }: { mapId: string }) {
   const [panelPinned, setPanelPinned] = useStoredFlag("objectPanelPinned", true);
   const [objectToolbar, setObjectToolbar] = useStoredFlag("objectToolbarExpanded", true);
   const [presentationToolbar, setPresentationToolbar] = useStoredFlag("presentationToolbarExpanded", true);
+  const [snapping, setSnapping] = useStoredFlag("snapping", true);
   // Beim Öffnen mit ?obj=… direkt auf das Objekt fokussieren (z. B. aus der Suche in der Übersicht).
   const [focus, setFocus] = useState<FocusRequest | null>(() => {
     const id = searchParams.get("obj");
     return id ? { id, nonce: 0 } : null;
   });
 
+  // Was die Karte zeigt: mitgeänderte Nachbarn mit ihrem ungespeicherten Umriss. Wer unter drei
+  // Ecken fällt, verschwindet und wird beim Speichern gelöscht.
+  const objects = useMemo(
+    () =>
+      Object.keys(neighborEdits).length === 0
+        ? storedObjects
+        : storedObjects.flatMap((o) => {
+            const points = o.kind === "area" ? neighborEdits[o.id] : undefined;
+            if (!points) return [o];
+            if (isDegenerate(points)) return [];
+            return [{ ...o, shape: { type: "polygon" as const, points } }];
+          }),
+    [storedObjects, neighborEdits],
+  );
+
   const selectedId = searchParams.get("obj");
-  const selected = objects.find((o) => o.id === selectedId) ?? null;
+  const selected = storedObjects.find((o) => o.id === selectedId) ?? null;
 
   // Festgeheftete Leisten halten diesen Rand frei: Werkzeugleisten, Fokus und Einpassen richten sich
   // danach. Hover-Overlays zählen nicht, damit nichts springt.
@@ -73,8 +98,9 @@ export function MapPage({ mapId }: { mapId: string }) {
   const dirty =
     editing !== null &&
     selected !== null &&
-    JSON.stringify({ ...editing, visible: selected.visible, playerVisible: selected.playerVisible }) !==
-      JSON.stringify(selected);
+    (Object.keys(neighborEdits).length > 0 ||
+      JSON.stringify({ ...editing, visible: selected.visible, playerVisible: selected.playerVisible }) !==
+        JSON.stringify(selected));
 
   // Wegnavigieren innerhalb der App bzw. Tab schließen bei ungespeicherten Änderungen abfangen.
   const blocker = useBlocker(dirty);
@@ -112,11 +138,11 @@ export function MapPage({ mapId }: { mapId: string }) {
   };
   const searchKeys = useSearchKeys(hits, openHit, () => setQuery(""));
   const onDrawn = useCallback((d: Draft) => setDraft(d), []);
-  const onGeometryChange = useCallback(
-    (change: { position: Point } | { shape: AreaShape }) =>
-      setEditing((prev) => (prev ? ({ ...prev, ...change } as MapObject) : prev)),
-    [],
-  );
+  const onGeometryChange = useCallback((change: GeometryChange) => {
+    const { neighbors, ...geometry } = "shape" in change ? change : { ...change, neighbors: undefined };
+    setEditingState((prev) => (prev ? ({ ...prev, ...geometry } as MapObject) : prev));
+    if (neighbors && Object.keys(neighbors).length > 0) setNeighborEdits((prev) => ({ ...prev, ...neighbors }));
+  }, []);
 
   if (map === null) return null; // lädt noch
   if (!map) {
@@ -206,6 +232,8 @@ export function MapPage({ mapId }: { mapId: string }) {
                   draft={draft}
                   selectedId={selectedId}
                   editing={editing}
+                  snapLayerId={editing ? editing.layerId : map.activeLayerId}
+                  snapping={snapping}
                   onSelect={setSelected}
                   onGeometryChange={onGeometryChange}
                 />
@@ -234,6 +262,8 @@ export function MapPage({ mapId }: { mapId: string }) {
                   height={map.height}
                   disabled={draft !== null || editing !== null}
                   onDrawn={onDrawn}
+                  snapping={snapping}
+                  onSnappingChange={setSnapping}
                   expanded={objectToolbar}
                   onExpandedChange={setObjectToolbar}
                 />
@@ -266,7 +296,7 @@ export function MapPage({ mapId }: { mapId: string }) {
           onStartEdit={() => setEditing(selected)}
           onChange={setEditing}
           onSave={async () => {
-            if (editing) await saveObject(editing);
+            if (editing) await saveObject(editing, neighborEdits);
             setEditing(null);
           }}
           onCancel={() => (dirty ? setConfirmDiscard(true) : setEditing(null))}
@@ -285,7 +315,19 @@ export function MapPage({ mapId }: { mapId: string }) {
           activeLayerId={map.activeLayerId}
           onCancel={() => setDraft(null)}
           onSave={async (name, layerId) => {
-            const obj = await createObject(map.id, draft, name, layerId);
+            // Eingerastete Ecken mit den sichtbaren Polygonen der gewählten Ebene verbinden (Issue #12).
+            let finalDraft = draft;
+            let neighbors: NeighborShapes = {};
+            if (snapping && draft.kind === "area" && draft.shape.type === "polygon") {
+              const byId = new Map((layers ?? []).map((l) => [l.id, l]));
+              const linked = linkNewRing(
+                draft.shape.points,
+                areaNeighbors(storedObjects, layerId, null, (o) => isObjectVisible(o, byId)),
+              );
+              finalDraft = { kind: "area", shape: { type: "polygon", points: linked.points } };
+              neighbors = linked.neighbors;
+            }
+            const obj = await createObject(map.id, finalDraft, name, layerId, neighbors);
             setDraft(null);
             setSelected(obj.id);
           }}

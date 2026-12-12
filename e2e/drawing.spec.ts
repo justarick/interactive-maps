@@ -37,7 +37,7 @@ test("Polygon zeichnen (Regression: Werkzeug ließ die Seite abstürzen)", async
   expect(area.shape.points).toHaveLength(3);
 });
 
-test("Rechteck und Kreis per Klick, Klick", async ({ page }) => {
+test("Rechteck und Kreis per Klick, Klick; das Rechteck wird ein Polygon", async ({ page }) => {
   for (const name of ["Rechteck", "Kreis"] as const) {
     await tool(page, name).click();
     await expect(page.getByText(/Esc zum Abbrechen/)).toBeVisible();
@@ -48,7 +48,7 @@ test("Rechteck und Kreis per Klick, Klick", async ({ page }) => {
     await page.getByRole("dialog", { name: "Neue Area" }).getByRole("button", { name: "Anlegen" }).click();
   }
   const shapes = (await readStore<{ shape: { type: string } }>(page, "objects")).map((o) => o.shape.type);
-  expect(shapes.sort()).toEqual(["circle", "rectangle"]);
+  expect(shapes.sort()).toEqual(["circle", "polygon"]);
   await expect(treeObject(page, "Area 2")).toBeVisible();
 });
 

@@ -1,5 +1,6 @@
 import { db, newId } from "./db";
 import { recordChange } from "./exportState";
+import { isDegenerate } from "../domain/sharedBorders";
 import {
   DEFAULT_COLOR,
   DEFAULT_FILL_OPACITY,
@@ -16,11 +17,36 @@ export type Draft =
 
 export const DEFAULT_NAMES = { marker: "Marker", area: "Area" } as const;
 
+/**
+ * Neue Umrisse von Nachbar-Areas, deren gemeinsame Grenzen mitgeändert wurden (Issue #12).
+ * Weniger als drei Ecken heißt: Die Area wird gelöscht.
+ */
+export type NeighborShapes = Record<string, Point[]>;
+
+/** Schreibt die Umrisse der Nachbarn; nur innerhalb einer Transaktion aufrufen. */
+async function writeNeighbors(neighbors: NeighborShapes, now: number) {
+  for (const [id, points] of Object.entries(neighbors)) {
+    if (isDegenerate(points)) {
+      await db.objects.delete(id);
+      continue;
+    }
+    await db.objects
+      .where("id")
+      .equals(id)
+      .modify((obj) => {
+        if (obj.kind !== "area") return;
+        obj.shape = { type: "polygon", points };
+        obj.updatedAt = now;
+      });
+  }
+}
+
 export async function createObject(
   mapId: string,
   draft: Draft,
   name: string,
   layerId: string,
+  neighbors: NeighborShapes = {},
 ): Promise<MapObject> {
   if (!layerId) throw new Error("Ein Objekt braucht eine Ebene.");
   const now = Date.now();
@@ -49,6 +75,7 @@ export async function createObject(
 
   await db.transaction("rw", [db.objects, db.maps], async () => {
     await db.objects.add(obj);
+    await writeNeighbors(neighbors, now);
     await db.maps.update(mapId, { updatedAt: now });
   });
   await recordChange("content");
@@ -58,14 +85,16 @@ export async function createObject(
 /**
  * Speichert den bearbeiteten Zustand eines Objekts. Die Sichtbarkeit (Auge und „für Spieler“) wird
  * bewusst nicht übernommen, da sie unabhängig vom Bearbeiten umgeschaltet werden kann.
+ * Mitgeänderte Nachbarn (gemeinsame Grenzen) werden im selben Schritt gespeichert.
  */
-export async function saveObject(obj: MapObject): Promise<void> {
+export async function saveObject(obj: MapObject, neighbors: NeighborShapes = {}): Promise<void> {
   if (!obj.layerId) throw new Error("Ein Objekt braucht eine Ebene.");
   if (!obj.name.trim()) throw new Error("Ein Objekt braucht einen Namen.");
   const now = Date.now();
   const { visible: _visible, playerVisible: _playerVisible, ...fields } = obj;
   await db.transaction("rw", [db.objects, db.maps], async () => {
     await db.objects.update(obj.id, { ...fields, name: obj.name.trim(), updatedAt: now });
+    await writeNeighbors(neighbors, now);
     await db.maps.update(obj.mapId, { updatedAt: now });
   });
   await recordChange("content");

@@ -2,7 +2,7 @@ import L from "leaflet";
 import type { AreaShape, MapObject, Point } from "../data/types";
 import { fromLatLng, toLatLng } from "./coords";
 
-const GEOMAN_NAMES = { polygon: "Polygon", rectangle: "Rectangle", circle: "Circle" } as const;
+const GEOMAN_NAMES = { polygon: "Polygon", circle: "Circle" } as const;
 
 /** Leaflet-Layer für eine Area-Geometrie (Bildkoordinaten → LatLng). */
 export function shapeToLayer(
@@ -15,14 +15,12 @@ export function shapeToLayer(
   switch (shape.type) {
     case "polygon":
       return L.polygon(shape.points.map(ll), style);
-    case "rectangle":
-      return L.rectangle(L.latLngBounds(shape.points.map(ll)), style);
     case "circle":
       return L.circle(ll(shape.center), { ...style, radius: shape.radius * width });
   }
 }
 
-/** Von Geoman gezeichneten Layer in eine normierte Area-Geometrie umwandeln. */
+/** Von Geoman gezeichneten Layer in eine normierte Area-Geometrie umwandeln. Rechtecke werden Polygone. */
 export function layerToShape(
   geomanShape: string,
   layer: L.Layer,
@@ -36,10 +34,7 @@ export function layerToShape(
   if ((geomanShape === "Polygon" || geomanShape === "Rectangle") && layer instanceof L.Polygon) {
     const ring = (layer.getLatLngs() as L.LatLng[][])[0] ?? [];
     if (ring.length < 3) return null;
-    return {
-      type: geomanShape === "Rectangle" ? "rectangle" : "polygon",
-      points: ring.map(pt),
-    };
+    return { type: "polygon", points: ring.map(pt) };
   }
   return null;
 }
@@ -68,3 +63,6 @@ export function objectBounds(obj: MapObject, width: number, height: number): L.L
   }
   return L.latLngBounds(shape.points.map((p) => toLatLng(p, width, height)));
 }
+
+/** Abstand auf dem Bildschirm, ab dem ein Punkt an Ecken und Kanten einrastet (Issue #12). */
+export const SNAP_DISTANCE = 10;

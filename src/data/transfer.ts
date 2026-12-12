@@ -4,6 +4,7 @@ import { resetAfterImport } from "./exportState";
 import { prepareImage, type PreparedImage } from "./maps";
 import type { Layer, MapObject, MapRecord } from "./types";
 import { APP_VERSION } from "../version";
+import { legacyShape } from "../domain/sharedBorders";
 
 /**
  * Export/Import als ZIP:
@@ -212,6 +213,7 @@ export async function readImport(file: Blob, onProgress: OnProgress = noProgress
     const image = new Blob([await imageEntry.async("arraybuffer")], { type: data.map.imageType });
     const objects = data.objects.map((o) => ({
       ...o,
+      ...(o.kind === "area" ? { shape: legacyShape(o.shape) } : {}),
       description: typeof o.description === "string" ? o.description : "",
       playerVisible: o.playerVisible === true,
     }));

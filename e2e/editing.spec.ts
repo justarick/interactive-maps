@@ -43,7 +43,7 @@ test("Marker bearbeiten: Name, Symbol, Farbe, Label, Position", async ({ page })
   await expect(page.locator(".leaflet-tooltip.map-label")).toHaveText("Burg Rabenfels");
 });
 
-test("Rechteck-Ecke verschieben, das Rechteck bleibt ein Rechteck", async ({ page }) => {
+test("Rechteck-Ecke verschieben: nur diese Ecke wandert, weil Rechtecke Polygone sind", async ({ page }) => {
   await addRectangle(page, { name: "Wald" });
   const before = (await readStore<Obj>(page, "objects"))[0].shape!;
   await panel(page).getByRole("button", { name: "Bearbeiten" }).click();
@@ -57,8 +57,9 @@ test("Rechteck-Ecke verschieben, das Rechteck bleibt ein Rechteck", async ({ pag
   await save(page);
 
   const after = (await readStore<Obj>(page, "objects"))[0].shape!;
-  expect(after.type).toBe("rectangle");
-  expect(after.points.map((p) => p.x).sort()).not.toEqual(before.points.map((p) => p.x).sort());
+  expect(after.type).toBe("polygon");
+  const changed = after.points.filter((p, i) => JSON.stringify(p) !== JSON.stringify(before.points[i]));
+  expect(changed).toHaveLength(1);
 });
 
 test("Abbrechen mit Änderungen fragt nach und verwirft alles", async ({ page }) => {

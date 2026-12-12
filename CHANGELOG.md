@@ -6,7 +6,22 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Gemeinsame Grenzen von Areas:** Beim Zeichnen und Bearbeiten rasten Punkte
+  an Ecken und Kanten sichtbarer Polygone derselben Ebene ein. Gemeinsame Ecken
+  erscheinen gefüllt; zieht man eine, wandern die Nachbarn mit. Ein neuer Punkt
+  auf einer gemeinsamen Kante entsteht auch beim Nachbarn, eine gelöschte
+  gemeinsame Ecke verschwindet auch dort (ein Nachbar mit weniger als drei
+  Ecken wird gelöscht). Speichern und
+  Abbrechen gelten für alle beteiligten Areas. Schalter **Einrasten** (Magnet)
+  in der Objektleiste, vom Browser gemerkt (Issue #12, ADR 0019).
+
 ### Geändert
+
+- Rechtecke werden als Polygon gespeichert; jede Ecke lässt sich einzeln ziehen.
+  Datenbank-Schema 6 wandelt vorhandene Rechtecke um, der Import wandelt
+  Rechtecke aus Exporten von 1.0 um. Das Export-Format bleibt 4.
 
 - Der Backlog liegt jetzt in den GitHub Issues (Labels `idea`, `backlog`, `bug`)
   statt in `docs/backlog/` (ADR 0018). Verweise in Doku und Code zeigen auf
