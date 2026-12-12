@@ -12,9 +12,11 @@ nicht ([ADR 0001](0001-browser-app-mit-indexeddb.md)).
 
 ## Entscheidung
 
-- Die Spieler-Ansicht ist ein **zweiter Tab derselben App**. Die Tabs
-  sprechen über `BroadcastChannel` miteinander. Die Daten liest die
-  Spieler-Ansicht aus derselben IndexedDB.
+- Die Spieler-Ansicht ist ein **eigenes Fenster derselben App** auf der Route
+  `/spieler`, außerhalb von `AppShell` (kein Willkommens-Dialog, keine Warnung
+  beim Schließen). Die Fenster sprechen über `BroadcastChannel` miteinander.
+  Die Daten liest die Spieler-Ansicht aus derselben IndexedDB. Sie meldet
+  ihren Zustand zurück, damit der Spielleiter sieht, was gezeigt wird.
 - Der Spielleiter **schickt** Karte und Ausschnitt per „Zeigen“. Die
   Spieler-Ansicht folgt nicht laufend. Übertragen wird der sichtbare
   Ausschnitt (Bounds), nicht die Zoomstufe.

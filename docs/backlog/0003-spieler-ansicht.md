@@ -19,12 +19,34 @@ Durchdacht im Gespräch am 2026-12-12. Entscheidungen:
 
 ### Spieler-Ansicht
 
-- Eigenes Fenster oder eigener Tab, gedacht zum Vollbild auf dem zweiten
-  Bildschirm. Keine Bedienelemente, keine Seitenleiste, kein Objekt-Panel,
-  keine Kurzbeschreibungen.
-- Kommunikation zwischen den Tabs über `BroadcastChannel`, ohne Server.
+- Eigenes Fenster, gedacht zum Vollbild auf dem zweiten Bildschirm. Keine
+  Bedienelemente, keine Seitenleiste, kein Objekt-Panel, keine
+  Kurzbeschreibungen, **keine Zoom-Buttons**.
+- **Öffnen** über den Button **„Spieler-Ansicht öffnen“** (`window.open` mit
+  festem Fensternamen). Ein zweiter Klick holt dasselbe Fenster nach vorn,
+  statt ein neues zu öffnen. „Zeigen“ öffnet kein Fenster: Der Spielleiter
+  zieht es vor der Sitzung auf den Fernseher, solange es noch dunkel ist.
+- Eigene Route `/spieler` **außerhalb von `AppShell`**: kein
+  Willkommens-Dialog, keine Warnung beim Schließen, kein Exportstatus. Wird
+  die Adresse von Hand mehrfach geöffnet, folgen alle Fenster.
+- Kommunikation zwischen den Fenstern über `BroadcastChannel`, ohne Server.
 - Vor dem ersten „Zeigen“ zeigt sie einen **neutralen, dunklen Bildschirm**.
-- In der Spieler-Ansicht lässt sich unabhängig schwenken und zoomen.
+- **Vollbild:** kleiner Button „Vollbild“ in einer Ecke. Button und Mauszeiger
+  verschwinden nach ein paar Sekunden ohne Mausbewegung.
+- Mit Mausrad und Ziehen lässt sich unabhängig schwenken und zoomen.
+
+### Präsentationsleiste
+
+- Zweite Werkzeugleiste **„Präsentation“** oben rechts über der Karte,
+  gegenüber den Zeichenwerkzeugen: `Spieler-Ansicht öffnen · Zeigen ·
+  Abdunkeln · Alles zeigen · Alles verdecken · Gruppe versetzen · Gruppe
+  entfernen`.
+- Alle Knöpfe gelten für die **aktuell geöffnete Karte**.
+- Während ein Objekt bearbeitet wird, ist nur **„Gruppe versetzen“** gesperrt
+  (der Klick auf die Karte würde sich mit dem Bearbeiten beißen).
+- **Statuszeile** in der Leiste: „Spieler sehen: Westmark“, „Spieler sehen:
+  dunkel“ oder „Keine Spieler-Ansicht offen“. Dafür meldet die
+  Spieler-Ansicht ihren Zustand über den `BroadcastChannel`.
 
 ### Zeigen und Abdunkeln
 
@@ -46,6 +68,13 @@ Durchdacht im Gespräch am 2026-12-12. Entscheidungen:
   Objekt „für Spieler“** gilt.
 - Unabhängig von den Augen des Spielleiters: Die Augen sind seine
   Arbeitsansicht.
+- **Seitenleiste:** eigenes Symbol (Personengruppe) direkt neben dem Auge, an
+  jeder Ebene und jedem Objekt. Aus: blass und durchgestrichen. Beschriftung
+  „Für Spieler zeigen“ bzw. „Für Spieler verbergen“ (`aria-label`).
+- **Objekt-Panel (Lesemodus):** derselbe Schalter mit dem Text „Für Spieler
+  sichtbar“. Im Bearbeiten-Modus nicht, er gehört nicht zur Bearbeitung.
+- **Karte des Spielleiters:** Objekte, die die Spieler nicht sehen, erscheinen
+  blasser, Areas mit gestrichelter Kontur.
 - Neue Ebenen und Objekte sind **für Spieler verborgen**.
 - Die Schalter wirken **ohne „Bearbeiten“** (wie die Augen), damit der
   Spielleiter live aufdecken kann. Ausnahme von ADR 0006, siehe ADR 0013.
@@ -58,9 +87,9 @@ Durchdacht im Gespräch am 2026-12-12. Entscheidungen:
 
 ### Beschriftungen
 
-- **Marker** bekommen wie Areas die Option **„Namenslabel auf der Karte
-  anzeigen“**. Ist sie an, sehen Spielleiter und Spieler den Namen dauerhaft
-  auf der Karte.
+- Marker und Areas haben bereits die Option **„Namen auf der Karte
+  anzeigen“** (`showLabel`). Ist sie an, sehen Spielleiter und Spieler den
+  Namen dauerhaft auf der Karte.
 - In der Spieler-Ansicht erscheinen Marker und Areas **mit** Namenslabel, wenn
   die Option am Objekt an ist, sonst ohne. Hover gibt es dort nicht.
 
@@ -72,15 +101,18 @@ Durchdacht im Gespräch am 2026-12-12. Entscheidungen:
   Karte (expliziter Start nach ADR 0006). Auch entfernbar.
 - **Immer für Spieler sichtbar**, sobald gesetzt.
 - Eigenes, festes Aussehen (eigenes Icon, Hervorhebung), nicht wählbar.
+- Versetzen und Entfernen erscheinen sofort in der Spieler-Ansicht und zählen
+  als **Änderung** für den Exportstatus.
 
 ## Features
 
 Beim Start der Umsetzung in einzelne Features zerlegen, z. B.:
 
-1. Spieler-Ansicht mit „Zeigen“ und „Abdunkeln“
-2. Schalter „für Spieler“ mit „Alles zeigen“ / „Alles verdecken“
-3. Namenslabel für Marker
-4. Gruppenposition
+1. Spieler-Ansicht mit Präsentationsleiste, „Zeigen“, „Abdunkeln“ und
+   Statuszeile
+2. Schalter „für Spieler“ mit „Alles zeigen“ / „Alles verdecken“ und
+   blasser Darstellung beim Spielleiter
+3. Gruppenposition
 
 ## Bezüge
 
@@ -93,12 +125,11 @@ Beim Start der Umsetzung in einzelne Features zerlegen, z. B.:
 
 ## Offene Fragen
 
-- Wie öffnet man die Spieler-Ansicht (Button, eigene Route)? Was passiert, wenn
-  sie zweimal geöffnet wird?
-- Wo liegen „Zeigen“, „Abdunkeln“, „Alles zeigen“ / „Alles verdecken“ und
-  „Gruppe versetzen“ in der Oberfläche?
-- Wie sieht der Schalter „für Spieler“ in Seitenleiste und Objekt-Panel aus
-  (Icon neben dem Auge)?
+Keine. Geklärt am 2026-12-12: eigener Button zum Öffnen, Route `/spieler`
+außerhalb von `AppShell`, Vollbild-Button, Präsentationsleiste über der
+Karte mit Statuszeile, Schalter mit Personengruppen-Symbol neben dem Auge und
+im Lesemodus des Panels, blasse Darstellung verborgener Objekte, Gruppenposition
+zählt als Änderung. Das Namenslabel für Marker gibt es schon.
 
 ## Stand
 
