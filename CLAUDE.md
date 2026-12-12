@@ -22,12 +22,12 @@ Lokale Browser-App (kein Server) für Pen-&-Paper-Karten. Alle Daten liegen in I
 - Jede Schreibfunktion in `src/data/` ruft danach `recordChange(kind)` auf, sonst stimmt der Exportstatus nicht (ADR 0010).
 - E2E-Specs importieren `test` und `expect` aus `e2e/test.ts`, nicht aus `@playwright/test`.
 
-## Arbeitsweise (seit 1.0, ADR 0016 und 0017)
+## Arbeitsweise (seit 1.0, ADR 0016, 0017 und 0020)
 
 - Nie direkt auf `main` arbeiten: Vor der ersten Änderung einen Branch `feature/<kurzname>` von einem aktuellen `main` anlegen.
 - Den Ablauf erledige ich selbst und bitte nur um Freigabe, nicht der Nutzer klickt. Freigabe einzeln vor: Commit, Push samt Pull Request (`gh pr create`), Merge.
 - Merge nur mit grünem Job „Tests“: `gh pr checks --watch`, dann `gh pr merge --squash --delete-branch`, danach `git switch main && git pull --prune` und den lokalen Branch löschen. Nie `main` pushen, nie Prüfungen umgehen (`--admin`).
-- Releases (`npm version`, Tag pushen) macht der Nutzer, nur von `main`; Ablauf in `docs/releases.md`.
+- Releases führe ich durch (ADR 0020), aber nur auf Wunsch des Nutzers, der auch die Stufe bestimmt; Ablauf in `docs/releases.md`. Version und Changelog per Pull Request, danach den Tag `vx.y.z` auf `main` setzen und nur ihn pushen (eigene Freigabe), Workflow abwarten und die ausgelieferte Version prüfen.
 - Die App läuft öffentlich unter https://justarick.github.io/interactive-maps/. Der Workflow `.github/workflows/pages.yml` prüft jeden Pull Request (Job „Tests“) und veröffentlicht bei einem Tag `v*`.
 
 ## Fallstricke

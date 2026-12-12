@@ -1,6 +1,6 @@
 # 0017 – Pull Requests öffnet und mergt Claude nach Freigabe
 
-- **Status:** akzeptiert
+- **Status:** akzeptiert; geändert durch [ADR 0020](0020-releases-durch-claude.md) (Releases führt Claude nach Freigabe durch)
 - **Datum:** 2026-12-12
 - **Ändert:** [ADR 0016](0016-feature-branches-mit-pr-pruefung.md) (wer Pull Requests öffnet und mergt)
 

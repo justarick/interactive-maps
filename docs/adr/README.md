@@ -23,9 +23,10 @@ sich eine Entscheidung, entsteht ein neuer ADR, und der alte wird auf
 | [0014](0014-github-pages-mit-hash-router.md) | Auslieferung über GitHub Pages mit Hash-Router | akzeptiert, umgesetzt (1.0.0) |
 | [0015](0015-kurzbeschreibung-statt-notizen.md) | Kurzbeschreibung statt Markdown-Notizen mit Links | akzeptiert |
 | [0016](0016-feature-branches-mit-pr-pruefung.md) | Feature-Branches mit Pull-Request-Prüfung ab 1.0, kein `test`-Branch | akzeptiert, gilt seit 1.0.0; geändert durch 0017 |
-| [0017](0017-pull-requests-durch-claude.md) | Pull Requests öffnet und mergt Claude nach Freigabe | akzeptiert |
+| [0017](0017-pull-requests-durch-claude.md) | Pull Requests öffnet und mergt Claude nach Freigabe | akzeptiert; geändert durch 0020 |
 | [0018](0018-backlog-als-github-issues.md) | Backlog als GitHub Issues, Branch erst zur Umsetzung | akzeptiert |
 | [0019](0019-gemeinsame-ecken-ueber-gleiche-koordinaten.md) | Gemeinsame Ecken über gleiche Koordinaten, Rechtecke werden Polygone | akzeptiert |
+| [0020](0020-releases-durch-claude.md) | Releases führt Claude nach Freigabe durch | akzeptiert |
 
 ## Vorlage
 

@@ -29,6 +29,10 @@ wechseln ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)).
 
 ## Ablauf eines Releases
 
+Den Ablauf führt Claude nach Freigabe jedes Schritts durch
+([ADR 0020](adr/0020-releases-durch-claude.md)); ob ein Release erscheint und
+mit welcher Stufe, entscheidet der Repo-Inhaber.
+
 Seit 1.0 schützt eine Regel `main` vor direkten Pushes. Version und Changelog
 kommen deshalb wie jede Änderung per Pull Request nach `main`; gepusht wird
 danach nur der Tag.
@@ -108,7 +112,8 @@ Nur der Repo-Inhaber kann sie setzen:
 ## Arbeitsweise ab 1.0
 
 ([ADR 0016](adr/0016-feature-branches-mit-pr-pruefung.md),
-[ADR 0017](adr/0017-pull-requests-durch-claude.md)) Gilt seit `v1.0.0`.
+[ADR 0017](adr/0017-pull-requests-durch-claude.md),
+[ADR 0020](adr/0020-releases-durch-claude.md)) Gilt seit `v1.0.0`.
 Direkte Pushes auf `main` lehnt die Schutzregel ab. Die Schritte 3 bis 5
 erledigt Claude über `gh`, jeweils nach Freigabe.
 
@@ -121,7 +126,7 @@ erledigt Claude über `gh`, jeweils nach Freigabe.
 5. Ist er grün: Squash-Merge und Branch löschen
    (`gh pr merge --squash --delete-branch`), dann lokal
    `git switch main && git pull --prune`.
-6. Releases nur von `main` (siehe oben).
+6. Releases nur von `main` (siehe oben), ebenfalls durch Claude nach Freigabe.
 
 Laufen zwei Feature-Branches parallel, kollidieren ihre Einträge unter
 `[Unreleased]` im Changelog. Beim zweiten Merge beide Einträge behalten.
