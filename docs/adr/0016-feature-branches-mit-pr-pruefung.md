@@ -7,7 +7,7 @@
 ## Kontext
 
 Bis 1.0 entsteht alles direkt auf `main`. Ab der Veröffentlichung
-([Backlog 0005](../backlog/0005-github-page.md)) läuft die App für andere unter
+([Issue #8](https://github.com/justarick/interactive-maps/issues/8)) läuft die App für andere unter
 einer festen Adresse; ein fehlerhafter Stand auf `main` darf nicht
 veröffentlicht werden. Vorgeschlagen war ein zusätzlicher `test`-Branch: erst
 `feature → test`, bei grünen Tests `feature → main`.

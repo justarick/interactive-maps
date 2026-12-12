@@ -24,7 +24,7 @@ interface Props {
   /** Während ein Entwurf auf Bestätigung wartet, ist das Zeichnen gesperrt. */
   disabled: boolean;
   onDrawn: (draft: Draft) => void;
-  /** Leiste aufgeklappt (im Browser gemerkt, Backlog 0008). */
+  /** Leiste aufgeklappt (im Browser gemerkt, Issue #11). */
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
 }

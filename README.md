@@ -107,6 +107,6 @@ BSD-2-Clause, Apache-2.0, ISC).
 | [Entscheidungen (ADRs)](docs/adr/README.md) | Entwickler | Warum etwas so gelöst ist |
 | [Tests](docs/testing.md) | Entwickler | Befehle, Ablage und Regeln für Tests |
 | [Versionen und Releases](docs/releases.md) | Entwickler | Versionsnummern, Release-Ablauf, Arbeitsweise ab 1.0 |
-| [Backlog](docs/backlog/README.md) | Entwickler | Geplante Features, Epics und Ideen |
+| [Backlog](https://github.com/justarick/interactive-maps/issues) | Entwickler | Ideen und geplante Änderungen als GitHub Issues (ADR 0018) |
 | [Changelog](CHANGELOG.md) | alle | Änderungen pro Version |
 | [CLAUDE.md](CLAUDE.md) | KI-Assistenten | Konventionen und Fallstricke für die Arbeit am Code |

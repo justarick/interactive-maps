@@ -1,6 +1,6 @@
 # 0011 – Genau eine Ebene pro Objekt, UND-Sichtbarkeit
 
-- **Status:** akzeptiert (umgesetzt mit [Backlog 0007](../backlog/0007-eine-ebene-pro-objekt.md), Schema 4, Format 3)
+- **Status:** akzeptiert (umgesetzt mit [Issue #10](https://github.com/justarick/interactive-maps/issues/10), Schema 4, Format 3)
 - **Datum:** 2026-12-12
 - **Ersetzt:** [ADR 0004](0004-ebenen-mehrfachzugehoerigkeit.md) (Mehrfachzugehörigkeit und ODER-Sichtbarkeit; aktive Ebene, keine Standard-Ebene und mindestens eine Ebene pro Karte gelten weiter)
 

@@ -3,7 +3,7 @@ import { recordChange } from "./exportState";
 import type { Point } from "./types";
 
 /**
- * Schreibzugriffe für die Präsentation am Tisch (Backlog 0003). Alle wirken sofort, ohne
+ * Schreibzugriffe für die Präsentation am Tisch (Issue #6). Alle wirken sofort, ohne
  * Bearbeiten-Modus (Ausnahme von ADR 0006, siehe ADR 0013), und zählen als Änderung.
  */
 

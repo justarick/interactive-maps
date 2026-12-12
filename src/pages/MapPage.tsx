@@ -45,7 +45,7 @@ export function MapPage({ mapId }: { mapId: string }) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [query, setQuery] = useState("");
-  // Was eingeklappt ist, merkt sich der Browser für alle Karten (Backlog 0008).
+  // Was eingeklappt ist, merkt sich der Browser für alle Karten (Issue #11).
   const [sidebarPinned, setSidebarPinned] = useStoredFlag("sidebarPinned", true);
   const [panelPinned, setPanelPinned] = useStoredFlag("objectPanelPinned", true);
   const [objectToolbar, setObjectToolbar] = useStoredFlag("objectToolbarExpanded", true);

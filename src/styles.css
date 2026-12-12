@@ -137,7 +137,7 @@ button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
 .error { color: #e07a6a; margin: 0; }
 
-/* Kartenansicht (Backlog 0008): Die Karte füllt alles, Leisten liegen darüber. */
+/* Kartenansicht (Issue #11): Die Karte füllt alles, Leisten liegen darüber. */
 .map-page { position: relative; height: 100%; overflow: hidden; }
 .side-panel { position: absolute; top: 0; bottom: 0; display: flex; z-index: 1101; }
 .side-panel.left { left: 0; }
@@ -482,7 +482,7 @@ button.danger:hover:not(:disabled) { border-color: #e07a6a; }
 .transfer-numbers { display: flex; justify-content: space-between; gap: 1rem; margin: 0.4rem 0 0.6rem; }
 .transfer-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Präsentation (Backlog 0003) */
+/* Präsentation (Issue #6) */
 .presentation-toolbar { padding: 0.35rem; max-width: calc(100% - 1.6rem); }
 .presentation-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
 .presentation-buttons button { display: inline-grid; place-items: center; padding: 0.35rem 0.5rem; }

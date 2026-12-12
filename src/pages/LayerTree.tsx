@@ -23,7 +23,7 @@ type DropTarget = { id: string; position: "before" | "after" };
 
 /**
  * Seitenleisten-Baum: Ebenen → zugehörige Objekte (alphabetisch), jeweils mit Auge und Schalter
- * „für Spieler“ (Backlog 0003; wirkt sofort wie das Auge, ADR 0013).
+ * „für Spieler“ (Issue #6; wirkt sofort wie das Auge, ADR 0013).
  * Ebenen: umbenennen (Stift), löschen (Papierkorb), sortieren (Drag & Drop am Griff).
  * Objekte: per Drag & Drop am Griff in eine andere Ebene legen; wirkt sofort (ADR 0011).
  */

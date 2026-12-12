@@ -14,7 +14,7 @@ export function ImportDialogs({ transfer }: { transfer: Transfer }) {
   if (overlay) return <TransferOverlay state={overlay} />;
   if (pending) {
     const maps = pending.maps.length === 1 ? "1 Karte" : `${pending.maps.length} Karten`;
-    // Mehrere Geräte (Backlog 0005): Ein älterer Export würde neuere Arbeit überschreiben.
+    // Mehrere Geräte (Issue #8): Ein älterer Export würde neuere Arbeit überschreiben.
     const stand = state && deviceStandAt(state);
     const older = state !== undefined && isExportOlderThanDevice(pending.exportedAt, state);
     return (

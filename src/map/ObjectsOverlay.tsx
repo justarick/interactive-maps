@@ -33,7 +33,7 @@ interface Props {
 
 /**
  * Zeichnet alle sichtbaren Marker/Areas, einen offenen Entwurf und das Objekt in Bearbeitung.
- * Was die Spieler nicht sehen, erscheint blass (Backlog 0003).
+ * Was die Spieler nicht sehen, erscheint blass (Issue #6).
  */
 export function ObjectsOverlay(props: Props) {
   const { map, width, height, objects, layers, draft, selectedId, editing, onSelect } = props;

@@ -1,6 +1,6 @@
 # 0013 – Spieleransicht über BroadcastChannel, Spieler-Schalter ohne „Bearbeiten“
 
-- **Status:** akzeptiert (umgesetzt mit [Backlog 0003](../backlog/0003-spieler-ansicht.md))
+- **Status:** akzeptiert (umgesetzt mit [Issue #6](https://github.com/justarick/interactive-maps/issues/6))
 - **Datum:** 2026-12-12
 
 ## Kontext
@@ -17,7 +17,7 @@ nicht ([ADR 0001](0001-browser-app-mit-indexeddb.md)).
   beim Schließen). Die Fenster sprechen über `BroadcastChannel` miteinander.
   Die Daten liest die Spieleransicht aus derselben IndexedDB. Sie meldet
   ihren Zustand zurück, damit der Spielleiter sieht, was gezeigt wird.
-- Der Spielleiter **schickt** Karte und Ausschnitt per „Zeigen“ (seit Backlog 0008 „Hierhin springen“). Die
+- Der Spielleiter **schickt** Karte und Ausschnitt per „Zeigen“ (seit [Issue #11](https://github.com/justarick/interactive-maps/issues/11) „Hierhin springen“). Die
   Spieleransicht folgt nicht laufend. Übertragen wird der sichtbare
   Ausschnitt (Bounds), nicht die Zoomstufe.
 - Ebenen und Objekte haben einen Schalter „für Spieler“, Standard verborgen.
