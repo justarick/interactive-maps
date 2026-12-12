@@ -6,6 +6,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-12
+
 ### Hinzugefügt
 
 - Die Übersicht zeigt die App-Version an.
