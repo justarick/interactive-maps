@@ -1,6 +1,6 @@
 # 0007 – Export als ZIP mit Notizen als Markdown-Dateien
 
-- **Status:** teilweise ersetzt durch [0010](0010-datensicherung-als-prozess.md) (Export pro Karte und Kollisionsbehandlung entfallen; Format und zweiphasiger Import gelten weiter)
+- **Status:** teilweise ersetzt durch [0010](0010-datensicherung-als-prozess.md) (Export pro Karte und Kollisionsbehandlung entfallen; Format und zweiphasiger Import gelten weiter); teilweise ersetzt durch [0012](0012-formatstabilitaet-ab-1-0.md) (ältere Formate vor 1.0) und [0015](0015-kurzbeschreibung-statt-notizen.md) (Notizen als `.md`-Dateien)
 - **Datum:** 2026-12-12
 
 ## Kontext

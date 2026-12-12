@@ -1,0 +1,39 @@
+# 0013 – Spieler-Ansicht über BroadcastChannel, Spieler-Schalter ohne „Bearbeiten“
+
+- **Status:** akzeptiert (umgesetzt mit [Backlog 0003](../backlog/0003-spieler-ansicht.md))
+- **Datum:** 2026-12-12
+
+## Kontext
+
+Der Spielleiter zeigt Karten auf einem zweiten Bildschirm am physischen Tisch
+([Vision](../vision.md)). Er will vorbereiten, ohne dass die Spieler
+zusehen, und während der Sitzung live Orte aufdecken. Einen Server gibt es
+nicht ([ADR 0001](0001-browser-app-mit-indexeddb.md)).
+
+## Entscheidung
+
+- Die Spieler-Ansicht ist ein **zweiter Tab derselben App**. Die Tabs
+  sprechen über `BroadcastChannel` miteinander. Die Daten liest die
+  Spieler-Ansicht aus derselben IndexedDB.
+- Der Spielleiter **schickt** Karte und Ausschnitt per „Zeigen“. Die
+  Spieler-Ansicht folgt nicht laufend. Übertragen wird der sichtbare
+  Ausschnitt (Bounds), nicht die Zoomstufe.
+- Ebenen und Objekte haben einen Schalter „für Spieler“, Standard verborgen.
+  Sichtbar ist ein Objekt, wenn Ebene UND Objekt freigegeben sind, unabhängig
+  von den Augen des Spielleiters.
+- **Ausnahme von [ADR 0006](0006-bearbeiten-modus-speichern-abbrechen.md):**
+  Die Schalter „für Spieler“, „Alles zeigen“ / „Alles verdecken“ wirken sofort
+  ohne „Bearbeiten“, wie die Augen. Sie sind Steuerung am Tisch, keine
+  Bearbeitung von Inhalten. „Alles zeigen“ fragt vorher nach.
+- Die Gruppenposition ist ein Feld an der Karte, gesetzt über
+  „Gruppe versetzen“ plus Klick (expliziter Start nach ADR 0006).
+
+## Folgen
+
+- Kein Server, funktioniert in jedem Browser, auch auf der GitHub Page.
+- Beide Tabs müssen im selben Browser auf demselben Origin laufen.
+- „Standard verborgen“ verhindert versehentliche Spoiler, kostet aber vor der
+  ersten Sitzung Klicks. Dafür gibt es „Alles zeigen“.
+- Verworfen: Spiegelung der Spielleiter-Ansicht (Geheimes müsste vor jedem
+  Zeigen ausgeblendet werden) und laufendes Mitführen des Ausschnitts
+  (unbeobachtetes Vorbereiten wäre unmöglich).

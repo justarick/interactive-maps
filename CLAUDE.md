@@ -4,6 +4,7 @@ Lokale Browser-App (kein Server) für Pen-&-Paper-Karten. Alle Daten liegen in I
 
 ## Dokumentation
 
+- `docs/vision.md`: Kernsatz, Bloat-Filter und Nicht-Ziele. Jede neue Idee und jedes Feature daran prüfen; Nicht-Ziele nicht vorschlagen.
 - `docs/SPEC.md`: vor jeder Änderung an Verhalten oder Oberfläche lesen. Fachliche Abweichungen dort nachtragen.
 - `docs/architecture.md`: vor Änderungen am Datenfluss, an `MapPage` oder an Leaflet-Komponenten lesen.
 - `docs/adr/`: vor dem Umstoßen einer bestehenden Entscheidung lesen. Für neue Entscheidungen einen neuen ADR mit der nächsten Nummer anlegen und in `docs/adr/README.md` eintragen.
@@ -37,4 +38,4 @@ Nach jeder Änderung `npm run typecheck`, `npm run test:run` und `npm run test:e
 - Fehler zuerst mit einem Test nachstellen, der rot wird, dann beheben.
 - Neue Logik in `src/domain/` bekommt Unit-Tests, neue Schreibfunktionen in `src/data/` Integrationstests, neue sichtbare Abläufe einen E2E-Test in `e2e/`.
 - Neue Symbol-Buttons und Dialoge bekommen ein `aria-label`: Die E2E-Tests finden Elemente über Rolle und Beschriftung.
-- `e2e/fixtures/export-v1.zip` nie ersetzen oder neu erzeugen: Er stellt sicher, dass alte Exporte importierbar bleiben.
+- Vor 1.0 bleiben alte Exporte nicht importierbar (ADR 0012): Bei einem Formatwechsel `FORMAT_VERSION` erhöhen, alte Formate mit klarer Meldung ablehnen, `e2e/fixtures/export-v1.zip` samt Tests entfernen. Ab 1.0 den dann angelegten Fixture-Export nie ersetzen oder neu erzeugen: Er stellt sicher, dass alte Exporte importierbar bleiben.

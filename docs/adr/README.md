@@ -10,13 +10,18 @@ sich eine Entscheidung, entsteht ein neuer ADR, und der alte wird auf
 | [0001](0001-browser-app-mit-indexeddb.md) | Reine Browser-App mit IndexedDB statt lokalem Server | akzeptiert |
 | [0002](0002-fester-port-4711.md) | Fester Port 4711 für Entwicklung und Betrieb | akzeptiert |
 | [0003](0003-normierte-koordinaten-crs-simple.md) | Leaflet mit `CRS.Simple` und normierten Koordinaten | akzeptiert |
-| [0004](0004-ebenen-mehrfachzugehoerigkeit.md) | Objekte auf mehreren Ebenen, ODER-Sichtbarkeit, keine Standard-Ebene | akzeptiert |
-| [0005](0005-notiz-links-als-id.md) | Notiz-Links als `[[ID\|Name]]` | akzeptiert |
+| [0004](0004-ebenen-mehrfachzugehoerigkeit.md) | Objekte auf mehreren Ebenen, ODER-Sichtbarkeit, keine Standard-Ebene | ersetzt durch 0011 |
+| [0005](0005-notiz-links-als-id.md) | Notiz-Links als `[[ID\|Name]]` | ersetzt durch 0015 |
 | [0006](0006-bearbeiten-modus-speichern-abbrechen.md) | Gemeinsamer Bearbeiten-Modus mit Speichern/Abbrechen statt Autosave | akzeptiert |
-| [0007](0007-export-als-zip-mit-markdown.md) | Export als ZIP mit Notizen als Markdown-Dateien | teilweise ersetzt durch 0010 |
+| [0007](0007-export-als-zip-mit-markdown.md) | Export als ZIP mit Notizen als Markdown-Dateien | teilweise ersetzt durch 0010, 0012, 0015 |
 | [0008](0008-klick-auf-marker-waehlt-aus.md) | Klick auf einen Marker wählt aus, auch bei verlinkter Karte | akzeptiert |
 | [0009](0009-teststrategie.md) | Teststrategie: Vitest für Logik und Daten, Playwright für Abläufe | akzeptiert |
 | [0010](0010-datensicherung-als-prozess.md) | Datensicherung als Prozess statt neuer Speichertechnik | akzeptiert |
+| [0011](0011-genau-eine-ebene-pro-objekt.md) | Genau eine Ebene pro Objekt, UND-Sichtbarkeit | akzeptiert, Umsetzung offen |
+| [0012](0012-formatstabilitaet-ab-1-0.md) | Formatstabilität erst ab 1.0 | akzeptiert |
+| [0013](0013-spieler-ansicht.md) | Spieler-Ansicht über BroadcastChannel, Spieler-Schalter ohne „Bearbeiten“ | akzeptiert, Umsetzung offen |
+| [0014](0014-github-pages-mit-hash-router.md) | Auslieferung über GitHub Pages mit Hash-Router | akzeptiert, Umsetzung offen |
+| [0015](0015-kurzbeschreibung-statt-notizen.md) | Kurzbeschreibung statt Markdown-Notizen mit Links | akzeptiert, Umsetzung offen |
 
 ## Vorlage
 

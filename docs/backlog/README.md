@@ -8,8 +8,16 @@ Datei pro Eintrag, damit jede Idee bis zur Spezifikation reifen kann.
 | Nr. | Titel | Art | Status |
 |---|---|---|---|
 | [0001](0001-datensicherung-als-prozess.md) | Datensicherung als Prozess | Feature | Umgesetzt (0.3.0) |
-| [0002](0002-wiki.md) | Wiki statt Notizen | Epic | Idee |
-| [0003](0003-spieler-ansicht.md) | Spieler-Ansicht in zweitem Tab | Epic | Idee |
+| [0002](0002-wiki.md) | Wiki statt Notizen | Epic | Verworfen |
+| [0003](0003-spieler-ansicht.md) | Präsentation am Tisch | Epic | Geplant (1.0.0) |
+| [0004](0004-kurzbeschreibung.md) | Notizen werden Kurzbeschreibung | Feature | Geplant (1.0.0) |
+| [0005](0005-github-page.md) | Veröffentlichung als GitHub Page | Epic | Geplant (1.0.0) |
+| [0006](0006-kampagnen-recap.md) | Kampagnen-Recap | Epic | Idee |
+| [0007](0007-eine-ebene-pro-objekt.md) | Genau eine Ebene pro Objekt | Feature | Geplant (1.0.0) |
+
+Reihenfolge bis 1.0: 0004 → 0007 → 0003 → 0005. Vor jeder neuen Idee den
+Bloat-Filter und die Nicht-Ziele in [`docs/vision.md`](../vision.md) prüfen:
+Nicht-Ziele bekommen keinen Eintrag.
 
 ## Arten
 
@@ -29,8 +37,8 @@ Datei pro Eintrag, damit jede Idee bis zur Spezifikation reifen kann.
 
 ## Ablauf
 
-1. Neue Idee: Datei mit der nächsten Nummer anlegen, Status *Idee*, in die
-   Tabelle oben eintragen.
+1. Neue Idee: gegen [`docs/vision.md`](../vision.md) prüfen, dann Datei mit
+   der nächsten Nummer anlegen, Status *Idee*, in die Tabelle oben eintragen.
 2. Durchdenken (z. B. im Gespräch), Ergebnis in der Datei festhalten, Status
    *Geplant*.
 3. Umsetzen: Status *In Arbeit*; den Abschnitt „Stand“ bei jeder Unterbrechung

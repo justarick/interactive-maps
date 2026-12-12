@@ -1,6 +1,6 @@
 # 0004 – Objekte auf mehreren Ebenen, ODER-Sichtbarkeit, keine Standard-Ebene
 
-- **Status:** akzeptiert
+- **Status:** ersetzt durch [0011](0011-genau-eine-ebene-pro-objekt.md) (gilt im Code, bis Backlog 0007 umgesetzt ist)
 - **Datum:** 2026-12-12
 
 ## Kontext
