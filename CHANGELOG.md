@@ -6,6 +6,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-12
+
 ### Hinzugefügt
 
 - Willkommens-Dialog beim Start der Arbeit: erklärt, dass die Daten nur im
