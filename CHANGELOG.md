@@ -6,6 +6,10 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+### Geändert
+
+- Releases führt Claude nach Freigabe durch (ADR 0020).
+
 ## [1.1.0] - 2026-12-12
 
 ### Hinzugefügt
