@@ -50,9 +50,11 @@ Vor jedem Commit: `npm run typecheck`, `npm run test:run`, `npm run test:e2e`.
 
 - **Neues Schema (`db.version(n)`):** Integrationstest, der eine Datenbank im
   alten Schema anlegt, die App-Datenbank öffnet und das migrierte Ergebnis prüft.
-- **Neues Export-Format (`FORMAT_VERSION`):** Vor 1.0 werden ältere
-  Formate abgelehnt ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)); ein
-  Unit-Test prüft die Meldung. E2E-Tests erzeugen ihre Exporte selbst mit
+- **Neues Export-Format (`FORMAT_VERSION`):** Ältere 1.x-Formate werden beim
+  Import umgewandelt (`upgradeMapFile`), Formate von vor 1.0 abgelehnt
+  ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)). Ein Integrationstest in
+  `src/data/transfer.test.ts` baut einen Export im alten Format nach und prüft
+  die Umwandlung; ein weiterer prüft die Meldung bei zu alten Formaten. E2E-Tests erzeugen ihre Exporte selbst mit
   „Daten exportieren“. Der dauerhafte Beispiel-Export im Format von 1.0 ist
   `e2e/fixtures/export-format-4.zip`; `e2e/fixture-export.spec.ts` prüft, dass er
   sich vollständig importieren lässt. Er wurde einmalig mit der echten App

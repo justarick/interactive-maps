@@ -13,7 +13,7 @@ bedient wird, steht im **[Benutzerhandbuch](docs/benutzerhandbuch.md)**.
 ## Was die App kann
 
 - Karten aus eigenen Bildern anlegen, nach Welten sortiert.
-- Marker und Areas (Polygon, Rechteck, Kreis) auf Ebenen setzen, jeweils mit
+- Marker und Regionen (Polygon, Rechteck, Kreis) auf Ebenen setzen, jeweils mit
   Name, Symbol, Farbe und einer kurzen Beschreibung nur für dich.
 - Eine **Spieleransicht** in einem eigenen Fenster für den zweiten Bildschirm:
   Karte und Ausschnitt hinüberschicken, abdunkeln, Ebenen und Orte gezielt

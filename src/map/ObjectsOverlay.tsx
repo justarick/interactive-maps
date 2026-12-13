@@ -5,17 +5,17 @@ import {
   DEFAULT_COLOR,
   DEFAULT_FILL_OPACITY,
   DEFAULT_ICON,
-  type AreaShape,
   type Layer,
   type MapObject,
   type Point,
+  type RegionShape,
 } from "../data/types";
 import { isObjectVisible } from "../domain/layers";
 import { isVisibleToPlayers } from "../domain/presentation";
 import {
   applyRingEdit,
-  areaNeighbors,
   neighborsWithVertex,
+  regionNeighbors,
   replaceVertex,
   sharedVertices,
   type Neighbor,
@@ -23,9 +23,9 @@ import {
 import { fromLatLng, toLatLng } from "./coords";
 import { editedLayerToShape, shapeToLayer, SNAP_DISTANCE } from "./geometry";
 import { markerIcon } from "./markerIcon";
-import { areaStyle, createObjectLayer } from "./objectLayer";
+import { regionStyle, createObjectLayer } from "./objectLayer";
 
-export type GeometryChange = { position: Point } | { shape: AreaShape; neighbors?: NeighborShapes };
+export type GeometryChange = { position: Point } | { shape: RegionShape; neighbors?: NeighborShapes };
 
 interface Props {
   map: L.Map;
@@ -49,7 +49,7 @@ interface Props {
 type SnapTargets = Map<string, L.Polygon>;
 
 /**
- * Zeichnet alle sichtbaren Marker/Areas, einen offenen Entwurf und das Objekt in Bearbeitung.
+ * Zeichnet alle sichtbaren Marker/Regionen, einen offenen Entwurf und das Objekt in Bearbeitung.
  * Was die Spieler nicht sehen, erscheint blass (Issue #6).
  */
 export function ObjectsOverlay(props: Props) {
@@ -68,15 +68,15 @@ export function ObjectsOverlay(props: Props) {
     const select = (id: string) => () => !editingId && onSelect(id);
 
     const visible = objects.filter((o) => o.id !== editingId && isObjectVisible(o, layersById));
-    // Areas zuerst, damit Marker darüber liegen.
-    const ordered = [...visible.filter((o) => o.kind === "area"), ...visible.filter((o) => o.kind === "marker")];
+    // Regionen zuerst, damit Marker darüber liegen.
+    const ordered = [...visible.filter((o) => o.kind === "region"), ...visible.filter((o) => o.kind === "marker")];
     for (const obj of ordered) {
       const layer = createObjectLayer(obj, width, height, {
         selected: obj.id === selectedId,
         hiddenFromPlayers: !isVisibleToPlayers(obj, layersById),
       });
       // Geoman läuft im Opt-in-Modus: Nur ausdrücklich freigegebene Layer sind Einrast-Ziele.
-      if (obj.kind === "area" && obj.shape.type === "polygon" && obj.layerId === snapLayerId && layer instanceof L.Polygon) {
+      if (obj.kind === "region" && obj.shape.type === "polygon" && obj.layerId === snapLayerId && layer instanceof L.Polygon) {
         layer.options.snapIgnore = snapExcluded.current.has(obj.id);
         targets.set(obj.id, layer);
       }
@@ -110,7 +110,7 @@ export function ObjectsOverlay(props: Props) {
 
   if (!editing) return null;
   const layersById = new Map(layers.map((l) => [l.id, l]));
-  const neighbors = areaNeighbors(objects, editing.layerId, editing.id, (o) => isObjectVisible(o, layersById));
+  const neighbors = regionNeighbors(objects, editing.layerId, editing.id, (o) => isObjectVisible(o, layersById));
   return (
     <EditableObject
       {...props}
@@ -135,7 +135,7 @@ type VertexEvent = L.LeafletEvent & { indexPath?: number[] };
 const vertexIndex = (e: VertexEvent) => e.indexPath?.[e.indexPath.length - 1] ?? -1;
 
 /**
- * Das Objekt in Bearbeitung: Marker per Drag verschiebbar, Areas mit Geoman-Eckpunkten.
+ * Das Objekt in Bearbeitung: Marker per Drag verschiebbar, Regionen mit Geoman-Eckpunkten.
  * Der Layer wird nur beim Start der Bearbeitung erzeugt, damit das Ziehen nicht unterbrochen wird;
  * Darstellungsänderungen (Farbe, Icon …) werden auf den bestehenden Layer angewendet.
  *
@@ -161,7 +161,7 @@ function EditableObject({
   // nachgeführt, weil Geoman mehrere Ereignisse schickt, bevor React neu rendert.
   const neighborsRef = useRef(neighbors);
   neighborsRef.current = neighbors;
-  const ringRef = useRef<Point[]>(editing.kind === "area" && editing.shape.type === "polygon" ? editing.shape.points : []);
+  const ringRef = useRef<Point[]>(editing.kind === "region" && editing.shape.type === "polygon" ? editing.shape.points : []);
   const snappingRef = useRef(snapping);
   snappingRef.current = snapping;
   const markSharedRef = useRef(() => {});
@@ -188,7 +188,7 @@ function EditableObject({
 
     const type = obj.shape.type;
     const path = shapeToLayer(obj.shape, width, height, {
-      ...areaStyle(obj, true),
+      ...regionStyle(obj, true),
       pmIgnore: false,
     });
     path.addTo(map);
@@ -299,8 +299,8 @@ function EditableObject({
     if (!layer) return;
     if (editing.kind === "marker" && layer instanceof L.Marker) {
       layer.setIcon(markerIcon(editing.color, editing.icon, { selected: true }));
-    } else if (editing.kind === "area" && layer instanceof L.Path) {
-      layer.setStyle(areaStyle(editing, true));
+    } else if (editing.kind === "region" && layer instanceof L.Path) {
+      layer.setStyle(regionStyle(editing, true));
     }
   }, [editing]);
 

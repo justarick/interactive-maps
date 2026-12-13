@@ -8,6 +8,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ### Geändert
 
+- **Areas heißen jetzt Regionen**, in der Oberfläche, in der Doku und in den
+  gespeicherten Daten (ADR 0021). Datenbank-Schema 7 wandelt vorhandene Areas
+  um. Das Export-Format steigt auf 5; Exporte von 1.0 und 1.1 (Format 4) lassen
+  sich weiter importieren und werden dabei umgewandelt. Exporte im Format 5
+  lassen sich in 1.0 und 1.1 nicht importieren.
 - Releases führt Claude nach Freigabe durch (ADR 0020).
 
 ## [1.1.0] - 2026-12-12

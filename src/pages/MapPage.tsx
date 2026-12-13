@@ -6,7 +6,7 @@ import { createObject, deleteObject, DEFAULT_NAMES, saveObject, type Draft, type
 import { useImageUrl } from "../data/useBlobUrl";
 import type { MapObject } from "../data/types";
 import { isObjectVisible, sortLayers } from "../domain/layers";
-import { areaNeighbors, isDegenerate, linkNewRing } from "../domain/sharedBorders";
+import { isDegenerate, linkNewRing, regionNeighbors } from "../domain/sharedBorders";
 import { search, type SearchHit } from "../domain/search";
 import { suggestName } from "../domain/naming";
 import { DrawToolbar } from "../map/DrawToolbar";
@@ -43,7 +43,7 @@ export function MapPage({ mapId }: { mapId: string }) {
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editing, setEditingState] = useState<MapObject | null>(null);
-  // Nachbar-Areas, deren gemeinsame Grenzen beim Bearbeiten mitgeändert wurden (Issue #12).
+  // Nachbar-Regionen, deren gemeinsame Grenzen beim Bearbeiten mitgeändert wurden (Issue #12).
   const [neighborEdits, setNeighborEdits] = useState<NeighborShapes>(NO_NEIGHBORS);
   /** Bearbeitung starten oder beenden; mitgeänderte Nachbarn gehören zur Bearbeitung. */
   const setEditing = useCallback((obj: MapObject | null) => {
@@ -73,7 +73,7 @@ export function MapPage({ mapId }: { mapId: string }) {
       Object.keys(neighborEdits).length === 0
         ? storedObjects
         : storedObjects.flatMap((o) => {
-            const points = o.kind === "area" ? neighborEdits[o.id] : undefined;
+            const points = o.kind === "region" ? neighborEdits[o.id] : undefined;
             if (!points) return [o];
             if (isDegenerate(points)) return [];
             return [{ ...o, shape: { type: "polygon" as const, points } }];
@@ -318,13 +318,13 @@ export function MapPage({ mapId }: { mapId: string }) {
             // Eingerastete Ecken mit den sichtbaren Polygonen der gewählten Ebene verbinden (Issue #12).
             let finalDraft = draft;
             let neighbors: NeighborShapes = {};
-            if (snapping && draft.kind === "area" && draft.shape.type === "polygon") {
+            if (snapping && draft.kind === "region" && draft.shape.type === "polygon") {
               const byId = new Map((layers ?? []).map((l) => [l.id, l]));
               const linked = linkNewRing(
                 draft.shape.points,
-                areaNeighbors(storedObjects, layerId, null, (o) => isObjectVisible(o, byId)),
+                regionNeighbors(storedObjects, layerId, null, (o) => isObjectVisible(o, byId)),
               );
-              finalDraft = { kind: "area", shape: { type: "polygon", points: linked.points } };
+              finalDraft = { kind: "region", shape: { type: "polygon", points: linked.points } };
               neighbors = linked.neighbors;
             }
             const obj = await createObject(map.id, finalDraft, name, layerId, neighbors);
@@ -347,7 +347,7 @@ export function MapPage({ mapId }: { mapId: string }) {
           }}
         >
           <p>
-            {confirmDelete.kind === "marker" ? "Der Marker" : "Die Area"} wird endgültig gelöscht.
+            {confirmDelete.kind === "marker" ? "Der Marker" : "Die Region"} wird endgültig gelöscht.
           </p>
         </ConfirmDialog>
       )}

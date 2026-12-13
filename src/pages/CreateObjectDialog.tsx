@@ -37,8 +37,8 @@ export function CreateObjectDialog(props: Props) {
 
   return (
     <div className="modal-backdrop" onKeyDown={(e) => e.key === "Escape" && onCancel()}>
-      <form className="modal" onSubmit={submit} role="dialog" aria-label={kind === "marker" ? "Neuer Marker" : "Neue Area"}>
-        <h2>{kind === "marker" ? "Neuer Marker" : "Neue Area"}</h2>
+      <form className="modal" onSubmit={submit} role="dialog" aria-label={kind === "marker" ? "Neuer Marker" : "Neue Region"}>
+        <h2>{kind === "marker" ? "Neuer Marker" : "Neue Region"}</h2>
         <label>
           Name
           <input

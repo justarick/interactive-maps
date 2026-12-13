@@ -52,7 +52,7 @@ function ReadView({ object, layers, maps, onStartEdit, onDelete, onClose }: Prop
       </header>
 
       <div className="panel-meta">
-        <span className="muted">{object.kind === "marker" ? "Marker" : "Area"}</span>
+        <span className="muted">{object.kind === "marker" ? "Marker" : "Region"}</span>
         {objLayer && <span className="tag">{objLayer.name}</span>}
       </div>
 
@@ -118,7 +118,7 @@ function EditView({
   return (
     <>
       <header className="panel-header">
-        <h2>{editing.kind === "marker" ? "Marker bearbeiten" : "Area bearbeiten"}</h2>
+        <h2>{editing.kind === "marker" ? "Marker bearbeiten" : "Region bearbeiten"}</h2>
       </header>
 
       <div className="panel-body form">

@@ -18,7 +18,7 @@ export function PlayerObjectsOverlay({ map, width, height, objects, layers }: Pr
     const layersById = new Map(layers.map((l) => [l.id, l]));
     const shown = objects.filter((o) => isVisibleToPlayers(o, layersById));
     const group = L.layerGroup();
-    for (const obj of [...shown.filter((o) => o.kind === "area"), ...shown.filter((o) => o.kind === "marker")]) {
+    for (const obj of [...shown.filter((o) => o.kind === "region"), ...shown.filter((o) => o.kind === "marker")]) {
       group.addLayer(createObjectLayer(obj, width, height, { presentation: true }));
     }
     group.addTo(map);

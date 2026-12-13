@@ -40,16 +40,16 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
   - **Verschieben nach Ebene X**: alle Objekte der Ebene kommen auf X.
   - Dialog zeigt Anzahl und eine **einklappbare Liste** der betroffenen Objekte.
 
-## Marker & Areas
+## Marker & Regionen
 
 - Gehören zu **genau einer** Ebene (ADR 0011). Im Objekt-Panel und beim Anlegen wählt eine Auswahlliste „Ebene“ sie aus.
 - Sichtbarkeit: sichtbar, wenn die Ebene sichtbar ist **und** das eigene Auge an ist (UND). Sichtbarkeitszustand wird gespeichert.
 - Standardfarbe grau, pro Objekt änderbar.
 - **Marker**: Icon aus mitgebündeltem Offline-Icon-Set (Icon-Picker), Name erscheint beim Hover. Optional „verlinkte Karte“ – Klick öffnet diese Karte.
-- **Areas**: Polygon; Rechteck und Kreis als Abkürzung. Rechtecke werden als Polygon gespeichert (ADR 0019). Füllfarbe, Deckkraft, optionales Namenslabel auf der Karte.
-- **Anlegen**: Marker platzieren bzw. Polygon schließen → Dialog mit Pflicht-Name und Auswahlliste „Ebene“ (vorausgewählt: aktive Ebene). Namensvorschlag „Marker“ / „Area“, bei Vorhandensein „Marker 2“, „Marker 3“ … (nächste freie Zahl pro Karte). „Abbrechen“ verwirft das Objekt.
+- **Regionen**: Polygon; Rechteck und Kreis als Abkürzung. Rechtecke werden als Polygon gespeichert (ADR 0019). Füllfarbe, Deckkraft, optionales Namenslabel auf der Karte.
+- **Anlegen**: Marker platzieren bzw. Polygon schließen → Dialog mit Pflicht-Name und Auswahlliste „Ebene“ (vorausgewählt: aktive Ebene). Namensvorschlag „Marker“ / „Region“, bei Vorhandensein „Marker 2“, „Marker 3“ … (nächste freie Zahl pro Karte). „Abbrechen“ verwirft das Objekt.
 - Namen dürfen doppelt vorkommen; bei Duplikat auf derselben Karte nur Hinweis.
-- Verschieben (Marker) und Eckpunkte bearbeiten (Areas) nur im expliziten Bearbeiten-Modus.
+- Verschieben (Marker) und Eckpunkte bearbeiten (Regionen) nur im expliziten Bearbeiten-Modus.
 - Löschen mit Bestätigung.
 - Kein Undo/Redo in v1.
 
@@ -59,14 +59,14 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 - Ecken zweier Polygone **derselben Ebene** sind gemeinsam, wenn ihre Koordinaten gleich sind. Kreise und Marker teilen keine Ecken und sind keine Einrast-Ziele.
 - **Einrasten:** Beim Zeichnen und im Bearbeiten-Modus rastet ein Punkt im Abstand von 10 px (Bildschirm) an Ecken und Kanten **sichtbarer** Polygone derselben Ebene ein (beim Zeichnen: der aktiven Ebene). Rastet ein Punkt auf einer Kante ein, bekommt der Nachbar dort eine Ecke. Gilt beim Anlegen nur, wenn die gewählte Ebene die der Nachbarn ist.
-- **Bearbeiten** weiter über „Bearbeiten“ einer Area:
+- **Bearbeiten** weiter über „Bearbeiten“ einer Region:
   - Eine gezogene gemeinsame Ecke zieht die Nachbarn mit, auch ausgeblendete.
   - Ein neuer Punkt auf einer gemeinsamen Kante (beide Enden gemeinsam und beim Nachbarn nebeneinander) entsteht auch beim Nachbarn.
-  - Eine gemeinsame Ecke löschen entfernt sie auch in allen Nachbarn, auch in ausgeblendeten. Ein Nachbar, der dabei unter drei Ecken fällt, verschwindet und wird beim Speichern gelöscht. Die bearbeitete Area selbst behält mindestens drei Ecken (löschen über „Löschen“).
+  - Eine gemeinsame Ecke löschen entfernt sie auch in allen Nachbarn, auch in ausgeblendeten. Ein Nachbar, der dabei unter drei Ecken fällt, verschwindet und wird beim Speichern gelöscht. Die bearbeitete Region selbst behält mindestens drei Ecken (löschen über „Löschen“).
   - Gemeinsame Ecken erscheinen gefüllt, einzelne als Ring.
-  - Speichern speichert alle betroffenen Areas in einem Schritt, Abbrechen setzt alle zurück; die Warnung bei ungespeicherten Änderungen gilt für alle.
-- **Schalter „Einrasten“** in der Objektleiste (Magnet, Tooltip „Einrasten an“ / „Einrasten aus“, `aria-pressed`): anfangs an, vom Browser gemerkt (localStorage), für alle Karten gleich; kein Export, keine Änderung. Auch während einer Bearbeitung schaltbar. **Aus:** nichts rastet ein, eine gezogene gemeinsame Ecke löst sich und wandert allein, eine gelöschte verschwindet nur in der bearbeiteten Area.
-- Wechselt eine Area die Ebene, ist sie dort nicht mehr gekoppelt; die Koordinaten bleiben.
+  - Speichern speichert alle betroffenen Regionen in einem Schritt, Abbrechen setzt alle zurück; die Warnung bei ungespeicherten Änderungen gilt für alle.
+- **Schalter „Einrasten“** in der Objektleiste (Magnet, Tooltip „Einrasten an“ / „Einrasten aus“, `aria-pressed`): anfangs an, vom Browser gemerkt (localStorage), für alle Karten gleich; kein Export, keine Änderung. Auch während einer Bearbeitung schaltbar. **Aus:** nichts rastet ein, eine gezogene gemeinsame Ecke löst sich und wandert allein, eine gelöschte verschwindet nur in der bearbeiteten Region.
+- Wechselt eine Region die Ebene, ist sie dort nicht mehr gekoppelt; die Koordinaten bleiben.
 - Vorhandene Lücken bleiben; nichts wird automatisch zusammengefügt. Die Spieleransicht ändert sich nicht.
 
 ## Aufbau der Kartenansicht
@@ -84,13 +84,13 @@ Schmale lokale WebApp zur Verwaltung von Karten für Pen-&-Paper-Spielwelten.
 
 - Alle Knöpfe der Kartenansicht außerhalb von Dialogen und der Fußzeile des Objekt-Panels zeigen nur ein Lucide-Symbol, die Bezeichnung steht im Tooltip (z. B. „Karte bearbeiten“: Stift). Knöpfe in Dialogen und „Bearbeiten“ / „Löschen“ / „Speichern“ / „Abbrechen“ im Panel bleiben Text.
 
-- Baum: Ebenen → zugehörige Marker/Areas, jeweils mit Augen-Icon und Schalter „für Spieler“.
+- Baum: Ebenen → zugehörige Marker/Regionen, jeweils mit Augen-Icon und Schalter „für Spieler“.
 - Jedes Objekt erscheint genau einmal, unter seiner Ebene; innerhalb einer Ebene alphabetisch sortiert.
 - Objekte lassen sich am Griff (Lucide GripVertical) per Drag & Drop auf eine andere Ebene ziehen (Ziel: Ebenenzeile oder deren Objektbereich, beim Darüberziehen hervorgehoben). Das wirkt sofort, ohne „Bearbeiten“, und zählt als Änderung. Solange ein Objekt bearbeitet wird, ist es gesperrt.
 
 ## Kurzbeschreibung
 
-- Jedes Marker/Area-Objekt hat eine Kurzbeschreibung: Klartext, Zeilenumbrüche erlaubt, kein Markdown, keine Längengrenze (ADR 0015).
+- Jedes Marker/Region-Objekt hat eine Kurzbeschreibung: Klartext, Zeilenumbrüche erlaubt, kein Markdown, keine Längengrenze (ADR 0015).
 - Nur für den Spielleiter. Sie erscheint nur im Objekt-Panel; der Hover auf der Karte zeigt nur den Namen.
 - Ein gemeinsamer Bearbeiten-Modus für Eigenschaften, Geometrie und Kurzbeschreibung (mehrzeiliges Textfeld). „Speichern“/„Abbrechen“ gelten für alles; kein Autosave. Werden ungespeicherte Änderungen verworfen (Abbrechen, Wegnavigieren, Tab schließen), fragt die App nach.
 - Keine Links zwischen Objekten, keine Rückverweise. Ausführliches Wissen liegt in Obsidian ([Vision](vision.md)).
@@ -106,7 +106,7 @@ Spieleransicht für einen zweiten Bildschirm ([Issue #6](https://github.com/just
 - **Hierhin springen** schickt Karte und sichtbaren Ausschnitt des ganzen Kartenfensters (als normiertes Rechteck, auch was unter den Leisten liegt), **Abdunkeln** den dunklen Bildschirm. Ein Kartenwechsel beim Spielleiter ändert die Spieleransicht erst mit „Hierhin springen“.
 - **Für Spieler:** Ebenen und Objekte haben einen eigenen Schalter (Personengruppe neben dem Auge, aus = blass und durchgestrichen; im Objekt-Panel im Lesemodus als „Für Spieler sichtbar“). Neue Ebenen und Objekte sind verborgen. Ein Objekt sehen die Spieler, wenn Ebene **und** Objekt freigegeben sind, unabhängig von den Augen. Die Schalter wirken sofort, ohne „Bearbeiten“ (Ausnahme von ADR 0006), auch in einer offenen Spieleransicht.
 - **Alles zeigen** (mit Rückfrage) / **Alles verdecken** (ohne) setzen die Schalter aller Ebenen und Objekte der Karte.
-- Auf der Karte des Spielleiters erscheinen Objekte, die die Spieler nicht sehen, blass, Areas mit gestrichelter Kontur.
+- Auf der Karte des Spielleiters erscheinen Objekte, die die Spieler nicht sehen, blass, Regionen mit gestrichelter Kontur.
 - **Beschriftungen** in der Spieleransicht: nur das dauerhafte Namenslabel („Namen auf der Karte anzeigen“), kein Hover, keine Klicks.
 - **Gruppenposition:** eine pro Karte, optional, kein Objekt. „Gruppe versetzen“, dann Klick auf die Karte (Esc bricht ab); „Gruppe entfernen“ nimmt sie weg. Festes Symbol, immer für Spieler sichtbar.
 
@@ -116,8 +116,8 @@ Spieleransicht für einen zweiten Bildschirm ([Issue #6](https://github.com/just
 
 ## Export / Import
 
-- **Alles oder nichts:** „Daten exportieren“ lädt eine **ZIP mit allen Daten** herunter, Name `interactive-maps-export-JJJJ-MM-TT-HHMM.zip` (Ortszeit). Inhalt: Kartenbilder und je Karte eine `map.json` mit Ebenen und Objekten samt Kurzbeschreibung. Das Manifest nennt Formatversion (4) und App-Version.
-- **Import ersetzt alle Daten.** Bei vorhandenen Daten Bestätigung („Alle vorhandenen Daten werden durch den Export vom … ersetzt. Nicht exportierte Änderungen gehen verloren.“, mit Inhalt und App-Version), bei leerer App ohne Rückfrage. Ist der Export älter als der Stand dieses Geräts (sein `exportedAt` liegt vor letztem Export bzw. letzter Änderung), zeigt der Dialog rot „Dieser Export (vom …) ist älter als der Stand auf diesem Gerät (vom …). Neuere Arbeit geht verloren.“ und der Knopf heißt „Trotzdem importieren“. Vor 1.0 lassen sich nur Exporte im aktuellen Format importieren; ältere Formate lehnt die App mit einer Meldung ab (ADR 0012).
+- **Alles oder nichts:** „Daten exportieren“ lädt eine **ZIP mit allen Daten** herunter, Name `interactive-maps-export-JJJJ-MM-TT-HHMM.zip` (Ortszeit). Inhalt: Kartenbilder und je Karte eine `map.json` mit Ebenen und Objekten samt Kurzbeschreibung. Das Manifest nennt Formatversion (5) und App-Version.
+- **Import ersetzt alle Daten.** Bei vorhandenen Daten Bestätigung („Alle vorhandenen Daten werden durch den Export vom … ersetzt. Nicht exportierte Änderungen gehen verloren.“, mit Inhalt und App-Version), bei leerer App ohne Rückfrage. Ist der Export älter als der Stand dieses Geräts (sein `exportedAt` liegt vor letztem Export bzw. letzter Änderung), zeigt der Dialog rot „Dieser Export (vom …) ist älter als der Stand auf diesem Gerät (vom …). Neuere Arbeit geht verloren.“ und der Knopf heißt „Trotzdem importieren“. Exporte jeder 1.x-Version (ab Format 4) lassen sich importieren und werden dabei umgewandelt, etwa Areas aus Format 4 in Regionen (ADR 0021). Ältere Formate von vor 1.0 und neuere Formate lehnt die App mit einer Meldung ab (ADR 0012).
 
 ## Datensicherung
 

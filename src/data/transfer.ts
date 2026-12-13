@@ -4,6 +4,7 @@ import { resetAfterImport } from "./exportState";
 import { prepareImage, type PreparedImage } from "./maps";
 import type { Layer, MapObject, MapRecord } from "./types";
 import { APP_VERSION } from "../version";
+import { legacyKind } from "../domain/legacyKind";
 import { legacyShape } from "../domain/sharedBorders";
 
 /**
@@ -14,10 +15,15 @@ import { legacyShape } from "../domain/sharedBorders";
  * Vorschaubilder werden beim Import neu erzeugt.
  *
  * Exportiert wird immer alles, ein Import ersetzt alle Daten (ADR 0010).
- * Vor 1.0 lassen sich nur Exporte im aktuellen Format importieren (ADR 0012).
+ * Exporte jeder 1.x-Version (ab Format 4) bleiben importierbar und werden beim Lesen umgewandelt;
+ * ältere Formate von vor 1.0 werden abgelehnt (ADR 0012).
+ *
+ * Formatversionen: 4 = 1.0, 5 = Objekttyp „region“ statt „area“ (ADR 0021).
  */
 export const FORMAT = "interactive-maps";
-export const FORMAT_VERSION = 4;
+export const FORMAT_VERSION = 5;
+/** Ältestes Format, das sich noch importieren lässt: das von 1.0. */
+export const OLDEST_FORMAT_VERSION = 4;
 
 interface Manifest {
   format: typeof FORMAT;
@@ -186,10 +192,10 @@ export async function readImport(file: Blob, onProgress: OnProgress = noProgress
   if (typeof manifest.version !== "number" || manifest.version > FORMAT_VERSION) {
     fail(`Das Export-Format (Version ${manifest.version}) ist neuer als diese App (Version ${FORMAT_VERSION}).`);
   }
-  if (manifest.version < FORMAT_VERSION) {
+  if (manifest.version < OLDEST_FORMAT_VERSION) {
     fail(
-      `Der Export stammt von einer älteren Version der App (Format ${manifest.version}) und lässt sich nicht mehr importieren. ` +
-        `Diese App liest nur Format ${FORMAT_VERSION}.`,
+      `Der Export stammt von einer älteren Version der App vor 1.0 (Format ${manifest.version}) und lässt sich nicht mehr importieren. ` +
+        `Diese App liest Exporte ab Format ${OLDEST_FORMAT_VERSION}.`,
     );
   }
   if (!Array.isArray(manifest.maps) || manifest.maps.length === 0) fail("Der Export enthält keine Karten.");
@@ -204,7 +210,7 @@ export async function readImport(file: Blob, onProgress: OnProgress = noProgress
     report(0, recordLabel(name, "Ebenen und Objekte"));
     const mapJson = zip.file(`${folder}/map.json`);
     if (!mapJson) fail(`${folder}/map.json fehlt.`);
-    const data = parseJson<MapFile>(await mapJson.async("string"), `${folder}/map.json`);
+    const data = upgradeMapFile(parseJson<MapFile>(await mapJson.async("string"), `${folder}/map.json`), manifest.version);
     validateMapFile(data, folder);
 
     const imageEntry = zip.file(`${folder}/${data.map.imageFile}`);
@@ -213,7 +219,7 @@ export async function readImport(file: Blob, onProgress: OnProgress = noProgress
     const image = new Blob([await imageEntry.async("arraybuffer")], { type: data.map.imageType });
     const objects = data.objects.map((o) => ({
       ...o,
-      ...(o.kind === "area" ? { shape: legacyShape(o.shape) } : {}),
+      ...(o.kind === "region" ? { shape: legacyShape(o.shape) } : {}),
       description: typeof o.description === "string" ? o.description : "",
       playerVisible: o.playerVisible === true,
     }));
@@ -235,6 +241,18 @@ function parseJson<T>(text: string, name: string): T {
   }
 }
 
+/**
+ * Bringt eine map.json eines älteren 1.x-Formats auf das aktuelle, vor der Prüfung (ADR 0012).
+ * Jede Formatversion fügt hier ihren Schritt an.
+ */
+function upgradeMapFile(data: MapFile, version: number): MapFile {
+  // 4 → 5: Objekttyp „area“ heißt „region“ (ADR 0021).
+  if (version < 5 && Array.isArray(data?.objects)) {
+    data = { ...data, objects: data.objects.map((o) => ({ ...o, kind: legacyKind(o.kind) }) as MapObject) };
+  }
+  return data;
+}
+
 function validateMapFile(data: MapFile, folder: string) {
   const m = data?.map;
   if (!m || typeof m.id !== "string" || typeof m.name !== "string" || typeof m.imageFile !== "string") {
@@ -244,7 +262,7 @@ function validateMapFile(data: MapFile, folder: string) {
   if (!Array.isArray(data.objects)) fail(`${folder}/map.json: Objekte fehlen.`);
   const layerIds = new Set(data.layers.map((l) => l.id));
   for (const o of data.objects) {
-    if (o.kind !== "marker" && o.kind !== "area") fail(`${folder}/map.json: unbekannter Objekttyp.`);
+    if (o.kind !== "marker" && o.kind !== "region") fail(`${folder}/map.json: unbekannter Objekttyp.`);
     if (typeof o.layerId !== "string" || !layerIds.has(o.layerId)) {
       fail(`${folder}/map.json: „${o.name}“ liegt auf keiner vorhandenen Ebene.`);
     }

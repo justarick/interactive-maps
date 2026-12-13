@@ -14,7 +14,7 @@ export function WelcomeDialog({ status, onHandbook, onImport, onClose }: Props) 
       <div className="modal welcome-dialog" role="dialog" aria-label="Willkommen bei Interactive Maps">
         <h2>Willkommen bei Interactive Maps</h2>
         <p>
-          Hier verwaltest du Karten für deine Spielwelten: Bild hochladen, Marker und Areas auf
+          Hier verwaltest du Karten für deine Spielwelten: Bild hochladen, Marker und Regionen auf
           Ebenen setzen und mit Kurzbeschreibungen versehen.
         </p>
         <p>

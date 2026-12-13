@@ -27,6 +27,7 @@ sich eine Entscheidung, entsteht ein neuer ADR, und der alte wird auf
 | [0018](0018-backlog-als-github-issues.md) | Backlog als GitHub Issues, Branch erst zur Umsetzung | akzeptiert |
 | [0019](0019-gemeinsame-ecken-ueber-gleiche-koordinaten.md) | Gemeinsame Ecken über gleiche Koordinaten, Rechtecke werden Polygone | akzeptiert |
 | [0020](0020-releases-durch-claude.md) | Releases führt Claude nach Freigabe durch | akzeptiert |
+| [0021](0021-begriff-region.md) | „Region“ statt „Area“, auch im gespeicherten Objekttyp (Schema 7, Format 5) | akzeptiert |
 
 ## Vorlage
 

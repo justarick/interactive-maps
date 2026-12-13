@@ -1,12 +1,12 @@
 import L from "leaflet";
-import type { AreaShape, MapObject, Point } from "../data/types";
+import type { MapObject, Point, RegionShape } from "../data/types";
 import { fromLatLng, toLatLng } from "./coords";
 
 const GEOMAN_NAMES = { polygon: "Polygon", circle: "Circle" } as const;
 
-/** Leaflet-Layer für eine Area-Geometrie (Bildkoordinaten → LatLng). */
+/** Leaflet-Layer für eine Regions-Geometrie (Bildkoordinaten → LatLng). */
 export function shapeToLayer(
-  shape: AreaShape,
+  shape: RegionShape,
   width: number,
   height: number,
   style: L.PathOptions,
@@ -20,13 +20,13 @@ export function shapeToLayer(
   }
 }
 
-/** Von Geoman gezeichneten Layer in eine normierte Area-Geometrie umwandeln. Rechtecke werden Polygone. */
+/** Von Geoman gezeichneten Layer in eine normierte Regions-Geometrie umwandeln. Rechtecke werden Polygone. */
 export function layerToShape(
   geomanShape: string,
   layer: L.Layer,
   width: number,
   height: number,
-): AreaShape | null {
+): RegionShape | null {
   const pt = (ll: L.LatLng) => fromLatLng(ll, width, height);
   if (geomanShape === "Circle" && layer instanceof L.Circle) {
     return { type: "circle", center: pt(layer.getLatLng()), radius: layer.getRadius() / width };
@@ -41,11 +41,11 @@ export function layerToShape(
 
 /** Wie layerToShape, aber für einen bearbeiteten Layer mit bekanntem Typ. */
 export function editedLayerToShape(
-  type: AreaShape["type"],
+  type: RegionShape["type"],
   layer: L.Layer,
   width: number,
   height: number,
-): AreaShape | null {
+): RegionShape | null {
   return layerToShape(GEOMAN_NAMES[type], layer, width, height);
 }
 

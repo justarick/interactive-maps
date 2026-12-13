@@ -1,9 +1,9 @@
-import type { AreaShape, MapObject, Point } from "../data/types";
+import type { MapObject, Point, RegionShape } from "../data/types";
 
 /**
- * Gemeinsame Grenzen von Areas (Issue #12, ADR 0019): Ecken zweier Polygone derselben Ebene sind
+ * Gemeinsame Grenzen von Regionen (Issue #12, ADR 0019): Ecken zweier Polygone derselben Ebene sind
  * gemeinsam, wenn ihre Koordinaten exakt gleich sind. Hier steht, wie eine Änderung an der
- * bearbeiteten Area auf die Nachbarn wirkt.
+ * bearbeiteten Region auf die Nachbarn wirkt.
  */
 
 export type Ring = Point[];
@@ -98,7 +98,7 @@ export function replaceVertex(ring: Ring, from: Point, to: Point): Ring | null {
   return ring.map((q) => (samePoint(q, from) ? to : q));
 }
 
-/** Weniger als drei Ecken: keine Fläche mehr, die Area wird beim Speichern gelöscht. */
+/** Weniger als drei Ecken: keine Fläche mehr, die Region wird beim Speichern gelöscht. */
 export const isDegenerate = (ring: Ring) => ring.length < 3;
 
 /** Fügt p zwischen a und b ein, wenn beide im Umriss nebeneinanderliegen. */
@@ -134,7 +134,7 @@ function changedRings(rings: Map<string, Ring>, neighbors: Neighbor[]): Record<s
 }
 
 /**
- * Übernimmt eine Änderung am Umriss der bearbeiteten Area (`before` → `rawAfter`, frisch aus
+ * Übernimmt eine Änderung am Umriss der bearbeiteten Region (`before` → `rawAfter`, frisch aus
  * Leaflet umgerechnet) in die Nachbarn derselben Ebene.
  *
  * - Verschobene gemeinsame Ecke: wandert in allen Nachbarn mit, auch in ausgeblendeten.
@@ -211,24 +211,24 @@ export function rectangleToPolygon(points: Point[]): Ring {
 }
 
 /** Form aus älteren Daten (Datenbank vor Schema 6, Export von 1.0): Rechtecke werden Polygone. */
-export function legacyShape(shape: unknown): AreaShape {
+export function legacyShape(shape: unknown): RegionShape {
   const s = shape as { type?: string; points?: Point[] };
   if (s?.type === "rectangle" && Array.isArray(s.points)) return { type: "polygon", points: rectangleToPolygon(s.points) };
-  return shape as AreaShape;
+  return shape as RegionShape;
 }
 
 /**
  * Polygone einer Ebene als Nachbarn, ohne das Objekt `excludeId`. Kreise und Marker teilen keine
  * Ecken. `isVisible` entscheidet, ob neue Verbindungen entstehen dürfen.
  */
-export function areaNeighbors(
+export function regionNeighbors(
   objects: MapObject[],
   layerId: string,
   excludeId: string | null,
   isVisible: (obj: MapObject) => boolean,
 ): Neighbor[] {
   return objects.flatMap((o) =>
-    o.kind === "area" && o.shape.type === "polygon" && o.layerId === layerId && o.id !== excludeId
+    o.kind === "region" && o.shape.type === "polygon" && o.layerId === layerId && o.id !== excludeId
       ? [{ id: o.id, points: o.shape.points, visible: isVisible(o) }]
       : [],
   );
