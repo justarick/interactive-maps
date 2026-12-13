@@ -11,7 +11,7 @@ sie stattdessen lokal startest, steht in der [README](../README.md).
 - [Eine Karte anlegen](#eine-karte-anlegen)
 - [Die Kartenansicht](#die-kartenansicht)
 - [Ebenen](#ebenen)
-- [Marker und Areas anlegen](#marker-und-areas-anlegen)
+- [Marker und Regionen anlegen](#marker-und-regionen-anlegen)
 - [Objekte ansehen und bearbeiten](#objekte-ansehen-und-bearbeiten)
 - [Kurzbeschreibungen](#kurzbeschreibungen)
 - [Ein- und Ausblenden](#ein--und-ausblenden)
@@ -29,8 +29,8 @@ sie stattdessen lokal startest, steht in der [README](../README.md).
 | **Karte** | Ein Bild (z. B. eine Welt- oder Stadtkarte) mit Name und optional einer **Welt** zum Gruppieren |
 | **Ebene** | Eine Gruppe von Objekten auf einer Karte, z. B. „Städte“ oder „Questorte“. Ebenen lassen sich ein- und ausblenden. |
 | **Marker** | Ein Punkt auf der Karte mit Symbol |
-| **Area** | Eine Fläche: Polygon, Rechteck oder Kreis |
-| **Objekt** | Oberbegriff für Marker und Areas |
+| **Region** | Eine Fläche: Polygon, Rechteck oder Kreis |
+| **Objekt** | Oberbegriff für Marker und Regionen |
 | **Kurzbeschreibung** | Ein kurzer Text zu einem Objekt, nur für dich als Spielleiter |
 
 Jedes Objekt liegt auf **genau einer** Ebene.
@@ -143,7 +143,7 @@ Objekte anzeigen** siehst du für jedes Objekt, was mit ihm passiert.
 
 Die **letzte Ebene** einer Karte kann nicht gelöscht werden.
 
-## Marker und Areas anlegen
+## Marker und Regionen anlegen
 
 Die Objektleiste oben in der Mitte der Karte hat vier Werkzeuge und den
 Schalter **Einrasten** (Magnet, siehe [Gemeinsame Grenzen](#gemeinsame-grenzen)).
@@ -160,7 +160,7 @@ Sie zeigt nur Symbole, der Name steht im Tooltip.
 
 Danach öffnet sich ein Dialog:
 
-- **Name** (Pflicht): Vorgeschlagen werden „Marker“ bzw. „Area“, bei Bedarf
+- **Name** (Pflicht): Vorgeschlagen werden „Marker“ bzw. „Region“, bei Bedarf
   durchnummeriert („Marker 2“ …). Gibt es den Namen auf der Karte schon,
   erscheint ein Hinweis. Doppelte Namen sind aber erlaubt.
 - **Ebene:** Die aktive Ebene ist vorausgewählt.
@@ -180,7 +180,7 @@ Kurzbeschreibung. Hat ein Marker eine verlinkte Karte, erscheint der Button
 
 Ein Klick auf **Bearbeiten** öffnet alle Einstellungen:
 
-| Einstellung | Marker | Area |
+| Einstellung | Marker | Region |
 |---|:-:|:-:|
 | Name | ✓ | ✓ |
 | Ebene | ✓ | ✓ |
@@ -195,9 +195,9 @@ Ein Klick auf **Bearbeiten** öffnet alle Einstellungen:
 Bearbeiten-Modus aktiv ist:
 
 - **Marker:** an eine neue Stelle ziehen.
-- **Areas:** die Eckpunkte ziehen. Bei Polygonen fügt das Ziehen eines
+- **Regionen:** die Eckpunkte ziehen. Bei Polygonen fügt das Ziehen eines
   Zwischenpunkts eine neue Ecke hinzu, ein Rechtsklick auf eine Ecke entfernt
-  sie. Rechtecke sind Polygone: Jede Ecke wandert einzeln. Teilt die Area Ecken
+  sie. Rechtecke sind Polygone: Jede Ecke wandert einzeln. Teilt die Region Ecken
   mit Nachbarn, wandern diese mit (siehe [Gemeinsame Grenzen](#gemeinsame-grenzen)).
 
 **Speichern** übernimmt alle Änderungen, **Abbrechen** verwirft alle,
@@ -210,9 +210,9 @@ nichts Neues zeichnen und keine Ebenen löschen.
 
 ### Gemeinsame Grenzen
 
-Benachbarte Areas derselben Ebene, etwa Reiche oder Bezirke, können sich Ecken
+Benachbarte Regionen derselben Ebene, etwa Reiche oder Bezirke, können sich Ecken
 und Kanten teilen. Eine gemeinsame Grenze bearbeitest du dann nur einmal, und
-die Areas schließen lückenlos aneinander an.
+die Regionen schließen lückenlos aneinander an.
 
 - **Einrasten:** Beim Zeichnen und Bearbeiten rastet ein Punkt an Ecken und
   Kanten sichtbarer Polygone derselben Ebene ein, sobald du ihm auf etwa 10 px
@@ -231,7 +231,7 @@ die Areas schließen lückenlos aneinander an.
 - Der Schalter **Einrasten** (Magnet) in der Objektleiste schaltet das ab, auch
   mitten im Bearbeiten. Dann rastet nichts ein, und eine gezogene oder gelöschte
   gemeinsame Ecke löst sich vom Nachbarn. Die Wahl merkt sich der Browser.
-- Kreise rasten nicht ein. Legst du eine Area auf eine andere Ebene, ist sie dort
+- Kreise rasten nicht ein. Legst du eine Region auf eine andere Ebene, ist sie dort
   nicht mehr mit ihren alten Nachbarn verbunden.
 - Bestehende Lücken bleiben. Zum Schließen ziehst du die Ecken auf den Nachbarn;
   dort rasten sie ein und sind danach gemeinsam.
@@ -334,7 +334,7 @@ du selbst siehst.
   Rückfrage), **Alles verdecken** verbirgt alle. Es erscheint nur der Knopf,
   der etwas bewirkt; ist nur manches freigegeben, stehen beide da.
 - Auf deiner Karte erscheinen Objekte, die die Spieler nicht sehen, blass,
-  Areas mit gestrichelter Kontur.
+  Regionen mit gestrichelter Kontur.
 - Kurzbeschreibungen sehen die Spieler nie. Namen sehen sie nur, wenn am
   Objekt **Namen auf der Karte anzeigen** an ist.
 
@@ -350,8 +350,8 @@ nicht versetzen.
 
 | Wo | Was wird durchsucht |
 |---|---|
-| **Übersicht** | Alle Karten: Namen aller Marker und Areas sowie Kartennamen und Welten. Ist ein Welt-Filter gesetzt, nur diese Welt. |
-| **Kartenansicht** (Seitenleiste) | Nur die Namen der Marker und Areas dieser Karte |
+| **Übersicht** | Alle Karten: Namen aller Marker und Regionen sowie Kartennamen und Welten. Ist ein Welt-Filter gesetzt, nur diese Welt. |
+| **Kartenansicht** (Seitenleiste) | Nur die Namen der Marker und Regionen dieser Karte |
 
 - Groß- und Kleinschreibung spielen keine Rolle.
 - Kurzbeschreibungen werden nicht durchsucht.
@@ -373,7 +373,7 @@ nicht versetzen.
 
 - **Name** und **Welt** ändern. Für die Welt werden die bisher verwendeten
   Welten vorgeschlagen.
-- **Bild austauschen:** Ein neues Bild wählen. Marker und Areas behalten ihre
+- **Bild austauschen:** Ein neues Bild wählen. Marker und Regionen behalten ihre
   Position **relativ zum Bild**. Eine höher aufgelöste Version derselben Karte
   passt daher ohne Nacharbeit. Weicht das **Seitenverhältnis** ab, warnt der
   Dialog, weil Objekte dann gegenüber dem Bildinhalt verrutschen.
@@ -442,9 +442,10 @@ sie nicht. Verlass dich deshalb auf den Export, nicht auf die Warnung.
 4. Danach zeigt die Statusanzeige „Exportiert“ mit dem Zeitpunkt des
    eingespielten Exports.
 
-Bis zur Version 1.0 ändert sich das Format der Exporte noch. Exporte aus
-älteren Versionen der App, etwa mit Notizen als `.md`-Dateien, lassen sich
-dann nicht mehr importieren. Die App lehnt sie mit einer Meldung ab.
+Exporte aus jeder Version ab 1.0 lassen sich importieren. Die App wandelt sie
+dabei ins aktuelle Format um; so werden etwa die früheren „Areas“ zu
+Regionen. Exporte von vor 1.0, etwa mit Notizen als `.md`-Dateien, und
+Exporte aus einer neueren Version der App lehnt sie mit einer Meldung ab.
 
 ### Mehrere Geräte
 

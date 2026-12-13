@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { suggestName, suggestNumberedName } from "./naming";
 
-describe("suggestName (Marker/Area)", () => {
+describe("suggestName (Marker/Region)", () => {
   it("schlägt den Grundnamen vor, solange er frei ist", () => {
     expect(suggestName("Marker", [])).toBe("Marker");
-    expect(suggestName("Marker", ["Area", "Marker 2"])).toBe("Marker");
+    expect(suggestName("Marker", ["Region", "Marker 2"])).toBe("Marker");
   });
 
   it("nummeriert ab 2, wenn der Grundname vergeben ist", () => {
@@ -13,7 +13,7 @@ describe("suggestName (Marker/Area)", () => {
   });
 
   it("nimmt die kleinste freie Zahl", () => {
-    expect(suggestName("Area", ["Area", "Area 3"])).toBe("Area 2");
+    expect(suggestName("Region", ["Region", "Region 3"])).toBe("Region 2");
   });
 });
 

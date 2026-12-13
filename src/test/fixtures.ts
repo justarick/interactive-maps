@@ -2,10 +2,10 @@ import { db, newId } from "../data/db";
 import {
   DEFAULT_COLOR,
   DEFAULT_FILL_OPACITY,
-  type Area,
   type Layer,
   type MapRecord,
   type Marker,
+  type Region,
 } from "../data/types";
 
 /** Testdaten-Bausteine mit sinnvollen Standardwerten; Abweichungen per `overrides`. */
@@ -49,12 +49,12 @@ export function makeMarker(mapId: string, layerId: string, overrides: Partial<Ma
   };
 }
 
-export function makeArea(mapId: string, layerId: string, overrides: Partial<Area> = {}): Area {
+export function makeRegion(mapId: string, layerId: string, overrides: Partial<Region> = {}): Region {
   return {
     id: newId(),
     mapId,
-    kind: "area",
-    name: "Area",
+    kind: "region",
+    name: "Region",
     layerId,
     color: DEFAULT_COLOR,
     visible: true,

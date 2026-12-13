@@ -26,7 +26,7 @@ Benutzeraktion ──► src/data/* (schreibt in IndexedDB)
 | Ordner | Zuständigkeit | Abhängigkeiten |
 |---|---|---|
 | `src/data/` | Datenmodell (`types.ts`), Datenbank (`db.ts`), Schreiboperationen pro Bereich (`maps.ts`, `layers.ts`, `objects.ts`, `presentation.ts`), Export/Import (`transfer.ts`) | `domain/` |
-| `src/domain/` | **Reine Funktionen** ohne React, Leaflet oder Datenbank: Sichtbarkeit und Ebenen-Löschplan (`layers.ts`), Namensvorschläge (`naming.ts`), Suche (`search.ts`), Umwandlung alter Notizen für die Migration (`legacyNotes.ts`), Sichtbarkeit für Spieler und Nachrichten der Spieleransicht (`presentation.ts`), gemeinsame Grenzen von Areas (`sharedBorders.ts`) | nur `data/types.ts` |
+| `src/domain/` | **Reine Funktionen** ohne React, Leaflet oder Datenbank: Sichtbarkeit und Ebenen-Löschplan (`layers.ts`), Namensvorschläge (`naming.ts`), Suche (`search.ts`), Umwandlung alter Notizen und Objekttypen für Migration und Import (`legacyNotes.ts`, `legacyKind.ts`), Sichtbarkeit für Spieler und Nachrichten der Spieleransicht (`presentation.ts`), gemeinsame Grenzen von Regionen (`sharedBorders.ts`) | nur `data/types.ts` |
 | `src/map/` | Alles mit Leaflet: Karte (`MapCanvas`), Objekte zeichnen und bearbeiten (`ObjectsOverlay`), Zeichenwerkzeuge (`DrawToolbar`), zu einem Objekt fliegen (`FocusController`), Spieleransicht (`PlayerObjectsOverlay`, `PartyMarker`), gemeinsame Darstellung von Objekten (`objectLayer.ts`), Koordinaten, Geometrie, Symbole | `data/`, `domain/` |
 | `src/presentation/` | `BroadcastChannel` zur Spieleransicht und Öffnen ihres Fensters (`channel.ts`) | `domain/` |
 | `src/pages/` | Seiten (`OverviewPage`, `MapPage`, `PlayerPage`), Panels, Dialoge, Hooks für die Oberfläche, kartenübergreifender Objekt-Index (`useObjectIndex.ts`) | alles |
@@ -38,14 +38,14 @@ testen lässt.
 
 ## Datenmodell
 
-Die Dexie-Datenbank `interactive-maps` (Schema-Version 6, siehe `src/data/db.ts`) hat fünf Tabellen:
+Die Dexie-Datenbank `interactive-maps` (Schema-Version 7, siehe `src/data/db.ts`) hat fünf Tabellen:
 
 | Tabelle | Inhalt | Indizes |
 |---|---|---|
 | `maps` | `MapRecord`: Name, Welt, Bildmaße, Verweise auf Bild und Vorschaubild, aktive Ebene, optionale Gruppenposition (`partyPosition`) | `id`, `world`, `updatedAt` |
 | `images` | `{ id, blob }`: Kartenbilder und Vorschaubilder, getrennt, damit Kartenlisten leicht bleiben | `id` |
 | `layers` | `Layer`: Name, Reihenfolge (`order`), Sichtbarkeit, `playerVisible` | `id`, `mapId` |
-| `objects` | `Marker \| Area` (Feld `kind`), mit `layerId` (genau eine Ebene), Farbe, Sichtbarkeit, `playerVisible`, Kurzbeschreibung (`description`, Klartext) | `id`, `mapId`, `kind`, `layerId` |
+| `objects` | `Marker \| Region` (Feld `kind`: `"marker"` oder `"region"`, bis Schema 6 `"area"`), mit `layerId` (genau eine Ebene), Farbe, Sichtbarkeit, `playerVisible`, Kurzbeschreibung (`description`, Klartext) | `id`, `mapId`, `kind`, `layerId` |
 | `settings` | `{ key, value }`: Einstellungen der App, z. B. `lastExportAt`, `lastChangeAt`. Keine Inhalte, wird nicht exportiert | `key` |
 
 Wichtige Regeln:
@@ -57,7 +57,7 @@ Wichtige Regeln:
   eine Ebene ([ADR 0011](adr/0011-genau-eine-ebene-pro-objekt.md)). Die
   Schreibfunktionen in `src/data/` prüfen das. `moveObjectToLayer` legt ein
   Objekt per Drag & Drop sofort auf eine andere Ebene derselben Karte.
-- **Areas** sind Polygone oder Kreise. Rechtecke gibt es seit Schema 6 nur noch
+- **Regionen** sind Polygone oder Kreise. Rechtecke gibt es seit Schema 6 nur noch
   als Zeichenwerkzeug; gespeichert wird ein Polygon (ADR 0019).
 - `showLabel` ist optional, weil ältere Marker das Feld nicht haben. Fehlt es, gilt „aus“.
 - Wer das Schema ändert, braucht eine neue `db.version(n)` mit Migration
@@ -149,7 +149,7 @@ und rendert es mit react-markdown. Überschriften bekommen Anker wie bei GitHub
   (`nonce`), dazwischen bleibt Schwenken und Zoomen frei.
 - `isVisibleToPlayers`: Ebene **und** Objekt `playerVisible`, unabhängig
   von den Augen. `createObjectLayer` (`map/objectLayer.ts`) baut Marker und
-  Areas für beide Ansichten; die Spieleransicht ist nicht klickbar und zeigt
+  Regionen für beide Ansichten; die Spieleransicht ist nicht klickbar und zeigt
   nur dauerhafte Labels, die Ansicht des Spielleiters zeichnet Verborgenes blass.
 - Schreibfunktionen in `data/presentation.ts` wirken sofort (Ausnahme von
   ADR 0006) und zählen als Änderung. `saveObject` übernimmt `playerVisible`
@@ -168,7 +168,7 @@ frische Instanz erzeugt.
 | ausgewähltes Objekt | URL-Parameter `?obj=<id>` | Treffer der globalen Suche öffnen direkt das richtige Objekt |
 | `draft` | React-State | frisch gezeichnete Geometrie, die auf Name und Ebenen im `CreateObjectDialog` wartet |
 | `editing` | React-State | vollständige, ungespeicherte Kopie des bearbeiteten Objekts ([ADR 0006](adr/0006-bearbeiten-modus-speichern-abbrechen.md)) |
-| `neighborEdits` | React-State | ungespeicherte Umrisse von Nachbar-Areas, die beim Bearbeiten mitgezogen wurden (gemeinsame Grenzen); gehören zur Bearbeitung |
+| `neighborEdits` | React-State | ungespeicherte Umrisse von Nachbar-Regionen, die beim Bearbeiten mitgezogen wurden (gemeinsame Grenzen); gehören zur Bearbeitung |
 | `focus` | React-State `{ id, nonce }` | Auftrag an den `FocusController`, zu einem Objekt zu fliegen; `nonce` erlaubt wiederholtes Fokussieren |
 
 ### Aufbau und Leisten
@@ -208,7 +208,7 @@ Zu beachten:
 ### Objekte darstellen
 
 `ObjectsOverlay` baut bei jeder Datenänderung eine `L.LayerGroup` mit allen
-sichtbaren Objekten neu auf: zuerst Areas, dann Marker, damit Marker oben
+sichtbaren Objekten neu auf: zuerst Regionen, dann Marker, damit Marker oben
 liegen. Bei der zu erwartenden Datenmenge ist das unproblematisch und hält
 den Code einfach. Das Objekt in Bearbeitung wird ausgenommen und von
 `EditableObject` separat gerendert. Dessen Layer entsteht nur einmal pro
@@ -282,8 +282,16 @@ Kurzbeschreibung in `map.json`, seit Format 3 hat jedes Objekt genau eine
 Ebene (`layerId`), seit Format 4 tragen Ebenen und Objekte `playerVisible`
 und Karten die optionale `partyPosition`, `.md`-Dateien gibt es nicht mehr
 ([ADR 0015](adr/0015-kurzbeschreibung-statt-notizen.md)). Rechtecke aus Exporten von 1.0 wandelt `readImport` in
-Polygone um (`legacyShape`, ADR 0019); das Format bleibt 4. Vor 1.0 las
-`readImport` nur das aktuelle Format ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)).
+Polygone um (`legacyShape`, ADR 0019); das Format blieb dabei 4. Seit Format 5
+heißt der Objekttyp `"region"` statt `"area"`
+([ADR 0021](adr/0021-begriff-region.md)).
+
+`readImport` liest jedes Format ab `OLDEST_FORMAT_VERSION` (4, das von 1.0)
+([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)). `upgradeMapFile` bringt
+jede `map.json` vor der Prüfung auf das aktuelle Format; jede neue
+Formatversion fügt dort ihren Schritt an. Ältere Formate von vor 1.0 und
+neuere Formate lehnt `readImport` mit einer Meldung ab.
+
 Ablauf beim Import:
 
 Exportiert wird immer alles (`exportAll`), ein Import ersetzt alle Daten

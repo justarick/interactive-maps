@@ -46,7 +46,7 @@ export async function clickMap(page: Page, dx: number, dy: number) {
 }
 
 /** Bestätigt den Anlegen-Dialog mit Name und (optional) Ebene; sonst bleibt die aktive Ebene gewählt. */
-async function confirmCreate(page: Page, kind: "Neuer Marker" | "Neue Area", name?: string, layer?: string) {
+async function confirmCreate(page: Page, kind: "Neuer Marker" | "Neue Region", name?: string, layer?: string) {
   const dialog = page.getByRole("dialog", { name: kind });
   if (name) await dialog.getByLabel("Name", { exact: true }).fill(name);
   if (layer) await dialog.getByRole("combobox", { name: "Ebene" }).selectOption({ label: layer });
@@ -72,7 +72,7 @@ export async function addRectangle(
   const end = await mapPoint(page, ...to);
   await page.mouse.move(end.x, end.y, { steps: 5 });
   await page.mouse.click(end.x, end.y);
-  await confirmCreate(page, "Neue Area", name);
+  await confirmCreate(page, "Neue Region", name);
 }
 
 /** Öffnet ein Objekt aus der Seitenleiste und startet den Bearbeiten-Modus. */

@@ -46,12 +46,13 @@ test("Der Fixture-Export von 1.0 lässt sich vollständig importieren", async ({
   ]);
 
   const objects = await readStore<Obj>(page, "objects");
+  // Format 4 kennt noch den Objekttyp „area“; der Import macht daraus Regionen (ADR 0021).
   expect(objects.map((o) => `${o.kind}:${o.name}`).sort()).toEqual([
-    "area:Moor",
-    "area:Steinkreis",
     "marker:Burg Rabenfels",
     "marker:Schmugglerhöhle",
     "marker:Thronsaal",
+    "region:Moor",
+    "region:Steinkreis",
   ]);
   const burg = objects.find((o) => o.name === "Burg Rabenfels")!;
   expect(burg).toMatchObject({

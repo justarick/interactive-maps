@@ -5,21 +5,21 @@ import {
   DEFAULT_COLOR,
   DEFAULT_FILL_OPACITY,
   DEFAULT_ICON,
-  type AreaShape,
   type MapObject,
   type Point,
+  type RegionShape,
 } from "./types";
 
 /** Frisch gezeichnete Geometrie, die noch auf Name + Ebenen wartet. */
 export type Draft =
   | { kind: "marker"; position: Point }
-  | { kind: "area"; shape: AreaShape };
+  | { kind: "region"; shape: RegionShape };
 
-export const DEFAULT_NAMES = { marker: "Marker", area: "Area" } as const;
+export const DEFAULT_NAMES = { marker: "Marker", region: "Region" } as const;
 
 /**
- * Neue Umrisse von Nachbar-Areas, deren gemeinsame Grenzen mitgeändert wurden (Issue #12).
- * Weniger als drei Ecken heißt: Die Area wird gelöscht.
+ * Neue Umrisse von Nachbar-Regionen, deren gemeinsame Grenzen mitgeändert wurden (Issue #12).
+ * Weniger als drei Ecken heißt: Die Region wird gelöscht.
  */
 export type NeighborShapes = Record<string, Point[]>;
 
@@ -34,7 +34,7 @@ async function writeNeighbors(neighbors: NeighborShapes, now: number) {
       .where("id")
       .equals(id)
       .modify((obj) => {
-        if (obj.kind !== "area") return;
+        if (obj.kind !== "region") return;
         obj.shape = { type: "polygon", points };
         obj.updatedAt = now;
       });
@@ -68,7 +68,7 @@ export async function createObject(
       ? { ...base, kind: "marker", position: draft.position, icon: DEFAULT_ICON }
       : {
           ...base,
-          kind: "area",
+          kind: "region",
           shape: draft.shape,
           fillOpacity: DEFAULT_FILL_OPACITY,
         };

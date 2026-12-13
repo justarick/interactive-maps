@@ -2,16 +2,16 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./test";
 import { addRectangle, createMap, editObject, panel, readStore, save } from "./helpers";
 
-// Gemeinsame Grenzen von Areas (Issue #12).
+// Gemeinsame Grenzen von Regionen (Issue #12).
 
 type Pt = { x: number; y: number };
-type Area = { name: string; shape: { type: string; points: Pt[] } };
+type Region = { name: string; shape: { type: string; points: Pt[] } };
 
 const snapSwitch = (page: Page) =>
   page.getByRole("toolbar", { name: "Objektleiste" }).getByRole("button", { name: "Einrasten" });
 
-const areas = async (page: Page) => {
-  const all = await readStore<Area>(page, "objects");
+const regions = async (page: Page) => {
+  const all = await readStore<Region>(page, "objects");
   return Object.fromEntries(all.map((a) => [a.name, a.shape.points])) as Record<string, Pt[]>;
 };
 const same = (a: Pt, b: Pt) => a.x === b.x && a.y === b.y;
@@ -58,8 +58,8 @@ test.beforeEach(async ({ page }) => {
 test("Rechtecke werden als Polygon gespeichert und rasten an Ecken des Nachbarn ein", async ({ page }) => {
   await drawNeighbors(page);
 
-  const { West, Ost } = await areas(page);
-  expect((await readStore<Area>(page, "objects")).map((a) => a.shape.type)).toEqual(["polygon", "polygon"]);
+  const { West, Ost } = await regions(page);
+  expect((await readStore<Region>(page, "objects")).map((a) => a.shape.type)).toEqual(["polygon", "polygon"]);
   expect(shared(West, Ost).length).toBeGreaterThanOrEqual(1);
 });
 
@@ -70,7 +70,7 @@ test("Ohne Einrasten bleiben die Ecken getrennt; die Wahl merkt sich der Browser
   await expect(snapSwitch(page)).toHaveAttribute("title", "Einrasten aus");
 
   await drawNeighbors(page);
-  const { West, Ost } = await areas(page);
+  const { West, Ost } = await regions(page);
   expect(shared(West, Ost)).toEqual([]);
 
   await page.reload();
@@ -79,17 +79,17 @@ test("Ohne Einrasten bleiben die Ecken getrennt; die Wahl merkt sich der Browser
 
 test("Gemeinsame Ecke ziehen: der Nachbar wandert mit, Speichern speichert beide", async ({ page }) => {
   await drawNeighbors(page);
-  const before = await areas(page);
+  const before = await regions(page);
 
   await editObject(page, "West");
   await expect(page.locator(".marker-icon.shared-vertex").first()).toBeVisible();
   await dragVertex(page, sharedVertex(page), [30, -25]);
   await save(page);
 
-  const after = await areas(page);
+  const after = await regions(page);
   expect(after.West).not.toEqual(before.West);
   expect(after.Ost).not.toEqual(before.Ost);
-  // Genau eine gemeinsame Ecke ist gewandert, in beiden Areas an dieselbe neue Stelle.
+  // Genau eine gemeinsame Ecke ist gewandert, in beiden Regionen an dieselbe neue Stelle.
   const moved = shared(after.West, after.Ost).filter((p) => !before.West.some((q) => same(p, q)));
   expect(moved).toHaveLength(1);
   expect(shared(after.West, after.Ost)).toHaveLength(shared(before.West, before.Ost).length);
@@ -97,14 +97,14 @@ test("Gemeinsame Ecke ziehen: der Nachbar wandert mit, Speichern speichert beide
 
 test("Abbrechen setzt auch den mitgezogenen Nachbarn zurück", async ({ page }) => {
   await drawNeighbors(page);
-  const before = await areas(page);
+  const before = await regions(page);
 
   await editObject(page, "West");
   await dragVertex(page, sharedVertex(page), [30, -25]);
   await panel(page).getByRole("button", { name: "Abbrechen" }).click();
   await page.getByRole("alertdialog", { name: "Änderungen verwerfen?" }).getByRole("button", { name: "Verwerfen" }).click();
 
-  expect(await areas(page)).toEqual(before);
+  expect(await regions(page)).toEqual(before);
   // Auch die Karte zeigt wieder den gespeicherten Stand: Ost teilt beide Ecken mit West.
   await editObject(page, "Ost");
   await expect(page.locator(".marker-icon.shared-vertex")).toHaveCount(shared(before.West, before.Ost).length);
@@ -112,21 +112,21 @@ test("Abbrechen setzt auch den mitgezogenen Nachbarn zurück", async ({ page }) 
 
 test("Mit Einrasten aus löst sich eine gezogene gemeinsame Ecke", async ({ page }) => {
   await drawNeighbors(page);
-  const before = await areas(page);
+  const before = await regions(page);
 
   await editObject(page, "West");
   await snapSwitch(page).click();
   await dragVertex(page, sharedVertex(page), [30, -25]);
   await save(page);
 
-  const after = await areas(page);
+  const after = await regions(page);
   expect(after.Ost).toEqual(before.Ost);
   expect(shared(after.West, after.Ost).length).toBe(shared(before.West, before.Ost).length - 1);
 });
 
 test("Ein neuer Punkt auf der gemeinsamen Kante entsteht auch beim Nachbarn", async ({ page }) => {
   await drawNeighbors(page);
-  const before = await areas(page);
+  const before = await regions(page);
   test.skip(shared(before.West, before.Ost).length < 2, "Die Kante ist nur geteilt, wenn beide Ecken gemeinsam sind.");
 
   await editObject(page, "West");
@@ -141,7 +141,7 @@ test("Ein neuer Punkt auf der gemeinsamen Kante entsteht auch beim Nachbarn", as
   await page.mouse.up();
   await save(page);
 
-  const after = await areas(page);
+  const after = await regions(page);
   expect(after.West).toHaveLength(before.West.length + 1);
   expect(after.Ost).toHaveLength(before.Ost.length + 1);
   expect(shared(after.West, after.Ost)).toHaveLength(3);
@@ -149,7 +149,7 @@ test("Ein neuer Punkt auf der gemeinsamen Kante entsteht auch beim Nachbarn", as
 
 test("Eine gemeinsame Ecke löschen entfernt sie auch beim Nachbarn", async ({ page }) => {
   await drawNeighbors(page);
-  const before = await areas(page);
+  const before = await regions(page);
 
   await editObject(page, "West");
   const corner = sharedVertex(page);
@@ -157,7 +157,7 @@ test("Eine gemeinsame Ecke löschen entfernt sie auch beim Nachbarn", async ({ p
   await corner.click({ button: "right" });
   await save(page);
 
-  const after = await areas(page);
+  const after = await regions(page);
   expect(after.West).toHaveLength(before.West.length - 1);
   expect(after.Ost).toHaveLength(before.Ost.length - 1);
   expect(shared(after.West, after.Ost)).toHaveLength(shared(before.West, before.Ost).length - 1);
@@ -174,10 +174,10 @@ test("Fällt ein Nachbar unter drei Ecken, wird er beim Speichern gelöscht", as
     await page.mouse.move(x, y, { steps: 3 });
     await page.mouse.click(x, y);
   }
-  const dialog = page.getByRole("dialog", { name: "Neue Area" });
+  const dialog = page.getByRole("dialog", { name: "Neue Region" });
   await dialog.getByLabel("Name", { exact: true }).fill("Spitze");
   await dialog.getByRole("button", { name: "Anlegen" }).click();
-  const before = await areas(page);
+  const before = await regions(page);
   expect(shared(before.West, before.Spitze)).toHaveLength(2);
 
   await editObject(page, "West");
@@ -186,5 +186,5 @@ test("Fällt ein Nachbar unter drei Ecken, wird er beim Speichern gelöscht", as
   await corner.click({ button: "right" });
   await save(page);
 
-  expect(Object.keys(await areas(page))).toEqual(["West"]);
+  expect(Object.keys(await regions(page))).toEqual(["West"]);
 });

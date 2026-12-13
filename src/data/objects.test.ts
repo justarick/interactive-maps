@@ -3,8 +3,8 @@ import { seedMap } from "../test/fixtures";
 import { db } from "./db";
 import { readExportState, recordExport } from "./exportState";
 import { createObject, deleteObject, moveObjectToLayer, saveObject, setObjectVisible } from "./objects";
-import { DEFAULT_COLOR, type Area } from "./types";
-import { makeArea } from "../test/fixtures";
+import { DEFAULT_COLOR, type Region } from "./types";
+import { makeRegion } from "../test/fixtures";
 
 describe("createObject", () => {
   it("legt Marker mit Standardwerten an", async () => {
@@ -55,15 +55,15 @@ describe("gemeinsame Grenzen (Issue #12)", () => {
 
   it("saveObject speichert die Nachbarn in einem Schritt mit", async () => {
     const { map, layers: [a] } = await seedMap();
-    const left = makeArea(map.id, a.id, { name: "West" });
-    const right = makeArea(map.id, a.id, { name: "Ost" });
+    const left = makeRegion(map.id, a.id, { name: "West" });
+    const right = makeRegion(map.id, a.id, { name: "Ost" });
     await db.objects.bulkAdd([left, right]);
     await recordExport("2000-01-01T00:00:00.000Z");
 
     await saveObject({ ...left, name: "Westen" }, { [right.id]: moved });
 
     expect(await db.objects.get(left.id)).toMatchObject({ name: "Westen" });
-    const saved = (await db.objects.get(right.id)) as Area;
+    const saved = (await db.objects.get(right.id)) as Region;
     expect(saved.shape).toEqual({ type: "polygon", points: moved });
     expect(saved.updatedAt).toBeGreaterThan(0);
     expect((await readExportState()).lastChangeAt).toBeDefined();
@@ -71,8 +71,8 @@ describe("gemeinsame Grenzen (Issue #12)", () => {
 
   it("saveObject löscht einen Nachbarn, der weniger als drei Ecken behält", async () => {
     const { map, layers: [a] } = await seedMap();
-    const left = makeArea(map.id, a.id, { name: "West" });
-    const triangle = makeArea(map.id, a.id, { name: "Dreieck" });
+    const left = makeRegion(map.id, a.id, { name: "West" });
+    const triangle = makeRegion(map.id, a.id, { name: "Dreieck" });
     await db.objects.bulkAdd([left, triangle]);
 
     await saveObject(left, { [triangle.id]: moved.slice(0, 2) });
@@ -83,14 +83,14 @@ describe("gemeinsame Grenzen (Issue #12)", () => {
 
   it("createObject passt beim Anlegen die Nachbarn an", async () => {
     const { map, layers: [a] } = await seedMap();
-    const right = makeArea(map.id, a.id, { name: "Ost" });
+    const right = makeRegion(map.id, a.id, { name: "Ost" });
     await db.objects.add(right);
 
-    await createObject(map.id, { kind: "area", shape: { type: "polygon", points: moved.slice(0, 3) } }, "Neu", a.id, {
+    await createObject(map.id, { kind: "region", shape: { type: "polygon", points: moved.slice(0, 3) } }, "Neu", a.id, {
       [right.id]: moved,
     });
 
-    expect(((await db.objects.get(right.id)) as Area).shape).toEqual({ type: "polygon", points: moved });
+    expect(((await db.objects.get(right.id)) as Region).shape).toEqual({ type: "polygon", points: moved });
   });
 });
 

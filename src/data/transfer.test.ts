@@ -1,6 +1,6 @@
 import JSZip from "jszip";
 import { describe, expect, it, vi } from "vitest";
-import { makeArea, makeMarker, seedMap } from "../test/fixtures";
+import { makeRegion, makeMarker, seedMap } from "../test/fixtures";
 import { APP_VERSION } from "../version";
 import { db } from "./db";
 import { readExportState, recordChange } from "./exportState";
@@ -24,7 +24,7 @@ async function seedWorld() {
   await db.layers.update(west.layers[0].id, { playerVisible: true });
   await db.maps.update(west.map.id, { partyPosition: { x: 0.4, y: 0.6 } });
   const hafen = makeMarker(west.map.id, west.layers[0].id, { name: "Hafen von Ost", description: "Salz.", playerVisible: true });
-  const rabenfels = makeArea(west.map.id, west.layers[1].id, {
+  const rabenfels = makeRegion(west.map.id, west.layers[1].id, {
     name: "Rabenfels",
     description: "Burg.\nNahe dem Hafen.",
   });
@@ -55,14 +55,17 @@ describe("exportAll", () => {
     const { blob, exportedAt } = await exportAll();
     const zip = await JSZip.loadAsync(blob);
     const manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
-    expect(manifest).toMatchObject({ format: FORMAT, version: 4, appVersion: APP_VERSION, exportedAt });
+    expect(manifest).toMatchObject({ format: FORMAT, version: 5, appVersion: APP_VERSION, exportedAt });
     expect(manifest.maps).toHaveLength(2);
 
     const folder = manifest.maps.find((m: { id: string }) => m.id === west.map.id).folder;
     expect(folder).toMatch(/^maps\/westmark-[0-9a-f]{8}$/);
     const data = JSON.parse(await zip.file(`${folder}/map.json`)!.async("string"));
     expect(data.layers.map((l: { name: string }) => l.name)).toEqual(["Städte", "Geheim"]);
-    expect(data.objects.find((o: { id: string }) => o.id === rabenfels.id).description).toBe("Burg.\nNahe dem Hafen.");
+    expect(data.objects.find((o: { id: string }) => o.id === rabenfels.id)).toMatchObject({
+      kind: "region",
+      description: "Burg.\nNahe dem Hafen.",
+    });
     expect(data.objects.find((o: { id: string }) => o.id === leer.id).description).toBe("");
     expect(Object.keys(zip.files).filter((f) => f.endsWith(".md"))).toEqual([]);
     expect(zip.file(`${folder}/image.png`)).not.toBeNull();
@@ -87,7 +90,7 @@ describe("readImport", () => {
     ["keine ZIP-Datei", () => new Blob(["kein zip"]), "keine gültige ZIP"],
     ["ZIP ohne Manifest", async () => { const z = new JSZip(); z.file("a.txt", "x"); return z.generateAsync({ type: "blob" }); }, "manifest.json"],
     ["fremdes Format", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: "anders", version: 1, maps: [] })); return z.generateAsync({ type: "blob" }); }, "kein Export"],
-    ["ältere Version", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: FORMAT, version: 3, maps: [{}] })); return z.generateAsync({ type: "blob" }); }, "älteren Version der App"],
+    ["Version von vor 1.0", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: FORMAT, version: 3, maps: [{}] })); return z.generateAsync({ type: "blob" }); }, "älteren Version der App"],
     ["neuere Version", async () => { const z = new JSZip(); z.file("manifest.json", JSON.stringify({ format: FORMAT, version: 99, maps: [{}] })); return z.generateAsync({ type: "blob" }); }, "neuer"],
   ])("lehnt %s mit verständlicher Meldung ab", async (_name, make, message) => {
     await expect(readImport(await make())).rejects.toThrow(message);
@@ -107,10 +110,28 @@ describe("readImport", () => {
 
     const pkg = await readImport(await zip.generateAsync({ type: "blob" }));
 
-    const area = pkg.maps.flatMap((m) => m.objects).find((o) => o.id === rabenfels.id);
-    expect(area).toMatchObject({
+    const region = pkg.maps.flatMap((m) => m.objects).find((o) => o.id === rabenfels.id);
+    expect(region).toMatchObject({
       shape: { type: "polygon", points: [{ x: 0.2, y: 0.6 }, { x: 0.2, y: 0.1 }, { x: 0.7, y: 0.1 }, { x: 0.7, y: 0.6 }] },
     });
+  });
+
+  it("wandelt Areas aus Exporten von 1.0 (Format 4) in Regionen um", async () => {
+    const { rabenfels, hafen } = await seedWorld();
+    const zip = await JSZip.loadAsync((await exportAll()).blob);
+    const manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
+    zip.file("manifest.json", JSON.stringify({ ...manifest, version: 4 }));
+    for (const path of Object.keys(zip.files).filter((f) => f.endsWith("map.json"))) {
+      const data = JSON.parse(await zip.file(path)!.async("string"));
+      for (const o of data.objects) if (o.kind === "region") o.kind = "area";
+      zip.file(path, JSON.stringify(data));
+    }
+
+    const pkg = await readImport(await zip.generateAsync({ type: "blob" }));
+
+    const objects = pkg.maps.flatMap((m) => m.objects);
+    expect(objects.find((o) => o.id === rabenfels.id)).toMatchObject({ kind: "region", name: "Rabenfels" });
+    expect(objects.find((o) => o.id === hafen.id)).toMatchObject({ kind: "marker" });
   });
 
   it("lehnt Objekte ohne vorhandene Ebene ab", async () => {

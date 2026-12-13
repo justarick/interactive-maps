@@ -100,7 +100,7 @@ export function MapSettingsDialog({ map, index, onClose }: Props) {
         {ratioWarning && (
           <p className="hint">
             ⚠ Das Seitenverhältnis weicht ab (bisher {ratio(map)}, neu {ratio(image)}). Marker und
-            Areas bleiben an ihrer relativen Position und verschieben sich daher gegenüber dem
+            Regionen bleiben an ihrer relativen Position und verschieben sich daher gegenüber dem
             Bildinhalt.
           </p>
         )}

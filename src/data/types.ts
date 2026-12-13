@@ -62,18 +62,18 @@ export interface Marker extends MapObjectBase {
 }
 
 /** Rechtecke werden seit Schema 6 als Polygon gespeichert (Issue #12, ADR 0019). */
-export type AreaShape =
+export type RegionShape =
   | { type: "polygon"; points: Point[] }
   /** radius normiert auf die Bildbreite */
   | { type: "circle"; center: Point; radius: number };
 
-export interface Area extends MapObjectBase {
-  kind: "area";
-  shape: AreaShape;
+export interface Region extends MapObjectBase {
+  kind: "region";
+  shape: RegionShape;
   fillOpacity: number;
 }
 
-export type MapObject = Marker | Area;
+export type MapObject = Marker | Region;
 export type MapObjectKind = MapObject["kind"];
 
 export const DEFAULT_COLOR = "#808080";

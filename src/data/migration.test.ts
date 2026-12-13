@@ -5,7 +5,7 @@ import { db } from "./db";
 const LINK = "11111111-1111-4111-8111-111111111111";
 
 /** Legt die Datenbank in einem älteren Schema an und füllt sie. */
-async function seedOld(version: 2 | 3 | 4 | 5, data: { layers?: Record<string, unknown>[]; objects: Record<string, unknown>[] }) {
+async function seedOld(version: 2 | 3 | 4 | 5 | 6, data: { layers?: Record<string, unknown>[]; objects: Record<string, unknown>[] }) {
   db.close();
   await Dexie.delete(db.name);
   const old = new Dexie(db.name);
@@ -19,6 +19,7 @@ async function seedOld(version: 2 | 3 | 4 | 5, data: { layers?: Record<string, u
   if (version >= 3) old.version(3).stores({});
   if (version >= 4) old.version(4).stores({ objects: "id, mapId, kind, layerId" });
   if (version >= 5) old.version(5).stores({});
+  if (version >= 6) old.version(6).stores({});
   await old.table("layers").bulkAdd(data.layers ?? []);
   await old.table("objects").bulkAdd(data.objects);
   old.close();
@@ -94,5 +95,23 @@ describe("Migration auf Schema v6", () => {
 
     expect((await db.objects.get("r")) as unknown).toMatchObject({ shape: { type: "polygon", points: rect } });
     expect((await db.objects.get("k")) as unknown).toMatchObject({ shape: { type: "circle" } });
+  });
+});
+
+describe("Migration auf Schema v7", () => {
+  it("macht aus Areas Regionen und lässt alles andere stehen", async () => {
+    const points = [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.1 }, { x: 0.2, y: 0.3 }];
+    await seedOld(6, {
+      objects: [
+        { id: "a", mapId: "m", kind: "area", layerId: "l", name: "Moor", shape: { type: "polygon", points } },
+        { id: "b", mapId: "m", kind: "marker", layerId: "l", name: "Burg" },
+      ],
+    });
+
+    await db.open();
+
+    expect(await db.objects.get("a")).toMatchObject({ kind: "region", name: "Moor", shape: { type: "polygon", points } });
+    expect(await db.objects.get("b")).toMatchObject({ kind: "marker" });
+    expect(await db.objects.where({ kind: "region" }).count()).toBe(1);
   });
 });

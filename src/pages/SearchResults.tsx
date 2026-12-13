@@ -1,7 +1,7 @@
 import { highlight, type SearchHit } from "../domain/search";
 
-const KIND_LABEL = { marker: "Marker", area: "Area", map: "Karte" } as const;
-const KIND_ICON = { marker: "●", area: "▰", map: "🗺" } as const;
+const KIND_LABEL = { marker: "Marker", region: "Region", map: "Karte" } as const;
+const KIND_ICON = { marker: "●", region: "▰", map: "🗺" } as const;
 
 interface Props {
   hits: SearchHit[];

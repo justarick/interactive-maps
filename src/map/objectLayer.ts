@@ -8,13 +8,13 @@ const SELECTED_STROKE = "#c9a45c";
 
 export interface ObjectLayerOptions {
   selected?: boolean;
-  /** Für Spieler verborgen: beim Spielleiter blass, Areas gestrichelt. */
+  /** Für Spieler verborgen: beim Spielleiter blass, Regionen gestrichelt. */
   hiddenFromPlayers?: boolean;
   /** Spieleransicht: nicht anklickbar, kein Namen beim Hovern (nur dauerhafte Labels). */
   presentation?: boolean;
 }
 
-/** Leaflet-Layer für einen Marker oder eine Area, samt Namenslabel. */
+/** Leaflet-Layer für einen Marker oder eine Region, samt Namenslabel. */
 export function createObjectLayer(
   obj: MapObject,
   width: number,
@@ -22,8 +22,8 @@ export function createObjectLayer(
   opts: ObjectLayerOptions = {},
 ): L.Marker | L.Path {
   const interactive = !opts.presentation;
-  if (obj.kind === "area") {
-    const path = shapeToLayer(obj.shape, width, height, { ...areaStyle(obj, !!opts.selected, opts.hiddenFromPlayers), interactive });
+  if (obj.kind === "region") {
+    const path = shapeToLayer(obj.shape, width, height, { ...regionStyle(obj, !!opts.selected, opts.hiddenFromPlayers), interactive });
     if (obj.showLabel || interactive) {
       path.bindTooltip(escapeHtml(obj.name), {
         permanent: !!obj.showLabel,
@@ -48,8 +48,8 @@ export function createObjectLayer(
   return marker;
 }
 
-export function areaStyle(
-  obj: Extract<MapObject, { kind: "area" }>,
+export function regionStyle(
+  obj: Extract<MapObject, { kind: "region" }>,
   selected: boolean,
   hiddenFromPlayers = false,
 ): L.PathOptions {

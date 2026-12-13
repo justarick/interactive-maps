@@ -28,13 +28,13 @@ test("Polygon zeichnen (Regression: Werkzeug ließ die Seite abstürzen)", async
     await page.mouse.move(p.x, p.y);
     await page.mouse.click(p.x, p.y);
   }
-  const dialog = page.getByRole("dialog", { name: "Neue Area" });
-  await expect(dialog.getByLabel("Name", { exact: true })).toHaveValue("Area");
+  const dialog = page.getByRole("dialog", { name: "Neue Region" });
+  await expect(dialog.getByLabel("Name", { exact: true })).toHaveValue("Region");
   await dialog.getByRole("button", { name: "Anlegen" }).click();
 
-  const [area] = await readStore<{ shape: { type: string; points: unknown[] } }>(page, "objects");
-  expect(area.shape.type).toBe("polygon");
-  expect(area.shape.points).toHaveLength(3);
+  const [region] = await readStore<{ shape: { type: string; points: unknown[] } }>(page, "objects");
+  expect(region.shape.type).toBe("polygon");
+  expect(region.shape.points).toHaveLength(3);
 });
 
 test("Rechteck und Kreis per Klick, Klick; das Rechteck wird ein Polygon", async ({ page }) => {
@@ -45,11 +45,11 @@ test("Rechteck und Kreis per Klick, Klick; das Rechteck wird ein Polygon", async
     const end = await mapPoint(page, 60, 40);
     await page.mouse.move(end.x, end.y, { steps: 5 });
     await page.mouse.click(end.x, end.y);
-    await page.getByRole("dialog", { name: "Neue Area" }).getByRole("button", { name: "Anlegen" }).click();
+    await page.getByRole("dialog", { name: "Neue Region" }).getByRole("button", { name: "Anlegen" }).click();
   }
   const shapes = (await readStore<{ shape: { type: string } }>(page, "objects")).map((o) => o.shape.type);
   expect(shapes.sort()).toEqual(["circle", "polygon"]);
-  await expect(treeObject(page, "Area 2")).toBeVisible();
+  await expect(treeObject(page, "Region 2")).toBeVisible();
 });
 
 test("Esc bricht das Zeichnen ab", async ({ page }) => {

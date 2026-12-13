@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { MapObject, Point } from "../data/types";
 import {
   applyRingEdit,
-  areaNeighbors,
   canonicalize,
   diffRing,
   insertOnEdge,
   isDegenerate,
   linkNewRing,
   rectangleToPolygon,
+  regionNeighbors,
   sharedVertices,
   type Neighbor,
 } from "./sharedBorders";
@@ -112,7 +112,7 @@ describe("applyRingEdit", () => {
     expect(isDegenerate(result.neighbors.t)).toBe(true);
   });
 
-  it("entfernt eine gemeinsame Ecke nur in der bearbeiteten Area, wenn das Einrasten aus ist", () => {
+  it("entfernt eine gemeinsame Ecke nur in der bearbeiteten Region, wenn das Einrasten aus ist", () => {
     const after = [left[0], left[1], left[3]];
     expect(applyRingEdit(left, after, [nb("r", right)], false).neighbors).toEqual({});
   });
@@ -136,7 +136,7 @@ describe("applyRingEdit", () => {
     ]);
   });
 
-  it("verbindet sich nicht neu mit ausgeblendeten Areas", () => {
+  it("verbindet sich nicht neu mit ausgeblendeten Regionen", () => {
     const other = [p(0.6, 0.6), p(0.8, 0.6), p(0.8, 0.8)];
     const after = [...left];
     after[2] = p(0.7, 0.6);
@@ -160,7 +160,7 @@ describe("linkNewRing", () => {
     expect(result.neighbors.r).toEqual([p(0.5, 0.1), p(0.9, 0.1), p(0.9, 0.5), p(0.5, 0.5), p(0.5, 0.3)]);
   });
 
-  it("verbindet sich nicht mit ausgeblendeten Areas", () => {
+  it("verbindet sich nicht mit ausgeblendeten Regionen", () => {
     const result = linkNewRing([p(0.5, 0.3), p(0.3, 0.3), p(0.3, 0.6)], [nb("r", right, false)]);
     expect(result.neighbors).toEqual({});
   });
@@ -184,16 +184,16 @@ describe("rectangleToPolygon", () => {
   });
 });
 
-describe("areaNeighbors", () => {
+describe("regionNeighbors", () => {
   it("liefert nur Polygone derselben Ebene, ohne das bearbeitete Objekt", () => {
     const base = { mapId: "m", name: "", color: "", visible: true, playerVisible: false, description: "", createdAt: 0, updatedAt: 0, fillOpacity: 0.3 };
     const objects = [
-      { ...base, id: "a", kind: "area", layerId: "l", shape: { type: "polygon", points: left } },
-      { ...base, id: "b", kind: "area", layerId: "l", shape: { type: "polygon", points: right }, visible: false },
-      { ...base, id: "c", kind: "area", layerId: "l", shape: { type: "circle", center: p(0.5, 0.5), radius: 0.1 } },
-      { ...base, id: "d", kind: "area", layerId: "anders", shape: { type: "polygon", points: right } },
+      { ...base, id: "a", kind: "region", layerId: "l", shape: { type: "polygon", points: left } },
+      { ...base, id: "b", kind: "region", layerId: "l", shape: { type: "polygon", points: right }, visible: false },
+      { ...base, id: "c", kind: "region", layerId: "l", shape: { type: "circle", center: p(0.5, 0.5), radius: 0.1 } },
+      { ...base, id: "d", kind: "region", layerId: "anders", shape: { type: "polygon", points: right } },
       { ...base, id: "e", kind: "marker", layerId: "l", position: p(0.5, 0.5), icon: "pin" },
     ] as MapObject[];
-    expect(areaNeighbors(objects, "l", "a", (o) => o.visible)).toEqual([nb("b", right, false)]);
+    expect(regionNeighbors(objects, "l", "a", (o) => o.visible)).toEqual([nb("b", right, false)]);
   });
 });

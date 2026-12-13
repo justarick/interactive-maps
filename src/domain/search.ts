@@ -1,7 +1,7 @@
 import type { MapObject, MapRecord } from "../data/types";
 
 export interface SearchHit {
-  kind: "marker" | "area" | "map";
+  kind: "marker" | "region" | "map";
   /** Objekt-ID bzw. bei Karten die Karten-ID. */
   id: string;
   mapId: string;

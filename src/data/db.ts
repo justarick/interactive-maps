@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import { topmostLayerId } from "../domain/layers";
+import { legacyKind } from "../domain/legacyKind";
 import { noteToDescription } from "../domain/legacyNotes";
 import { legacyShape } from "../domain/sharedBorders";
 import type { ImageRecord, Layer, MapObject, MapRecord, Setting } from "./types";
@@ -72,6 +73,18 @@ db.version(6)
       .toCollection()
       .modify((obj: Record<string, unknown>) => {
         if (obj.kind === "area") obj.shape = legacyShape(obj.shape);
+      }),
+  );
+
+// v7: Areas heißen Regionen, auch im gespeicherten Objekttyp (ADR 0021).
+db.version(7)
+  .stores({})
+  .upgrade((tx) =>
+    tx
+      .table("objects")
+      .toCollection()
+      .modify((obj: { kind: string }) => {
+        obj.kind = legacyKind(obj.kind);
       }),
   );
 

@@ -33,7 +33,7 @@ interface Props {
 }
 
 /**
- * Objektleiste oben in der Mitte zum Anlegen neuer Marker und Areas (nur Symbole). Esc bricht ab.
+ * Objektleiste oben in der Mitte zum Anlegen neuer Marker und Regionen (nur Symbole). Esc bricht ab.
  * Eingeklappt bleibt ein einzelnes Symbol.
  */
 export function DrawToolbar(props: Props) {
@@ -66,7 +66,7 @@ export function DrawToolbar(props: Props) {
     const onCreate = (e: { shape: string; layer: L.Layer }) => {
       const shape = layerToShape(e.shape, e.layer, width, height);
       e.layer.remove(); // Darstellung übernimmt ab hier ObjectsOverlay
-      if (shape) onDrawn({ kind: "area", shape });
+      if (shape) onDrawn({ kind: "region", shape });
       finish();
     };
     map.on("pm:create", onCreate);
