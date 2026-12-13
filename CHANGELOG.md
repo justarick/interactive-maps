@@ -6,6 +6,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+### Geändert
+
+- GitHub-Workflow: Actions auf Versionen mit Node.js 24 aktualisiert (checkout und
+  setup-node v7, upload-artifact v7, configure-pages v6, upload-pages-artifact v5,
+  deploy-pages v5); Node.js 20 läuft bei GitHub aus.
+
 ## [1.2.0] - 2026-12-13
 
 ### Geändert
