@@ -6,6 +6,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
 ### Geändert
 
 - **Areas heißen jetzt Regionen**, in der Oberfläche, in der Doku und in den
