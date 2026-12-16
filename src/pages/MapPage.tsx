@@ -11,7 +11,7 @@ import { search, type SearchHit } from "../domain/search";
 import { suggestName } from "../domain/naming";
 import { DrawToolbar } from "../map/DrawToolbar";
 import { FocusController, type FocusRequest } from "../map/FocusController";
-import { MapCanvas } from "../map/MapCanvas";
+import { MapCanvas, useImageFrame } from "../map/MapCanvas";
 import { ObjectsOverlay, type GeometryChange } from "../map/ObjectsOverlay";
 import { PartyMarker } from "../map/PartyMarker";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -40,8 +40,10 @@ export function MapPage({ mapId }: { mapId: string }) {
   const rawLayers = useLiveQuery(() => db.layers.where({ mapId }).toArray(), [mapId]);
   const storedObjects = useLiveQuery(() => db.objects.where({ mapId }).toArray(), [mapId]) ?? NO_OBJECTS;
   const imageUrl = useImageUrl(map?.imageId);
+  const frame = useImageFrame(map);
 
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [drawing, setDrawing] = useState(false);
   const [editing, setEditingState] = useState<MapObject | null>(null);
   // Nachbar-Regionen, deren gemeinsame Grenzen beim Bearbeiten mitgeändert wurden (Issue #12).
   const [neighborEdits, setNeighborEdits] = useState<NeighborShapes>(NO_NEIGHBORS);
@@ -219,14 +221,13 @@ export function MapPage({ mapId }: { mapId: string }) {
         className="map-main"
         style={{ "--inset-left": `${insets.left}px`, "--inset-right": `${insets.right}px` } as React.CSSProperties}
       >
-        {imageUrl && layers && (
-          <MapCanvas imageUrl={imageUrl} width={map.width} height={map.height} insets={insets}>
+        {imageUrl && layers && frame && (
+          <MapCanvas imageUrl={imageUrl} frame={frame} insets={insets}>
             {(leaflet) => (
               <>
                 <ObjectsOverlay
                   map={leaflet}
-                  width={map.width}
-                  height={map.height}
+                  frame={frame}
                   objects={objects}
                   layers={layers}
                   draft={draft}
@@ -239,29 +240,29 @@ export function MapPage({ mapId }: { mapId: string }) {
                 />
                 <FocusController
                   map={leaflet}
-                  width={map.width}
-                  height={map.height}
+                  frame={frame}
                   objects={objects}
                   request={focus}
                   insets={insets}
                 />
-                <PartyMarker map={leaflet} width={map.width} height={map.height} position={map.partyPosition} />
+                <PartyMarker map={leaflet} frame={frame} position={map.partyPosition} />
                 <PresentationToolbar
                   map={leaflet}
                   record={map}
+                  frame={frame}
                   layers={layers}
                   objects={objects}
                   mapName={mapName}
-                  placingLocked={draft !== null || editing !== null}
+                  locked={draft !== null || editing !== null || drawing}
                   expanded={presentationToolbar}
                   onExpandedChange={setPresentationToolbar}
                 />
                 <DrawToolbar
                   map={leaflet}
-                  width={map.width}
-                  height={map.height}
+                  frame={frame}
                   disabled={draft !== null || editing !== null}
                   onDrawn={onDrawn}
+                  onDrawingChange={setDrawing}
                   snapping={snapping}
                   onSnappingChange={setSnapping}
                   expanded={objectToolbar}

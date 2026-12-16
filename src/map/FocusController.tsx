@@ -1,6 +1,7 @@
 import L from "leaflet";
 import { useEffect, useRef } from "react";
 import type { MapObject } from "../data/types";
+import type { ImageFrame } from "./coords";
 import { objectBounds } from "./geometry";
 import { insetPadding, type Insets } from "./MapCanvas";
 
@@ -12,8 +13,7 @@ export interface FocusRequest {
 
 interface Props {
   map: L.Map;
-  width: number;
-  height: number;
+  frame: ImageFrame;
   objects: MapObject[];
   request: FocusRequest | null;
   /** Ränder überlagernder Leisten: Das Ziel landet im freien Bereich. */
@@ -21,14 +21,14 @@ interface Props {
 }
 
 /** Bewegt die Karte zu einem Objekt, sobald eine neue Fokus-Anfrage eintrifft. */
-export function FocusController({ map, width, height, objects, request, insets }: Props) {
+export function FocusController({ map, frame, objects, request, insets }: Props) {
   const target = request && objects.find((o) => o.id === request.id);
   const insetsRef = useRef(insets);
   insetsRef.current = insets;
 
   useEffect(() => {
     if (!target) return;
-    const bounds = objectBounds(target, width, height);
+    const bounds = objectBounds(target, frame);
     // Ein Marker ist ein Punkt: flyToBounds nimmt dann maxZoom, also mindestens die aktuelle Stufe.
     const maxZoom = target.kind === "marker" ? Math.max(map.getZoom(), 0) : 1;
     map.flyToBounds(bounds, { ...insetPadding(insetsRef.current, 80), maxZoom, duration: 0.6 });

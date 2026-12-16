@@ -1,5 +1,6 @@
 import { db, newId } from "./db";
 import { recordChange } from "./exportState";
+import { turn, type TurnDirection } from "../domain/rotation";
 import type { Layer, MapRecord } from "./types";
 
 const THUMBNAIL_MAX = 480;
@@ -36,6 +37,7 @@ export async function createMap(input: { image: File; name: string; world: strin
     thumbnailId: newId(),
     width: bitmap.width,
     height: bitmap.height,
+    rotation: 0,
     activeLayerId: layer.id,
     createdAt: now,
     updatedAt: now,
@@ -107,6 +109,19 @@ export async function updateMap(
       });
     }
     await db.maps.update(map.id, patch);
+  });
+  await recordChange("content");
+}
+
+/**
+ * Dreht eine Karte um 90° nach links oder rechts (Issue #20). Wirkt sofort, ohne „Bearbeiten“
+ * (Ausnahme von ADR 0006, siehe ADR 0022). Bild und Positionen bleiben unverändert.
+ */
+export async function rotateMap(mapId: string, direction: TurnDirection): Promise<void> {
+  await db.transaction("rw", db.maps, async () => {
+    const map = await db.maps.get(mapId);
+    if (!map) throw new Error("Die Karte gibt es nicht mehr.");
+    await db.maps.update(mapId, { rotation: turn(map.rotation, direction), updatedAt: Date.now() });
   });
   await recordChange("content");
 }

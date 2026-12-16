@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { db } from "../data/db";
 import { useImageUrl } from "../data/useBlobUrl";
 import type { NormRect, PlayerState } from "../domain/presentation";
-import { rectToBounds } from "../map/coords";
-import { MapCanvas } from "../map/MapCanvas";
+import { rectToBounds, type ImageFrame } from "../map/coords";
+import { MapCanvas, useImageFrame } from "../map/MapCanvas";
 import { PartyMarker } from "../map/PartyMarker";
 import { PlayerObjectsOverlay } from "../map/PlayerObjectsOverlay";
 import { SvgIcon } from "../map/SvgIcon";
@@ -83,17 +83,18 @@ function PlayerMap({ shown, onUserMove }: { shown: Shown; onUserMove: () => void
   const layers = useLiveQuery(() => db.layers.where({ mapId }).toArray(), [mapId]);
   const objects = useLiveQuery(() => db.objects.where({ mapId }).toArray(), [mapId]);
   const imageUrl = useImageUrl(map?.imageId);
+  const frame = useImageFrame(map);
 
   // Karte gelöscht oder noch nicht geladen: dunkel bleiben.
-  if (!map || !imageUrl || !layers || !objects) return <div className="player-dark" role="img" aria-label="Abgedunkelt" />;
+  if (!map || !frame || !imageUrl || !layers || !objects) return <div className="player-dark" role="img" aria-label="Abgedunkelt" />;
 
   return (
-    <MapCanvas key={mapId} imageUrl={imageUrl} width={map.width} height={map.height}>
+    <MapCanvas key={mapId} imageUrl={imageUrl} frame={frame} keepOnRotate="view">
       {(leaflet) => (
         <>
-          <FitRect map={leaflet} width={map.width} height={map.height} rect={shown.rect} nonce={shown.nonce} />
-          <PlayerObjectsOverlay map={leaflet} width={map.width} height={map.height} objects={objects} layers={layers} />
-          <PartyMarker map={leaflet} width={map.width} height={map.height} position={map.partyPosition} />
+          <FitRect map={leaflet} frame={frame} rect={shown.rect} nonce={shown.nonce} />
+          <PlayerObjectsOverlay map={leaflet} frame={frame} objects={objects} layers={layers} />
+          <PartyMarker map={leaflet} frame={frame} position={map.partyPosition} />
           <UserMoveReporter map={leaflet} onUserMove={onUserMove} />
         </>
       )}
@@ -125,12 +126,18 @@ function UserMoveReporter({ map, onUserMove }: { map: L.Map; onUserMove: () => v
   return null;
 }
 
-/** Passt den Ausschnitt bei jedem „Hierhin springen“ an; dazwischen darf frei geschwenkt werden. */
-function FitRect({ map, width, height, rect, nonce }: { map: L.Map; width: number; height: number; rect: NormRect; nonce: number }) {
+/**
+ * Passt den Ausschnitt bei jedem „Hierhin springen“ an; dazwischen darf frei geschwenkt werden.
+ * Beim Drehen der Karte hält MapCanvas den sichtbaren Ausschnitt (keepOnRotate="view").
+ */
+function FitRect({ map, frame, rect, nonce }: { map: L.Map; frame: ImageFrame; rect: NormRect; nonce: number }) {
   const rectRef = useRef(rect);
   rectRef.current = rect;
+  const frameRef = useRef(frame);
+  frameRef.current = frame;
+  const { width, height } = frame;
   useEffect(() => {
-    map.fitBounds(rectToBounds(rectRef.current, width, height));
+    map.fitBounds(rectToBounds(rectRef.current, frameRef.current));
   }, [map, width, height, nonce]);
   return null;
 }

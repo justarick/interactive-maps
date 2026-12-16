@@ -5,6 +5,7 @@ import { prepareImage, type PreparedImage } from "./maps";
 import type { Layer, MapObject, MapRecord } from "./types";
 import { APP_VERSION } from "../version";
 import { legacyKind } from "../domain/legacyKind";
+import { normalizeRotation } from "../domain/rotation";
 import { legacyShape } from "../domain/sharedBorders";
 
 /**
@@ -21,7 +22,7 @@ import { legacyShape } from "../domain/sharedBorders";
  * Formatversionen: 4 = 1.0, 5 = Objekttyp „region“ statt „area“ (ADR 0021).
  */
 export const FORMAT = "interactive-maps";
-export const FORMAT_VERSION = 5;
+export const FORMAT_VERSION = 6;
 /** Ältestes Format, das sich noch importieren lässt: das von 1.0. */
 export const OLDEST_FORMAT_VERSION = 4;
 
@@ -226,7 +227,7 @@ export async function readImport(file: Blob, onProgress: OnProgress = noProgress
     const layers = data.layers.map((l) => ({ ...l, playerVisible: l.playerVisible === true }));
 
     const { imageFile: _f, imageType: _t, ...mapData } = data.map;
-    const map: MapRecord = { ...mapData, imageId: "", thumbnailId: "" };
+    const map: MapRecord = { ...mapData, rotation: normalizeRotation(mapData.rotation), imageId: "", thumbnailId: "" };
     maps.push({ map, image, layers, objects });
   }
   onProgress({ percent: 100, label: "Datei gelesen" });
@@ -249,6 +250,10 @@ function upgradeMapFile(data: MapFile, version: number): MapFile {
   // 4 → 5: Objekttyp „area“ heißt „region“ (ADR 0021).
   if (version < 5 && Array.isArray(data?.objects)) {
     data = { ...data, objects: data.objects.map((o) => ({ ...o, kind: legacyKind(o.kind) }) as MapObject) };
+  }
+  // 5 → 6: Karten haben eine Drehung; ältere Exporte sind ungedreht (ADR 0022).
+  if (version < 6 && data?.map) {
+    data = { ...data, map: { ...data.map, rotation: 0 } };
   }
   return data;
 }

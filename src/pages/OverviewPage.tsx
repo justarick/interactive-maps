@@ -154,7 +154,14 @@ function MapTile({ map }: { map: MapRecord }) {
   const thumb = useImageUrl(map.thumbnailId);
   return (
     <Link to={`/map/${map.id}`} className="map-tile">
-      <div className="map-tile-image" style={thumb ? { backgroundImage: `url(${thumb})` } : {}} />
+      {/* Die Drehung zeigt das vorhandene Vorschaubild nur gedreht an (Issue #20). */}
+      <div className="map-tile-image">
+        <div
+          className={`map-tile-picture rotate-${map.rotation}`}
+          data-rotation={map.rotation}
+          style={thumb ? { backgroundImage: `url(${thumb})` } : {}}
+        />
+      </div>
       <div className="map-tile-caption">
         <span className="map-tile-name">{map.name}</span>
         {map.world && <span className="tag">{map.world}</span>}

@@ -5,7 +5,10 @@ import { db } from "./db";
 const LINK = "11111111-1111-4111-8111-111111111111";
 
 /** Legt die Datenbank in einem älteren Schema an und füllt sie. */
-async function seedOld(version: 2 | 3 | 4 | 5 | 6, data: { layers?: Record<string, unknown>[]; objects: Record<string, unknown>[] }) {
+async function seedOld(
+  version: 2 | 3 | 4 | 5 | 6 | 7,
+  data: { maps?: Record<string, unknown>[]; layers?: Record<string, unknown>[]; objects: Record<string, unknown>[] },
+) {
   db.close();
   await Dexie.delete(db.name);
   const old = new Dexie(db.name);
@@ -20,6 +23,8 @@ async function seedOld(version: 2 | 3 | 4 | 5 | 6, data: { layers?: Record<strin
   if (version >= 4) old.version(4).stores({ objects: "id, mapId, kind, layerId" });
   if (version >= 5) old.version(5).stores({});
   if (version >= 6) old.version(6).stores({});
+  if (version >= 7) old.version(7).stores({});
+  await old.table("maps").bulkAdd(data.maps ?? []);
   await old.table("layers").bulkAdd(data.layers ?? []);
   await old.table("objects").bulkAdd(data.objects);
   old.close();
@@ -113,5 +118,18 @@ describe("Migration auf Schema v7", () => {
     expect(await db.objects.get("a")).toMatchObject({ kind: "region", name: "Moor", shape: { type: "polygon", points } });
     expect(await db.objects.get("b")).toMatchObject({ kind: "marker" });
     expect(await db.objects.where({ kind: "region" }).count()).toBe(1);
+  });
+});
+
+describe("Migration auf Schema v8", () => {
+  it("lässt vorhandene Karten ungedreht (Issue #20)", async () => {
+    await seedOld(7, {
+      maps: [{ id: "m", name: "Westmark", world: "", width: 1600, height: 1000, updatedAt: 0 }],
+      objects: [],
+    });
+
+    await db.open();
+
+    expect(await db.maps.get("m")).toMatchObject({ name: "Westmark", rotation: 0 });
   });
 });

@@ -55,7 +55,7 @@ describe("exportAll", () => {
     const { blob, exportedAt } = await exportAll();
     const zip = await JSZip.loadAsync(blob);
     const manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
-    expect(manifest).toMatchObject({ format: FORMAT, version: 5, appVersion: APP_VERSION, exportedAt });
+    expect(manifest).toMatchObject({ format: FORMAT, version: 6, appVersion: APP_VERSION, exportedAt });
     expect(manifest.maps).toHaveLength(2);
 
     const folder = manifest.maps.find((m: { id: string }) => m.id === west.map.id).folder;
@@ -132,6 +132,31 @@ describe("readImport", () => {
     const objects = pkg.maps.flatMap((m) => m.objects);
     expect(objects.find((o) => o.id === rabenfels.id)).toMatchObject({ kind: "region", name: "Rabenfels" });
     expect(objects.find((o) => o.id === hafen.id)).toMatchObject({ kind: "marker" });
+  });
+
+  it("übernimmt die Drehung der Karte (Issue #20)", async () => {
+    const { west } = await seedWorld();
+    await db.maps.update(west.map.id, { rotation: 270 });
+
+    const pkg = await readImport((await exportAll()).blob);
+
+    expect(pkg.maps.find((m) => m.map.id === west.map.id)?.map.rotation).toBe(270);
+  });
+
+  it("lässt Karten aus Exporten vor Format 6 ungedreht", async () => {
+    await seedWorld();
+    const zip = await JSZip.loadAsync((await exportAll()).blob);
+    const manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
+    zip.file("manifest.json", JSON.stringify({ ...manifest, version: 5 }));
+    for (const path of Object.keys(zip.files).filter((f) => f.endsWith("map.json"))) {
+      const data = JSON.parse(await zip.file(path)!.async("string"));
+      delete data.map.rotation;
+      zip.file(path, JSON.stringify(data));
+    }
+
+    const pkg = await readImport(await zip.generateAsync({ type: "blob" }));
+
+    expect(pkg.maps.map((m) => m.map.rotation)).toEqual([0, 0]);
   });
 
   it("lehnt Objekte ohne vorhandene Ebene ab", async () => {

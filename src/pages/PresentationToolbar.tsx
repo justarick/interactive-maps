@@ -1,10 +1,11 @@
 import type L from "leaflet";
-import { ChevronDown, Eye, EyeOff, Monitor, MoonStar, Navigation, Sun, Users, UserX } from "lucide-static";
+import { ChevronDown, Eye, EyeOff, Monitor, MoonStar, Navigation, RotateCcw, RotateCw, Sun, Users, UserX } from "lucide-static";
 import { useEffect, useState } from "react";
+import { rotateMap } from "../data/maps";
 import { setMapPlayerVisibility, setPartyPosition } from "../data/presentation";
 import type { Layer, MapObject, MapRecord } from "../data/types";
 import { playerVisibilitySummary, statusText } from "../domain/presentation";
-import { boundsToRect, fromLatLng } from "../map/coords";
+import { boundsToRect, fromLatLng, type ImageFrame } from "../map/coords";
 import { SvgIcon } from "../map/SvgIcon";
 import { openPlayerWindow } from "../presentation/channel";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -13,12 +14,16 @@ import { usePlayerStatus } from "./usePlayerStatus";
 interface Props {
   map: L.Map;
   record: MapRecord;
+  frame: ImageFrame;
   layers: Layer[];
   objects: MapObject[];
   /** Name einer Karte für die Statuszeile. */
   mapName: (id: string) => string | undefined;
-  /** Während ein Objekt bearbeitet oder angelegt wird, ist „Gruppe versetzen“ gesperrt. */
-  placingLocked: boolean;
+  /**
+   * Während ein Objekt bearbeitet, angelegt oder gezeichnet wird, sind „Gruppe versetzen“ und
+   * Drehen gesperrt.
+   */
+  locked: boolean;
   /** Leiste aufgeklappt (im Browser gemerkt, Issue #11). */
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
@@ -30,16 +35,15 @@ interface Props {
  * Monitor-Symbol mit einem Statuspunkt.
  */
 export function PresentationToolbar(props: Props) {
-  const { map, record, layers, objects, mapName, placingLocked, expanded, onExpandedChange } = props;
+  const { map, record, frame, layers, objects, mapName, locked, expanded, onExpandedChange } = props;
   const player = usePlayerStatus();
   const [placing, setPlacing] = useState(false);
   const [confirmShowAll, setConfirmShowAll] = useState(false);
-  const { width, height } = record;
   const { leaderMoved } = player;
 
   useEffect(() => {
-    if (placingLocked || !expanded) setPlacing(false);
-  }, [placingLocked, expanded]);
+    if (locked || !expanded) setPlacing(false);
+  }, [locked, expanded]);
 
   // Bewegt der Spielleiter seine Karte, wird „Hierhin springen“ wieder frei.
   useEffect(() => {
@@ -54,7 +58,7 @@ export function PresentationToolbar(props: Props) {
     const container = map.getContainer();
     container.classList.add("placing-marker");
     const onClick = (e: L.LeafletMouseEvent) => {
-      void setPartyPosition(record.id, fromLatLng(e.latlng, width, height));
+      void setPartyPosition(record.id, fromLatLng(e.latlng, frame));
       setPlacing(false);
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPlacing(false);
@@ -65,7 +69,7 @@ export function PresentationToolbar(props: Props) {
       map.off("click", onClick);
       window.removeEventListener("keydown", onKey);
     };
-  }, [map, placing, record.id, width, height]);
+  }, [map, placing, record.id, frame]);
 
   const state = player.state;
   const showsThisMap = state?.mode === "map" && state.mapId === record.id;
@@ -106,7 +110,7 @@ export function PresentationToolbar(props: Props) {
                   ? "Die Spieler sehen schon diesen Ausschnitt."
                   : "Diese Karte mit dem aktuellen Ausschnitt den Spielern zeigen"
             }
-            onClick={() => player.show(record.id, boundsToRect(map.getBounds(), width, height))}
+            onClick={() => player.show(record.id, boundsToRect(map.getBounds(), frame))}
           />
           {state?.mode === "map" ? (
             <ToolButton icon={MoonStar} label="Abdunkeln" title="Spieleransicht abdunkeln" onClick={player.darken} />
@@ -120,7 +124,7 @@ export function PresentationToolbar(props: Props) {
                   ? "Erst die Spieleransicht öffnen"
                   : "Das zuletzt Gezeigte wieder zeigen (sonst diese Karte mit dem aktuellen Ausschnitt)"
               }
-              onClick={() => player.reveal(record.id, boundsToRect(map.getBounds(), width, height))}
+              onClick={() => player.reveal(record.id, boundsToRect(map.getBounds(), frame))}
             />
           )}
           {summary !== "all" && (
@@ -135,11 +139,11 @@ export function PresentationToolbar(props: Props) {
             icon={Users}
             label="Gruppe versetzen"
             active={placing}
-            disabled={placingLocked}
+            disabled={locked}
             onClick={() => setPlacing(!placing)}
             title={
-              placingLocked
-                ? "Erst die Bearbeitung des Objekts abschließen."
+              locked
+                ? LOCKED_HINT
                 : "Danach auf die Karte klicken, um die Gruppe dorthin zu setzen · Esc zum Abbrechen"
             }
           />
@@ -152,6 +156,20 @@ export function PresentationToolbar(props: Props) {
               void setPartyPosition(record.id, undefined);
             }}
             title="Gruppenposition von dieser Karte entfernen"
+          />
+          <ToolButton
+            icon={RotateCcw}
+            label="Nach links drehen"
+            disabled={locked || placing}
+            onClick={() => void rotateMap(record.id, "left")}
+            title={rotateTitle("gegen den Uhrzeigersinn", locked, placing)}
+          />
+          <ToolButton
+            icon={RotateCw}
+            label="Nach rechts drehen"
+            disabled={locked || placing}
+            onClick={() => void rotateMap(record.id, "right")}
+            title={rotateTitle("im Uhrzeigersinn", locked, placing)}
           />
           <button
             className="collapse-toolbar"
@@ -182,6 +200,14 @@ export function PresentationToolbar(props: Props) {
       )}
     </div>
   );
+}
+
+const LOCKED_HINT = "Erst die Bearbeitung oder das Zeichnen abschließen.";
+
+function rotateTitle(direction: string, locked: boolean, placing: boolean): string {
+  if (locked) return LOCKED_HINT;
+  if (placing) return "Erst die Gruppe setzen oder mit Esc abbrechen.";
+  return `Karte um 90° ${direction} drehen, auch in der Spieleransicht. Marker und Regionen bleiben an ihrem Platz.`;
 }
 
 interface ToolButtonProps {

@@ -110,7 +110,14 @@ button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
   overflow: hidden;
 }
 .map-tile:hover { border-color: var(--accent); }
-.map-tile-image { aspect-ratio: 4 / 3; background: #111 center / cover no-repeat; }
+.map-tile-image { aspect-ratio: 4 / 3; background: #111; position: relative; overflow: hidden; }
+.map-tile-picture { position: absolute; inset: 0; background: center / cover no-repeat; }
+.map-tile-picture.rotate-180 { transform: rotate(180deg); }
+/* Quer gedreht: ein 3:4-Feld, das nach der Drehung die 4:3-Kachel genau füllt. */
+.map-tile-picture.rotate-90,
+.map-tile-picture.rotate-270 { inset: auto; left: 12.5%; top: -16.667%; width: 75%; height: 133.333%; }
+.map-tile-picture.rotate-90 { transform: rotate(90deg); }
+.map-tile-picture.rotate-270 { transform: rotate(270deg); }
 .map-tile-caption { display: flex; gap: 0.5rem; align-items: center; padding: 0.6rem 0.8rem; }
 .map-tile-name { font-weight: 600; flex: 1; }
 

@@ -2,6 +2,7 @@ import Dexie, { type EntityTable } from "dexie";
 import { topmostLayerId } from "../domain/layers";
 import { legacyKind } from "../domain/legacyKind";
 import { noteToDescription } from "../domain/legacyNotes";
+import { normalizeRotation } from "../domain/rotation";
 import { legacyShape } from "../domain/sharedBorders";
 import type { ImageRecord, Layer, MapObject, MapRecord, Setting } from "./types";
 
@@ -85,6 +86,18 @@ db.version(7)
       .toCollection()
       .modify((obj: { kind: string }) => {
         obj.kind = legacyKind(obj.kind);
+      }),
+  );
+
+// v8: Karten lassen sich drehen (Issue #20, ADR 0022). Vorhandene Karten bleiben ungedreht.
+db.version(8)
+  .stores({})
+  .upgrade((tx) =>
+    tx
+      .table("maps")
+      .toCollection()
+      .modify((map: { rotation?: unknown }) => {
+        map.rotation = normalizeRotation(map.rotation);
       }),
   );
 
