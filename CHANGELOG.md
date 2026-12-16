@@ -6,6 +6,8 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-16
+
 ### Hinzugefügt
 
 - **Karten drehen** ([Issue #20](https://github.com/justarick/interactive-maps/issues/20), ADR 0022):
