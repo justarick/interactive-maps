@@ -2,7 +2,7 @@ import L from "leaflet";
 import { ChevronUp, Circle, Magnet, MapPin, Pentagon, Square } from "lucide-static";
 import { useEffect, useRef, useState } from "react";
 import type { Draft } from "../data/objects";
-import { fromLatLng } from "./coords";
+import { fromLatLng, type ImageFrame } from "./coords";
 import { layerToShape, SNAP_DISTANCE } from "./geometry";
 import { SvgIcon } from "./SvgIcon";
 
@@ -19,11 +19,12 @@ const TOOLS: { mode: DrawMode; label: string; icon: string; hint: string }[] = [
 
 interface Props {
   map: L.Map;
-  width: number;
-  height: number;
+  frame: ImageFrame;
   /** Während ein Entwurf auf Bestätigung wartet, ist das Zeichnen gesperrt. */
   disabled: boolean;
   onDrawn: (draft: Draft) => void;
+  /** Meldet, ob gerade ein Zeichenwerkzeug aktiv ist (dann ist z. B. das Drehen gesperrt). */
+  onDrawingChange: (drawing: boolean) => void;
   /** Einrasten an Ecken und Kanten (Issue #12); bleibt auch während einer Bearbeitung schaltbar. */
   snapping: boolean;
   onSnappingChange: (snapping: boolean) => void;
@@ -37,10 +38,14 @@ interface Props {
  * Eingeklappt bleibt ein einzelnes Symbol.
  */
 export function DrawToolbar(props: Props) {
-  const { map, width, height, disabled, onDrawn, snapping, onSnappingChange, expanded, onExpandedChange } = props;
+  const { map, frame, disabled, onDrawn, onDrawingChange, snapping, onSnappingChange, expanded, onExpandedChange } = props;
   const [mode, setMode] = useState<DrawMode | null>(null);
   const snappingRef = useRef(snapping);
   snappingRef.current = snapping;
+
+  useEffect(() => {
+    onDrawingChange(mode !== null);
+  }, [mode, onDrawingChange]);
 
   useEffect(() => {
     if (!mode) return;
@@ -52,7 +57,7 @@ export function DrawToolbar(props: Props) {
     if (mode === "marker") {
       container.classList.add("placing-marker");
       const onClick = (e: L.LeafletMouseEvent) => {
-        onDrawn({ kind: "marker", position: fromLatLng(e.latlng, width, height) });
+        onDrawn({ kind: "marker", position: fromLatLng(e.latlng, frame) });
         finish();
       };
       map.once("click", onClick);
@@ -64,7 +69,7 @@ export function DrawToolbar(props: Props) {
     }
 
     const onCreate = (e: { shape: string; layer: L.Layer }) => {
-      const shape = layerToShape(e.shape, e.layer, width, height);
+      const shape = layerToShape(e.shape, e.layer, frame);
       e.layer.remove(); // Darstellung übernimmt ab hier ObjectsOverlay
       if (shape) onDrawn({ kind: "region", shape });
       finish();
@@ -86,7 +91,7 @@ export function DrawToolbar(props: Props) {
       map.pm.disableDraw();
       window.removeEventListener("keydown", onKey);
     };
-  }, [map, mode, width, height, onDrawn]);
+  }, [map, mode, frame, onDrawn]);
 
   // Umschalten mitten im Zeichnen: Geoman liest die Option bei jeder Mausbewegung neu.
   useEffect(() => {

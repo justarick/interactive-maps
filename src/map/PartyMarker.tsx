@@ -1,23 +1,22 @@
 import L from "leaflet";
 import { useEffect } from "react";
 import type { Point } from "../data/types";
-import { toLatLng } from "./coords";
+import { toLatLng, type ImageFrame } from "./coords";
 import { partyIcon } from "./markerIcon";
 
 interface Props {
   map: L.Map;
-  width: number;
-  height: number;
+  frame: ImageFrame;
   position: Point | undefined;
 }
 
 /** Position der Spielergruppe; beim Spielleiter und in der Spieleransicht gleich dargestellt. */
-export function PartyMarker({ map, width, height, position }: Props) {
+export function PartyMarker({ map, frame, position }: Props) {
   const x = position?.x;
   const y = position?.y;
   useEffect(() => {
     if (x === undefined || y === undefined) return;
-    const marker = L.marker(toLatLng({ x, y }, width, height), {
+    const marker = L.marker(toLatLng({ x, y }, frame), {
       icon: partyIcon(),
       interactive: false,
       keyboard: false,
@@ -26,6 +25,6 @@ export function PartyMarker({ map, width, height, position }: Props) {
     return () => {
       marker.remove();
     };
-  }, [map, width, height, x, y]);
+  }, [map, frame, x, y]);
   return null;
 }

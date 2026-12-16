@@ -1,6 +1,9 @@
 /** Alle Positionen sind auf das Kartenbild normiert: x, y ∈ [0, 1], Ursprung oben links. */
 export type Point = { x: number; y: number };
 
+/** Drehung einer Karte im Uhrzeigersinn, nur in 90°-Schritten (Issue #20, ADR 0022). */
+export type Rotation = 0 | 90 | 180 | 270;
+
 export interface MapRecord {
   id: string;
   name: string;
@@ -10,6 +13,8 @@ export interface MapRecord {
   /** Pixelmaße des aktuellen Bildes (für Seitenverhältnis und Leaflet-Bounds). */
   width: number;
   height: number;
+  /** Drehung beim Anzeigen; Bild und Positionen bleiben ungedreht gespeichert (ADR 0022). */
+  rotation: Rotation;
   activeLayerId: string;
   /** Position der Spielergruppe auf dieser Karte, falls gesetzt (Issue #6). */
   partyPosition?: Point;

@@ -28,6 +28,7 @@ sich eine Entscheidung, entsteht ein neuer ADR, und der alte wird auf
 | [0019](0019-gemeinsame-ecken-ueber-gleiche-koordinaten.md) | Gemeinsame Ecken über gleiche Koordinaten, Rechtecke werden Polygone | akzeptiert |
 | [0020](0020-releases-durch-claude.md) | Releases führt Claude nach Freigabe durch | akzeptiert |
 | [0021](0021-begriff-region.md) | „Region“ statt „Area“, auch im gespeicherten Objekttyp (Schema 7, Format 5) | akzeptiert |
+| [0022](0022-karten-drehen.md) | Karten in 90°-Schritten drehen: gespeicherter Winkel statt gedrehter Bildpunkte (Schema 8, Format 6) | akzeptiert |
 
 ## Vorlage
 

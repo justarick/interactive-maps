@@ -1,6 +1,6 @@
 import L from "leaflet";
 import type { MapObject } from "../data/types";
-import { toLatLng } from "./coords";
+import { toLatLng, type ImageFrame } from "./coords";
 import { shapeToLayer } from "./geometry";
 import { markerIcon } from "./markerIcon";
 
@@ -17,13 +17,12 @@ export interface ObjectLayerOptions {
 /** Leaflet-Layer für einen Marker oder eine Region, samt Namenslabel. */
 export function createObjectLayer(
   obj: MapObject,
-  width: number,
-  height: number,
+  frame: ImageFrame,
   opts: ObjectLayerOptions = {},
 ): L.Marker | L.Path {
   const interactive = !opts.presentation;
   if (obj.kind === "region") {
-    const path = shapeToLayer(obj.shape, width, height, { ...regionStyle(obj, !!opts.selected, opts.hiddenFromPlayers), interactive });
+    const path = shapeToLayer(obj.shape, frame, { ...regionStyle(obj, !!opts.selected, opts.hiddenFromPlayers), interactive });
     if (obj.showLabel || interactive) {
       path.bindTooltip(escapeHtml(obj.name), {
         permanent: !!obj.showLabel,
@@ -33,7 +32,7 @@ export function createObjectLayer(
     }
     return path;
   }
-  const marker = L.marker(toLatLng(obj.position, width, height), {
+  const marker = L.marker(toLatLng(obj.position, frame), {
     icon: markerIcon(obj.color, obj.icon, { selected: opts.selected, hiddenFromPlayers: opts.hiddenFromPlayers }),
     keyboard: false,
     interactive,

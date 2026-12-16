@@ -285,6 +285,7 @@ im Tooltip:
 | Auge / durchgestrichenes Auge | Alles zeigen / Alles verdecken |
 | Personengruppe | Gruppe versetzen |
 | Person mit Kreuz | Gruppe entfernen |
+| Pfeil gegen / im Uhrzeigersinn | Nach links drehen / Nach rechts drehen |
 
 ### Die Spieleransicht öffnen
 
@@ -343,8 +344,26 @@ du selbst siehst.
 Klicke auf **Gruppe versetzen** und dann auf die Karte: Dort erscheint das
 Symbol der Gruppe, bei dir und bei den Spielern. **Esc** bricht ab,
 **Gruppe entfernen** nimmt es wieder weg. Jede Karte hat höchstens eine
-Gruppenposition. Während du ein Objekt bearbeitest, lässt sich die Gruppe
-nicht versetzen.
+Gruppenposition. Während du ein Objekt bearbeitest oder zeichnest, lässt sich
+die Gruppe nicht versetzen.
+
+### Karte drehen
+
+Liegt ein Kartenbild quer oder soll Norden in eine andere Richtung zeigen,
+drehst du die Karte mit **Nach links drehen** oder **Nach rechts drehen** um
+jeweils 90°. Das wirkt sofort, ohne „Bearbeiten“, und gilt auch für die
+Spieleransicht und das Vorschaubild in der Übersicht.
+
+- Marker, Regionen und die Gruppe bleiben an ihrer Stelle auf dem Bild,
+  Symbole und Namen stehen weiter aufrecht.
+- Die Stelle in der Mitte deines Fensters bleibt in der Mitte, der Zoom bleibt
+  gleich. Eine offene Spieleransicht dreht sofort mit und zeigt denselben
+  Ausschnitt, nur gedreht.
+- Das Kartenbild selbst wird nicht verändert. Viermal in dieselbe Richtung
+  drehen ergibt wieder die Ausgangslage.
+- Während du ein Objekt bearbeitest oder anlegst, zeichnest oder die Gruppe
+  versetzt, sind die beiden Knöpfe gesperrt.
+- Tauschst du das Bild aus, bleibt die Drehung erhalten.
 
 ## Suchen
 
@@ -376,7 +395,8 @@ nicht versetzen.
 - **Bild austauschen:** Ein neues Bild wählen. Marker und Regionen behalten ihre
   Position **relativ zum Bild**. Eine höher aufgelöste Version derselben Karte
   passt daher ohne Nacharbeit. Weicht das **Seitenverhältnis** ab, warnt der
-  Dialog, weil Objekte dann gegenüber dem Bildinhalt verrutschen.
+  Dialog, weil Objekte dann gegenüber dem Bildinhalt verrutschen. Die Drehung
+  der Karte bleibt erhalten; verglichen werden die Maße der ungedrehten Bilder.
 - **Karte löschen:** Löscht die Karte mit Bild, Ebenen und Objekten. Der
   Dialog nennt Marker anderer Karten, die diese Karte als „verlinkte Karte“
   eingetragen haben. Diese Verknüpfung wird entfernt.
@@ -413,8 +433,8 @@ der Übersicht darunter, in der Seitenleiste daneben):
 
 Als Änderung zählt alles, was die Darstellung der Karten verändert: Karten,
 Ebenen und Objekte (samt Kurzbeschreibung) anlegen, bearbeiten, löschen oder in eine andere Ebene verschieben, Objekte oder
-Ebenen ein- und ausblenden oder für Spieler freigeben sowie die
-Gruppenposition versetzen. Die Reihenfolge der Ebenen und die aktive Ebene
+Ebenen ein- und ausblenden oder für Spieler freigeben, die
+Gruppenposition versetzen sowie Karten drehen. Die Reihenfolge der Ebenen und die aktive Ebene
 zählen nicht, sie stecken aber trotzdem in jedem Export.
 
 ### Warnung beim Schließen

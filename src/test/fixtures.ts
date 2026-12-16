@@ -6,6 +6,7 @@ import {
   type MapRecord,
   type Marker,
   type Region,
+  type Rotation,
 } from "../data/types";
 
 /** Testdaten-Bausteine mit sinnvollen Standardwerten; Abweichungen per `overrides`. */
@@ -18,6 +19,7 @@ export function makeMap(overrides: Partial<MapRecord> = {}): MapRecord {
     thumbnailId: newId(),
     width: 1600,
     height: 1000,
+    rotation: 0,
     activeLayerId: "",
     createdAt: 0,
     updatedAt: 0,
@@ -70,8 +72,8 @@ export function makeRegion(mapId: string, layerId: string, overrides: Partial<Re
 }
 
 /** Legt eine Karte mit Ebenen und Bild-Blobs in der Datenbank an. */
-export async function seedMap(options: { name?: string; layerNames?: string[] } = {}) {
-  const map = makeMap({ name: options.name ?? "Westmark" });
+export async function seedMap(options: { name?: string; layerNames?: string[]; rotation?: Rotation } = {}) {
+  const map = makeMap({ name: options.name ?? "Westmark", rotation: options.rotation ?? 0 });
   const layers = (options.layerNames ?? ["Ebene 1"]).map((name, order) =>
     makeLayer(map.id, { name, order }),
   );

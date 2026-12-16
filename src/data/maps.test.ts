@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { makeMarker, seedMap } from "../test/fixtures";
 import { db } from "./db";
-import { aspectRatioDiffers, deleteMap, updateMap } from "./maps";
+import { readExportState, recordExport } from "./exportState";
+import { aspectRatioDiffers, deleteMap, rotateMap, updateMap } from "./maps";
 
 describe("aspectRatioDiffers", () => {
   it("toleriert Abweichungen bis 1 %", () => {
@@ -34,9 +35,41 @@ describe("updateMap", () => {
     expect(await db.images.count()).toBe(2);
   });
 
+  it("behält beim Bildtausch die Drehung (Issue #20)", async () => {
+    const { map } = await seedMap({ rotation: 90 });
+    await updateMap(map, {
+      name: map.name,
+      world: map.world,
+      image: { file: new Blob(["neu"]), thumbnail: new Blob(["t"]), width: 800, height: 500 },
+    });
+    expect(await db.maps.get(map.id)).toMatchObject({ rotation: 90, width: 800, height: 500 });
+  });
+
   it("lehnt leere Namen ab", async () => {
     const { map } = await seedMap();
     await expect(updateMap(map, { name: " ", world: "" })).rejects.toThrow();
+  });
+});
+
+describe("rotateMap", () => {
+  it("dreht in 90°-Schritten nach rechts und links und lässt Objekte unverändert", async () => {
+    const { map, layers: [layer] } = await seedMap();
+    const marker = makeMarker(map.id, layer.id, { position: { x: 0.2, y: 0.3 } });
+    await db.objects.add(marker);
+
+    await rotateMap(map.id, "right");
+    expect((await db.maps.get(map.id))?.rotation).toBe(90);
+    await rotateMap(map.id, "left");
+    await rotateMap(map.id, "left");
+    expect((await db.maps.get(map.id))?.rotation).toBe(270);
+    expect(await db.objects.get(marker.id)).toEqual(marker);
+  });
+
+  it("zählt als Änderung für den Exportstatus", async () => {
+    const { map } = await seedMap();
+    await recordExport("2000-01-01T00:00:00.000Z");
+    await rotateMap(map.id, "right");
+    expect((await readExportState()).lastChangeAt).toBeDefined();
   });
 });
 

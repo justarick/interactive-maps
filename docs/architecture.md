@@ -38,11 +38,11 @@ testen lässt.
 
 ## Datenmodell
 
-Die Dexie-Datenbank `interactive-maps` (Schema-Version 7, siehe `src/data/db.ts`) hat fünf Tabellen:
+Die Dexie-Datenbank `interactive-maps` (Schema-Version 8, siehe `src/data/db.ts`) hat fünf Tabellen:
 
 | Tabelle | Inhalt | Indizes |
 |---|---|---|
-| `maps` | `MapRecord`: Name, Welt, Bildmaße, Verweise auf Bild und Vorschaubild, aktive Ebene, optionale Gruppenposition (`partyPosition`) | `id`, `world`, `updatedAt` |
+| `maps` | `MapRecord`: Name, Welt, Bildmaße, Drehung (`rotation`: 0, 90, 180 oder 270), Verweise auf Bild und Vorschaubild, aktive Ebene, optionale Gruppenposition (`partyPosition`) | `id`, `world`, `updatedAt` |
 | `images` | `{ id, blob }`: Kartenbilder und Vorschaubilder, getrennt, damit Kartenlisten leicht bleiben | `id` |
 | `layers` | `Layer`: Name, Reihenfolge (`order`), Sichtbarkeit, `playerVisible` | `id`, `mapId` |
 | `objects` | `Marker \| Region` (Feld `kind`: `"marker"` oder `"region"`, bis Schema 6 `"area"`), mit `layerId` (genau eine Ebene), Farbe, Sichtbarkeit, `playerVisible`, Kurzbeschreibung (`description`, Klartext) | `id`, `mapId`, `kind`, `layerId` |
@@ -53,6 +53,13 @@ Wichtige Regeln:
 - **Positionen sind normiert** (0–1, Ursprung oben links), Kreisradien relativ
   zur Bildbreite ([ADR 0003](adr/0003-normierte-koordinaten-crs-simple.md)).
   Die Umrechnung von und nach Leaflet steckt ausschließlich in `src/map/coords.ts`.
+- **Drehung nur beim Anzeigen** ([ADR 0022](adr/0022-karten-drehen.md)): Bild
+  und Positionen bleiben ungedreht gespeichert. Alles, was umrechnet, bekommt
+  einen `ImageFrame` (Breite, Höhe, Drehung) statt nur der Bildmaße;
+  `useImageFrame` (`map/MapCanvas.tsx`) hält ihn für Effekt-Abhängigkeiten
+  stabil. Die Punkt-Drehung steht als reine Funktion in `domain/rotation.ts`.
+  Kreisradien bleiben auf die Breite des Originals bezogen, die Drehung ändert
+  den Maßstab nicht.
 - **Jedes Objekt liegt auf genau einer Ebene**, jede Karte hat mindestens
   eine Ebene ([ADR 0011](adr/0011-genau-eine-ebene-pro-objekt.md)). Die
   Schreibfunktionen in `src/data/` prüfen das. `moveObjectToLayer` legt ein
@@ -195,6 +202,12 @@ Render-Prop an Kind-Komponenten weiter (`ObjectsOverlay`, `FocusController`,
 `DrawToolbar`, `PresentationToolbar`, `PartyMarker`). Diese arbeiten imperativ in `useEffect` mit der Instanz.
 Zu beachten:
 
+- **Kartenbild:** ungedreht als `L.imageOverlay`, gedreht als `L.svgOverlay`
+  mit dem Originalbild als `<image>` und einer SVG-Transformation, damit
+  kein Bild neu berechnet wird. Es liegt per `bringToBack` unter den Regionen
+  (gleiches Pane). Ändert sich nur die Drehung, hält `MapCanvas` je nach
+  `keepOnRotate` die Bildstelle in der Mitte samt Zoom (Spielleiter) oder passt
+  den bisher sichtbaren Ausschnitt neu ein (Spieleransicht).
 - **Effekt-Reihenfolge:** Effekte von Kind-Komponenten laufen *vor* denen der
   Eltern. Deshalb setzt `MapCanvas` den Bildausschnitt sofort beim Erzeugen der
   Karte. Danach passt es den Ausschnitt nur noch neu ein, wenn sich die
@@ -284,7 +297,9 @@ und Karten die optionale `partyPosition`, `.md`-Dateien gibt es nicht mehr
 ([ADR 0015](adr/0015-kurzbeschreibung-statt-notizen.md)). Rechtecke aus Exporten von 1.0 wandelt `readImport` in
 Polygone um (`legacyShape`, ADR 0019); das Format blieb dabei 4. Seit Format 5
 heißt der Objekttyp `"region"` statt `"area"`
-([ADR 0021](adr/0021-begriff-region.md)).
+([ADR 0021](adr/0021-begriff-region.md)), seit Format 6 haben Karten eine
+`rotation` ([ADR 0022](adr/0022-karten-drehen.md)); ältere Exporte werden
+ungedreht übernommen.
 
 `readImport` liest jedes Format ab `OLDEST_FORMAT_VERSION` (4, das von 1.0)
 ([ADR 0012](adr/0012-formatstabilitaet-ab-1-0.md)). `upgradeMapFile` bringt

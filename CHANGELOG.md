@@ -6,6 +6,16 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Karten drehen** ([Issue #20](https://github.com/justarick/interactive-maps/issues/20), ADR 0022):
+  „Nach links drehen“ und „Nach rechts drehen“ in der Präsentationsleiste drehen
+  die Karte sofort um 90°, auch in einer offenen Spieleransicht und im
+  Vorschaubild der Übersicht. Marker, Regionen und Gruppe bleiben an ihrer
+  Stelle, Symbole und Namen aufrecht. Datenbank-Schema 8 lässt vorhandene
+  Karten ungedreht. Das Export-Format steigt auf 6; ältere Exporte lassen sich
+  weiter importieren, Exporte im Format 6 aber nicht in 1.2 und älter.
+
 ### Geändert
 
 - GitHub-Workflow: Actions auf Versionen mit Node.js 24 aktualisiert (checkout und

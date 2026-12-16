@@ -20,7 +20,7 @@ import {
   sharedVertices,
   type Neighbor,
 } from "../domain/sharedBorders";
-import { fromLatLng, toLatLng } from "./coords";
+import { fromLatLng, toLatLng, type ImageFrame } from "./coords";
 import { editedLayerToShape, shapeToLayer, SNAP_DISTANCE } from "./geometry";
 import { markerIcon } from "./markerIcon";
 import { regionStyle, createObjectLayer } from "./objectLayer";
@@ -29,8 +29,7 @@ export type GeometryChange = { position: Point } | { shape: RegionShape; neighbo
 
 interface Props {
   map: L.Map;
-  width: number;
-  height: number;
+  frame: ImageFrame;
   /** Objekte der Karte, mitgeänderte Nachbarn schon mit ihrem ungespeicherten Umriss. */
   objects: MapObject[];
   layers: Layer[];
@@ -53,7 +52,7 @@ type SnapTargets = Map<string, L.Polygon>;
  * Was die Spieler nicht sehen, erscheint blass (Issue #6).
  */
 export function ObjectsOverlay(props: Props) {
-  const { map, width, height, objects, layers, draft, selectedId, editing, snapLayerId, onSelect } = props;
+  const { map, frame, objects, layers, draft, selectedId, editing, snapLayerId, onSelect } = props;
 
   const editingId = editing?.id ?? null;
   const snapTargets = useRef<SnapTargets>(new Map());
@@ -71,7 +70,7 @@ export function ObjectsOverlay(props: Props) {
     // Regionen zuerst, damit Marker darüber liegen.
     const ordered = [...visible.filter((o) => o.kind === "region"), ...visible.filter((o) => o.kind === "marker")];
     for (const obj of ordered) {
-      const layer = createObjectLayer(obj, width, height, {
+      const layer = createObjectLayer(obj, frame, {
         selected: obj.id === selectedId,
         hiddenFromPlayers: !isVisibleToPlayers(obj, layersById),
       });
@@ -88,11 +87,11 @@ export function ObjectsOverlay(props: Props) {
     if (draft) {
       group.addLayer(
         draft.kind === "marker"
-          ? L.marker(toLatLng(draft.position, width, height), {
+          ? L.marker(toLatLng(draft.position, frame), {
               icon: markerIcon(DEFAULT_COLOR, DEFAULT_ICON, { draft: true }),
               interactive: false,
             })
-          : shapeToLayer(draft.shape, width, height, {
+          : shapeToLayer(draft.shape, frame, {
               color: DEFAULT_COLOR,
               fillOpacity: DEFAULT_FILL_OPACITY,
               dashArray: "6 4",
@@ -106,7 +105,7 @@ export function ObjectsOverlay(props: Props) {
     return () => {
       group.remove();
     };
-  }, [map, width, height, objects, layers, draft, selectedId, editingId, snapLayerId, onSelect]);
+  }, [map, frame, objects, layers, draft, selectedId, editingId, snapLayerId, onSelect]);
 
   if (!editing) return null;
   const layersById = new Map(layers.map((l) => [l.id, l]));
@@ -144,8 +143,7 @@ const vertexIndex = (e: VertexEvent) => e.indexPath?.[e.indexPath.length - 1] ??
  */
 function EditableObject({
   map,
-  width,
-  height,
+  frame,
   editing,
   neighbors,
   snapping,
@@ -169,14 +167,14 @@ function EditableObject({
   useEffect(() => {
     const obj = initial.current;
     if (obj.kind === "marker") {
-      const marker = L.marker(toLatLng(obj.position, width, height), {
+      const marker = L.marker(toLatLng(obj.position, frame), {
         icon: markerIcon(obj.color, obj.icon, { selected: true }),
         draggable: true,
         autoPan: true,
         zIndexOffset: 2000,
       });
       marker.on("dragend", () =>
-        changeRef.current({ position: fromLatLng(marker.getLatLng(), width, height) }),
+        changeRef.current({ position: fromLatLng(marker.getLatLng(), frame) }),
       );
       marker.addTo(map);
       layerRef.current = marker;
@@ -187,7 +185,7 @@ function EditableObject({
     }
 
     const type = obj.shape.type;
-    const path = shapeToLayer(obj.shape, width, height, {
+    const path = shapeToLayer(obj.shape, frame, {
       ...regionStyle(obj, true),
       pmIgnore: false,
     });
@@ -197,7 +195,7 @@ function EditableObject({
     if (type === "circle") {
       path.pm.enable({ allowSelfIntersection: false, snappable: false });
       const report = () => {
-        const shape = editedLayerToShape(type, path, width, height);
+        const shape = editedLayerToShape(type, path, frame);
         if (shape) changeRef.current({ shape });
       };
       path.on("pm:edit", report);
@@ -209,9 +207,9 @@ function EditableObject({
       };
     }
 
-    const ll = (p: Point) => toLatLng(p, width, height);
+    const ll = (p: Point) => toLatLng(p, frame);
     const currentRing = () =>
-      ((path as L.Polygon).getLatLngs() as L.LatLng[][])[0].map((x) => fromLatLng(x, width, height));
+      ((path as L.Polygon).getLatLngs() as L.LatLng[][])[0].map((x) => fromLatLng(x, frame));
     /** Nachbarn auf der Karte auf ihren (ggf. mitgezogenen) Umriss setzen. */
     const showNeighbor = (id: string, ring: Point[]) => snapTargets.current?.get(id)?.setLatLngs(ring.map(ll));
 
@@ -274,7 +272,7 @@ function EditableObject({
       layerRef.current = null;
       markSharedRef.current = () => {};
     };
-  }, [map, width, height, snapTargets, snapExcluded]);
+  }, [map, frame, snapTargets, snapExcluded]);
 
   // Einrasten an/aus, auch mitten in der Bearbeitung: Geoman baut seine Eckpunkte dafür neu auf.
   useEffect(() => {
